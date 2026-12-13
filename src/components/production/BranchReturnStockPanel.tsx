@@ -15,7 +15,12 @@ import { formatDate } from '@/utils/date';
  * here and the "From Returns" column above. Nothing on this page adds the two
  * balances together.
  */
-export function BranchReturnStockPanel({ date, isToday }: { date: string; isToday: boolean }) {
+export function BranchReturnStockPanel({ date, isToday, hideTotal = false }: {
+  date: string;
+  isToday: boolean;
+  /** The Return Stock page shows the total in its own card above. */
+  hideTotal?: boolean;
+}) {
   const { token } = useAuth();
   const q = useReturnStock(token, date);
   const rows = q.data ?? [];
@@ -28,13 +33,15 @@ export function BranchReturnStockPanel({ date, isToday }: { date: string; isToda
           <h3 className="text-base font-semibold">Branch Return Stock</h3>
           <p className="text-sm text-muted-foreground">
             Goods returned by branches — {isToday ? 'today' : formatDate(date)}. A separate
-            inventory: it is not part of the Production Stock balance above.
+            inventory: it is not part of the Production Stock balance.
           </p>
         </div>
-        <div className="rounded-lg border bg-card px-3 py-2 text-right">
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">Return Stock</p>
-          <p className="text-xl font-semibold tabular-nums">{total}</p>
-        </div>
+        {!hideTotal && (
+          <div className="rounded-lg border bg-card px-3 py-2 text-right">
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">Return Stock</p>
+            <p className="text-xl font-semibold tabular-nums">{total}</p>
+          </div>
+        )}
       </div>
 
       {q.isLoading ? (

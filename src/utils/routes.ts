@@ -74,6 +74,11 @@ export const ROUTES = {
   PRODUCTION_STOCK: '/production-stock',
   PRODUCTION_BRANCH_STOCK: '/production-branch-stock',
   PRODUCTION_RETURNS: '/production-returns',
+  /**
+   * Production → Return Stock: everything branches have sent back, kept as its
+   * own inventory — never part of Production Stock or branch stock.
+   */
+  PRODUCTION_RETURN_STOCK: '/production-return-stock',
   /** Product Returns → Return Summary: one month consolidated per branch, item and reason. */
   PRODUCTION_RETURNS_SUMMARY: '/production-returns/summary',
   /**
