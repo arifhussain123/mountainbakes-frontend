@@ -19,9 +19,10 @@ export interface PreparedDetailExportModalProps {
 }
 
 /**
- * Pulls the "Prepared Items (Date-wise)" sheet — one row per product, totalled
- * over the window — straight from the Production Stock page, so the export does
- * not require a detour through Production Reports.
+ * Pulls the "Prepared Items (Date-wise)" workbook — one row per product, a
+ * column per day of the window with that day's prepared figure, and a Total —
+ * straight from the Production Stock page, so the export does not require a
+ * detour through Production Reports.
  *
  * It hits the same `prepared-detail` report the Reports page previews, so the
  * two can never disagree about what a window contains.
@@ -62,7 +63,8 @@ export function PreparedDetailExportModal({ open, onOpenChange, token, defaultDa
             <FileSpreadsheet className="h-5 w-5 text-primary" /> Prepared Detail
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            One row per product, totalled over the window you choose.
+            One row per product with a column for each day you choose, showing what was
+            prepared that day, plus a Total column. A second sheet has the totals only.
           </p>
         </div>
 
