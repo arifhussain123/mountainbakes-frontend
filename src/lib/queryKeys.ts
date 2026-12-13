@@ -181,6 +181,8 @@ export const qk = {
   returnStock: (date?: string | null) => ['productionStock', 'returnStock', date ?? 'today'] as const,
   returnStockMovements: (params: Record<string, unknown>) =>
     ['productionStock', 'returnStock', 'movements', params] as const,
+  returnStockByBranch: (from?: string | null, to?: string | null) =>
+    ['productionStock', 'returnStock', 'byBranch', from ?? '', to ?? ''] as const,
   productionStockLedger: (params: Record<string, unknown>) =>
     ['productionStock', 'ledger', params] as const,
   productionStockDetail: (productId: string, date: string) =>

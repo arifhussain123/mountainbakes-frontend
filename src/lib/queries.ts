@@ -60,6 +60,7 @@ import type {
   ProductionStockRow,
   ReturnStockRow,
   ReturnStockMovementRow,
+  ReturnStockByBranch,
   ProductionStockLedgerRow,
   ProductionStockFigures,
   PriceHistoryDoc,
@@ -1308,6 +1309,22 @@ export function useReturnStockMovements(
         token,
       ),
     enabled: !!token && (opts?.enabled ?? true),
+    placeholderData: (prev) => prev,
+    staleTime: LIVE_STALE_TIME,
+  });
+}
+
+/** Return Stock broken down by the branch each return came from (a breakdown of the total, not a second balance). */
+export function useReturnStockByBranch(token: string, from?: string, to?: string) {
+  const qs = new URLSearchParams();
+  if (from) qs.set('from', from);
+  if (to) qs.set('to', to);
+  const query = qs.toString();
+  return useQuery({
+    queryKey: qk.returnStockByBranch(from, to),
+    queryFn: () =>
+      apiCall<ReturnStockByBranch>(`/api/return-stock/by-branch${query ? `?${query}` : ''}`, {}, token),
+    enabled: !!token,
     placeholderData: (prev) => prev,
     staleTime: LIVE_STALE_TIME,
   });
