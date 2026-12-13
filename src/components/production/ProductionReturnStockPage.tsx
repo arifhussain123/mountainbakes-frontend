@@ -9,9 +9,11 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Pagination } from '@/components/data-engine/Pagination';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { formatDate } from '@/utils/date';
 import { BranchReturnStockPanel } from './BranchReturnStockPanel';
+import { BranchReturnSummary } from './BranchReturnSummary';
 
 /**
  * Production → Return Stock.
@@ -21,8 +23,9 @@ import { BranchReturnStockPanel } from './BranchReturnStockPanel';
  * and NOT added back to the branch's stock. This page only reads; nothing on it
  * moves stock.
  *
- * Top: what Return Stock holds per product (the same panel the Production Stock
- * page shows). Bottom: every return item, one row per accepted return.
+ * The totals sit above the tabs and are the same whichever tab is open. Tabs:
+ * per product (the same panel the Production Stock page shows), per branch (a
+ * breakdown of that total, never added to it), and every return item.
  */
 
 const ALL = 'all';
@@ -56,6 +59,7 @@ export function ProductionReturnStockPage() {
   const [branchId, setBranchId] = useState(ALL);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
+  const [tab, setTab] = useState<'stock' | 'branches' | 'items'>('stock');
 
   const productsQ = useProducts(token);
   const branchesQ = useBranches(token);
@@ -129,116 +133,137 @@ export function ProductionReturnStockPage() {
         />
       </div>
 
-      <BranchReturnStockPanel date={date} isToday={isToday} hideTotal />
+      <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
+        <TabsList>
+          <TabsTrigger value="stock">By Product</TabsTrigger>
+          <TabsTrigger value="branches">By Branch</TabsTrigger>
+          <TabsTrigger value="items">All Return Items</TabsTrigger>
+        </TabsList>
 
-      <section className="space-y-3 rounded-xl border bg-card p-4">
-        <div>
-          <h3 className="text-base font-semibold">All Return Items</h3>
-          <p className="text-xs text-muted-foreground">
-            One row for each return accepted into Return Stock, newest first.
-            {!filtered && total > 0 && ` ${total} in total.`}
-          </p>
-        </div>
+        <TabsContent value="stock" className="mt-4">
+          <BranchReturnStockPanel date={date} isToday={isToday} hideTotal />
+        </TabsContent>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <div className="space-y-1">
-            <label className="text-xs text-muted-foreground">From</label>
-            <Input type="date" value={from} max={to || undefined} className="h-9"
-              onChange={(e) => onFilter(setFrom)(e.target.value)} />
-          </div>
-          <div className="space-y-1">
-            <label className="text-xs text-muted-foreground">To</label>
-            <Input type="date" value={to} min={from || undefined} className="h-9"
-              onChange={(e) => onFilter(setTo)(e.target.value)} />
-          </div>
-          <div className="space-y-1">
-            <label className="text-xs text-muted-foreground">Product</label>
-            <Select items={productItems} value={productId} onValueChange={(v) => v && onFilter(setProductId)(v)}>
-              <SelectTrigger className="h-9 w-full"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {productItems.map((p) => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1">
-            <label className="text-xs text-muted-foreground">Branch</label>
-            <Select items={branchItems} value={branchId} onValueChange={(v) => v && onFilter(setBranchId)(v)}>
-              <SelectTrigger className="h-9 w-full"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                {branchItems.map((b) => <SelectItem key={b.value} value={b.value}>{b.label}</SelectItem>)}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-        {filtered && (
-          <Button variant="ghost" size="sm" className="h-8 px-2"
-            onClick={() => { setFrom(''); setTo(''); setProductId(ALL); setBranchId(ALL); setPage(1); }}>
-            Clear filters
-          </Button>
-        )}
+        <TabsContent value="branches" className="mt-4">
+          <BranchReturnSummary
+            onViewItems={(id) => {
+              setFrom(''); setTo(''); setProductId(ALL); setBranchId(id); setPage(1);
+              setTab('items');
+            }}
+          />
+        </TabsContent>
 
-        <div className="overflow-x-auto rounded-lg border">
-          <table className="w-full min-w-[760px] text-sm">
-            <thead className="bg-muted text-left text-xs">
-              <tr>
-                <th className="px-3 py-2 font-medium">Date</th>
-                <th className="px-3 py-2 font-medium">Product</th>
-                <th className="px-3 py-2 font-medium">Branch</th>
-                <th className="px-3 py-2 text-right font-medium">Qty</th>
-                <th className="px-3 py-2 font-medium">Reason</th>
-                <th className="px-3 py-2 font-medium">Accepted by</th>
-                <th className="px-3 py-2 text-right font-medium">Return Stock after</th>
-              </tr>
-            </thead>
-            <tbody>
-              {movesQ.isLoading && moves.length === 0 &&
-                Array.from({ length: 6 }).map((_, i) => (
-                  <tr key={i} className="border-t"><td colSpan={7} className="px-3 py-2"><Skeleton className="h-5 w-full" /></td></tr>
-                ))}
-              {movesQ.isError && (
-                <tr className="border-t"><td colSpan={7} className="px-3 py-10 text-center text-muted-foreground">Return items could not be loaded.</td></tr>
-              )}
-              {!movesQ.isLoading && !movesQ.isError && moves.length === 0 && (
-                <tr className="border-t">
-                  <td colSpan={7} className="px-3 py-10 text-center text-muted-foreground">
-                    {filtered ? 'No return items match these filters.' : 'No returns yet.'}
-                  </td>
-                </tr>
-              )}
-              {moves.map((m) => (
-                <tr key={m.id} className="border-t hover:bg-muted/40">
-                  <td className="whitespace-nowrap px-3 py-2 text-xs tabular-nums text-muted-foreground">
-                    {formatDate(m.businessDate)}
-                  </td>
-                  <td className="px-3 py-2 font-medium">{m.productName}</td>
-                  <td className="px-3 py-2 text-muted-foreground">{m.branchName ?? '—'}</td>
-                  <td className={cn(
-                    'px-3 py-2 text-right font-medium tabular-nums',
-                    m.qty > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400',
-                  )}>
-                    {m.qty > 0 ? `+${m.qty}` : m.qty}
-                    {m.type === 'transfer_out' && <p className="text-xs font-normal text-muted-foreground">transferred out</p>}
-                  </td>
-                  <td className="max-w-[240px] px-3 py-2 text-xs text-muted-foreground">{m.reason || '—'}</td>
-                  <td className="px-3 py-2 text-xs text-muted-foreground">
-                    {m.createdByName === 'migration 139' ? 'Moved from Production Stock (3 Oct 2026)' : (m.createdByName ?? '—')}
-                  </td>
-                  <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">{m.balanceAfter}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <TabsContent value="items" className="mt-4">
+          <section className="space-y-3 rounded-xl border bg-card p-4">
+            <div>
+              <h3 className="text-base font-semibold">All Return Items</h3>
+              <p className="text-xs text-muted-foreground">
+                One row for each return accepted into Return Stock, newest first.
+                {!filtered && total > 0 && ` ${total} in total.`}
+              </p>
+            </div>
 
-        <Pagination
-          page={page}
-          pageSize={pageSize}
-          total={total}
-          onPageChange={setPage}
-          onPageSizeChange={(n) => { setPageSize(n); setPage(1); }}
-          loading={movesQ.isLoading}
-        />
-      </section>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="space-y-1">
+                <label className="text-xs text-muted-foreground">From</label>
+                <Input type="date" value={from} max={to || undefined} className="h-9"
+                  onChange={(e) => onFilter(setFrom)(e.target.value)} />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs text-muted-foreground">To</label>
+                <Input type="date" value={to} min={from || undefined} className="h-9"
+                  onChange={(e) => onFilter(setTo)(e.target.value)} />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs text-muted-foreground">Product</label>
+                <Select items={productItems} value={productId} onValueChange={(v) => v && onFilter(setProductId)(v)}>
+                  <SelectTrigger className="h-9 w-full"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {productItems.map((p) => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs text-muted-foreground">Branch</label>
+                <Select items={branchItems} value={branchId} onValueChange={(v) => v && onFilter(setBranchId)(v)}>
+                  <SelectTrigger className="h-9 w-full"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {branchItems.map((b) => <SelectItem key={b.value} value={b.value}>{b.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            {filtered && (
+              <Button variant="ghost" size="sm" className="h-8 px-2"
+                onClick={() => { setFrom(''); setTo(''); setProductId(ALL); setBranchId(ALL); setPage(1); }}>
+                Clear filters
+              </Button>
+            )}
+
+            <div className="overflow-x-auto rounded-lg border">
+              <table className="w-full min-w-[760px] text-sm">
+                <thead className="bg-muted text-left text-xs">
+                  <tr>
+                    <th className="px-3 py-2 font-medium">Date</th>
+                    <th className="px-3 py-2 font-medium">Product</th>
+                    <th className="px-3 py-2 font-medium">Branch</th>
+                    <th className="px-3 py-2 text-right font-medium">Qty</th>
+                    <th className="px-3 py-2 font-medium">Reason</th>
+                    <th className="px-3 py-2 font-medium">Accepted by</th>
+                    <th className="px-3 py-2 text-right font-medium">Return Stock after</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {movesQ.isLoading && moves.length === 0 &&
+                    Array.from({ length: 6 }).map((_, i) => (
+                      <tr key={i} className="border-t"><td colSpan={7} className="px-3 py-2"><Skeleton className="h-5 w-full" /></td></tr>
+                    ))}
+                  {movesQ.isError && (
+                    <tr className="border-t"><td colSpan={7} className="px-3 py-10 text-center text-muted-foreground">Return items could not be loaded.</td></tr>
+                  )}
+                  {!movesQ.isLoading && !movesQ.isError && moves.length === 0 && (
+                    <tr className="border-t">
+                      <td colSpan={7} className="px-3 py-10 text-center text-muted-foreground">
+                        {filtered ? 'No return items match these filters.' : 'No returns yet.'}
+                      </td>
+                    </tr>
+                  )}
+                  {moves.map((m) => (
+                    <tr key={m.id} className="border-t hover:bg-muted/40">
+                      <td className="whitespace-nowrap px-3 py-2 text-xs tabular-nums text-muted-foreground">
+                        {formatDate(m.businessDate)}
+                      </td>
+                      <td className="px-3 py-2 font-medium">{m.productName}</td>
+                      <td className="px-3 py-2 text-muted-foreground">{m.branchName ?? '—'}</td>
+                      <td className={cn(
+                        'px-3 py-2 text-right font-medium tabular-nums',
+                        m.qty > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400',
+                      )}>
+                        {m.qty > 0 ? `+${m.qty}` : m.qty}
+                        {m.type === 'transfer_out' && <p className="text-xs font-normal text-muted-foreground">transferred out</p>}
+                      </td>
+                      <td className="max-w-[240px] px-3 py-2 text-xs text-muted-foreground">{m.reason || '—'}</td>
+                      <td className="px-3 py-2 text-xs text-muted-foreground">
+                        {m.createdByName === 'migration 139' ? 'Moved from Production Stock (3 Oct 2026)' : (m.createdByName ?? '—')}
+                      </td>
+                      <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">{m.balanceAfter}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <Pagination
+              page={page}
+              pageSize={pageSize}
+              total={total}
+              onPageChange={setPage}
+              onPageSizeChange={(n) => { setPageSize(n); setPage(1); }}
+              loading={movesQ.isLoading}
+            />
+          </section>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
