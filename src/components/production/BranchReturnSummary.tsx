@@ -1,7 +1,11 @@
 'use client';
 
 import { Fragment, useState } from 'react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight, Download, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { businessDateStr } from '@mb/shared';
+import { apiCall } from '@/utils/api';
+import { saveBlob } from '@/utils/saveBlob';
 import { useAuth } from '@/hooks/useAuth';
 import { useReturnStockByBranch } from '@/lib/queries';
 import { Button } from '@/components/ui/button';
@@ -22,6 +26,7 @@ export function BranchReturnSummary({ onViewItems }: { onViewItems: (branchId: s
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [open, setOpen] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   const q = useReturnStockByBranch(token, from || undefined, to || undefined);
   const rows = q.data?.rows ?? [];
@@ -29,6 +34,25 @@ export function BranchReturnSummary({ onViewItems }: { onViewItems: (branchId: s
   const transferredOut = q.data?.transferredOut ?? 0;
   const totalReturns = rows.reduce((s, r) => s + r.returns, 0);
   const filtered = !!from || !!to;
+
+  /** The same summary as Excel, for the dates picked on this tab. */
+  async function exportExcel() {
+    setExporting(true);
+    try {
+      const qs = new URLSearchParams();
+      if (from) qs.set('from', from);
+      if (to) qs.set('to', to);
+      const query = qs.toString();
+      const blob = await apiCall<Blob>(`/api/return-stock/by-branch/export${query ? `?${query}` : ''}`, {}, token);
+      const scope = filtered ? `${from || 'start'}_to_${to || businessDateStr()}` : `all-time-${businessDateStr()}`;
+      saveBlob(blob, `mountain-bakes-return-stock-by-branch-${scope}.xlsx`);
+      toast.success('Excel exported');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Export failed');
+    } finally {
+      setExporting(false);
+    }
+  }
 
   return (
     <section className="space-y-3 rounded-xl border bg-card p-4">
@@ -56,6 +80,11 @@ export function BranchReturnSummary({ onViewItems }: { onViewItems: (branchId: s
             All time
           </Button>
         )}
+        <Button variant="outline" className="ml-auto h-9" onClick={exportExcel}
+          disabled={exporting || rows.length === 0}>
+          {exporting ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Download className="mr-1.5 h-4 w-4" />}
+          Export Excel
+        </Button>
       </div>
 
       <div className="overflow-x-auto rounded-lg border">
