@@ -1916,7 +1916,7 @@ const PRODUCTION_FIELDS = [
  *     and a product already negative has to stay correctable. It is warned about
  *     rather than refused.
  *
- * Total Stock is shown but not editable: it is opening + prepared, so it follows
+ * Total Stock is shown but not editable: it is opening + prepared − approved demand, so it follows
  * the figures above it and has no movement of its own to correct.
  */
 function ProductionStockFiguresDialog({ ticket, onClose, onDone }: { ticket: SupportTicket; onClose: () => void; onDone: () => void }) {
@@ -2037,7 +2037,7 @@ function ProductionStockFiguresDialog({ ticket, onClose, onDone }: { ticket: Sup
                   — nothing carried over — so a query raised from that page has to
                   resolve against the same figures, and a carried-forward balance
                   here would not be one of them. Derived, so not editable. */}
-              <FigureRow label="Total Stock" value={String(figures.totalStock)} hint="opening + prepared today" />
+              <FigureRow label="Total Stock" value={String(figures.totalStock)} hint="opening + prepared − approved demand" />
               {figures.adjustment !== 0 && (
                 <FigureRow
                   label="Adjustment so far"
