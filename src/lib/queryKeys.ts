@@ -179,6 +179,8 @@ export const qk = {
   // Branch Return Stock is a separate inventory, but it changes on the same
   // events (a return reviewed, a transfer), so it shares the invalidation prefix.
   returnStock: (date?: string | null) => ['productionStock', 'returnStock', date ?? 'today'] as const,
+  returnStockMovements: (params: Record<string, unknown>) =>
+    ['productionStock', 'returnStock', 'movements', params] as const,
   productionStockLedger: (params: Record<string, unknown>) =>
     ['productionStock', 'ledger', params] as const,
   productionStockDetail: (productId: string, date: string) =>

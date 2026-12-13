@@ -59,6 +59,7 @@ import type {
   RevokeSessionResult,
   ProductionStockRow,
   ReturnStockRow,
+  ReturnStockMovementRow,
   ProductionStockLedgerRow,
   ProductionStockFigures,
   PriceHistoryDoc,
@@ -1277,6 +1278,37 @@ export function useReturnStock(token: string, date?: string | null, opts?: { ena
       ),
     select: (r) => r.rows ?? [],
     enabled: !!token && (opts?.enabled ?? true),
+    staleTime: LIVE_STALE_TIME,
+  });
+}
+
+/**
+ * Every Branch Return Stock movement, newest first, server-filtered and paged:
+ * one row per return accepted from a branch (and per transfer out, if any).
+ */
+export function useReturnStockMovements(
+  token: string,
+  params: {
+    from?: string; to?: string; productId?: string; branchId?: string;
+    type?: 'return_in' | 'transfer_out'; limit?: number; offset?: number;
+  },
+  opts?: { enabled?: boolean },
+) {
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== '') qs.set(k, String(v));
+  }
+  const query = qs.toString();
+  return useQuery({
+    queryKey: qk.returnStockMovements(params),
+    queryFn: () =>
+      apiCall<{ rows: ReturnStockMovementRow[]; total: number }>(
+        `/api/return-stock/movements${query ? `?${query}` : ''}`,
+        {},
+        token,
+      ),
+    enabled: !!token && (opts?.enabled ?? true),
+    placeholderData: (prev) => prev,
     staleTime: LIVE_STALE_TIME,
   });
 }

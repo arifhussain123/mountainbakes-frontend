@@ -43,6 +43,7 @@ import {
   PackagePlus,
   PackageCheck,
   Wheat,
+  PackageOpen,
 } from 'lucide-react';
 import type { UserRole } from '@mb/shared';
 import { ROUTES, normalizePath } from './routes';
@@ -166,6 +167,7 @@ export const PRODUCTION_NAV: NavItem[] = [
   { label: 'Production Stock',  href: ROUTES.PRODUCTION_STOCK,         icon: Factory },
   { label: 'Branch Stock',      href: ROUTES.PRODUCTION_BRANCH_STOCK,  icon: Boxes },
   { label: 'Returns',           href: ROUTES.PRODUCTION_RETURNS,       icon: Undo2 },
+  { label: 'Return Stock',      href: ROUTES.PRODUCTION_RETURN_STOCK,  icon: PackageOpen },
   { label: 'Discounts',         href: ROUTES.PRODUCTION_DISCOUNTS,     icon: BadgePercent },
   { label: 'WhatsApp Purchasing', href: ROUTES.PRODUCTION_WHATSAPP,    icon: MessageCircle },
   { label: 'Dry Items Demand',  href: ROUTES.PRODUCTION_DRY_DEMAND,    icon: Wheat },
