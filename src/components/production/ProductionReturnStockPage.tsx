@@ -1,6 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { Download, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { businessDateStr } from '@mb/shared';
 import { useAuth } from '@/hooks/useAuth';
 import { useBranches, useProducts, useReturnStock, useReturnStockMovements } from '@/lib/queries';
@@ -11,6 +13,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Pagination } from '@/components/data-engine/Pagination';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
+import { apiCall } from '@/utils/api';
+import { saveBlob } from '@/utils/saveBlob';
 import { formatDate } from '@/utils/date';
 import { BranchReturnStockPanel } from './BranchReturnStockPanel';
 import { BranchReturnSummary } from './BranchReturnSummary';
@@ -93,6 +97,28 @@ export function ProductionReturnStockPage() {
   const total = movesQ.data?.total ?? 0;
   const filtered = !!from || !!to || productId !== ALL || branchId !== ALL;
 
+  /** The whole filtered list as Excel — every matching item, not just this page. */
+  const [exporting, setExporting] = useState(false);
+  async function exportItems() {
+    setExporting(true);
+    try {
+      const qs = new URLSearchParams();
+      if (from) qs.set('from', from);
+      if (to) qs.set('to', to);
+      if (productId !== ALL) qs.set('productId', productId);
+      if (branchId !== ALL) qs.set('branchId', branchId);
+      const query = qs.toString();
+      const blob = await apiCall<Blob>(`/api/return-stock/movements/export${query ? `?${query}` : ''}`, {}, token);
+      const scope = from || to ? `${from || 'start'}_to_${to || today}` : `all-time-${today}`;
+      saveBlob(blob, `mountain-bakes-return-items-${scope}.xlsx`);
+      toast.success('Excel exported');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Export failed');
+    } finally {
+      setExporting(false);
+    }
+  }
+
   /** Any filter change goes back to page 1, so a narrower result never opens on an empty page. */
   function onFilter<T>(set: (v: T) => void) {
     return (v: T) => { set(v); setPage(1); };
@@ -155,12 +181,18 @@ export function ProductionReturnStockPage() {
 
         <TabsContent value="items" className="mt-4">
           <section className="space-y-3 rounded-xl border bg-card p-4">
-            <div>
-              <h3 className="text-base font-semibold">All Return Items</h3>
-              <p className="text-xs text-muted-foreground">
-                One row for each return accepted into Return Stock, newest first.
-                {!filtered && total > 0 && ` ${total} in total.`}
-              </p>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 className="text-base font-semibold">All Return Items</h3>
+                <p className="text-xs text-muted-foreground">
+                  One row for each return accepted into Return Stock, newest first.
+                  {!filtered && total > 0 && ` ${total} in total.`}
+                </p>
+              </div>
+              <Button variant="outline" className="h-9" onClick={exportItems} disabled={exporting || total === 0}>
+                {exporting ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Download className="mr-1.5 h-4 w-4" />}
+                Export Excel
+              </Button>
             </div>
 
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
