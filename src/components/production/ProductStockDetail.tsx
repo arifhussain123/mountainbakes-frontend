@@ -98,12 +98,12 @@ export function ProductStockDetail({ open, onOpenChange, row, date }: ProductSto
                   <div className="divide-y">
                     <Figure label="Opening Stock" value={figures.opening} />
                     <Figure label="Prepared Stock" value={figures.preparedToday} />
+                    <Figure label="Approved Demand (verified)" value={figures.demandFulfilled} />
                     <Figure label="Total Stock" value={figures.totalStock} strong />
                     <Figure label="Transferred from Return Stock" value={(figures.returnTransferIn ?? 0) + figures.returned} />
                   </div>
                   <div className="divide-y">
                     <Figure label="Branch Demand (outstanding)" value={figures.branchDemand} />
-                    <Figure label="Demand fulfilled" value={figures.demandFulfilled} />
                     <Figure label="Sale" value={figures.soldToday} />
                     <Figure label="Adjustment" value={figures.adjustment} />
                     <Figure label="Balance" value={figures.balance} strong tone="bad" />

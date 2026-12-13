@@ -191,12 +191,13 @@ export function ProductionStockPage() {
           prepared: t.prepared + r.preparedToday,
           total: t.total + r.totalStock,
           demand: t.demand + r.branchDemand,
+          delivered: t.delivered + r.demandFulfilled,
           sold: t.sold + r.soldToday,
           fromReturns: t.fromReturns + r.returnTransferIn + r.returned,
           adjustment: t.adjustment + r.adjustment,
           balance: t.balance + r.balance,
         }),
-        { opening: 0, prepared: 0, total: 0, demand: 0, sold: 0, fromReturns: 0, adjustment: 0, balance: 0 },
+        { opening: 0, prepared: 0, total: 0, demand: 0, delivered: 0, sold: 0, fromReturns: 0, adjustment: 0, balance: 0 },
       ),
     [dayRows],
   );
@@ -212,9 +213,12 @@ export function ProductionStockPage() {
     col.accessor('productName', { header: 'Product', meta: { mobile: 'title' }, cell: (i) => <span className="font-medium">{i.getValue()}</span> }),
     // ── The nine figures, left to right as the ledger reads ──────────────────
     //
-    //     totalStock = opening + prepared
+    //     totalStock = opening + prepared − demandFulfilled (Approved Demand)
+    //                  — the shelf once today's batches are in and the branches'
+    //                  verified deliveries are out
     //     balance    = opening + prepared + fromReturns + adjustment
-    //                  − demandFulfilled − sold
+    //                  − demandFulfilled (Approved Demand) − sold
+    //                = totalStock + fromReturns + adjustment − sold
     //
     // "From Returns" is ONLY what was explicitly transferred in from Branch
     // Return Stock (plus, on days before the split, the old automatic credit).
@@ -227,6 +231,19 @@ export function ProductionStockPage() {
     // relationship between the two is what the Status column is for.
     col.accessor('opening', { header: 'Opening', meta: { align: 'center' }, cell: (i) => <span className="tabular-nums text-muted-foreground">{i.getValue()}</span> }),
     col.accessor('preparedToday', { header: 'Prepared', meta: { align: 'center' }, cell: (i) => <Signed v={i.getValue()} tone="emerald" /> }),
+    // What verified demands took OUT of the pool (Σ −transfer_out): the branch
+    // counted the delivery in, so the units have left. Shown as a minus because
+    // it is subtracted in `balance`; without it the balance drops with nothing
+    // on the row to say why.
+    col.accessor('demandFulfilled', {
+      header: 'Approved Demand',
+      meta: { align: 'center', mobileLabel: 'Approved demand (verified by branch)' },
+      cell: (i) => {
+        const v = i.getValue();
+        if (!v) return <span className="tabular-nums text-muted-foreground">—</span>;
+        return <span className="font-medium tabular-nums text-orange-600 dark:text-orange-400">−{v}</span>;
+      },
+    }),
     col.accessor('totalStock', { header: 'Total Stock', meta: { align: 'center' }, cell: (i) => <span className="font-medium tabular-nums">{i.getValue()}</span> }),
     col.accessor('branchDemand', {
       header: 'Branch Demand',
@@ -366,9 +383,10 @@ export function ProductionStockPage() {
       {/* ── Summary cards (§26) ────────────────────────────────────────────
           Folded from `dayRows`, the same rows the table renders, so a card can
           never disagree with the column it sits above. */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9">
         <StatCard label="Opening" value={totals.opening} tone="muted" />
         <StatCard label="Prepared" value={totals.prepared} tone="good" />
+        <StatCard label="Approved Demand" value={totals.delivered ? -totals.delivered : 0} tone={totals.delivered ? undefined : 'muted'} />
         <StatCard label="Total Stock" value={totals.total} />
         <StatCard label="Branch Demand" value={totals.demand} />
         <StatCard label="Sale" value={totals.sold} />
