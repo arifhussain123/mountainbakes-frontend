@@ -276,7 +276,8 @@ export const qk = {
   // `invalidateQueries({ queryKey: ['finance'] })` prefix match, without also
   // clearing the operations caches sitting next to it.
   financeDashboard: (filters: Record<string, unknown>) => ['finance', 'dashboard', filters] as const,
-  financePendingApprovals: () => ['finance', 'pendingApprovals'] as const,
+  financePendingApprovals: (from?: string, to?: string) =>
+    (from || to ? ['finance', 'pendingApprovals', from ?? '', to ?? ''] : ['finance', 'pendingApprovals']) as readonly string[],
   financeMonthlyDashboard: (filters: Record<string, unknown>) => ['finance', 'dashboard', 'monthly', filters] as const,
   financeDashboardRecords: (filters: Record<string, unknown>) => ['finance', 'dashboard', 'records', filters] as const,
   // The ledger key carries its full filter object: the Daily Ledger page changes

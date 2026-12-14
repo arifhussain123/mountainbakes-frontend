@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
+import Link from 'next/link';
+import { ROUTES } from '@/utils/routes';
 import { toast } from 'sonner';
 import {
   AlertTriangle, CalendarRange, ChevronRight, FileSearch, History, Lock, LockOpen, PencilLine,
@@ -140,7 +142,13 @@ export function MonthlyLedgerPage() {
       {l && !frozen && l.pendingCount > 0 && (
         <Notice tone="warn" icon={<AlertTriangle className="h-4 w-4" />}>
           {l.pendingCount} item{l.pendingCount === 1 ? '' : 's'} in {label} {l.pendingCount === 1 ? 'is' : 'are'} still
-          awaiting approval. Approve or reject them before freezing the month.
+          awaiting approval. Approve or reject them before freezing the month.{' '}
+          <Link
+            className="font-semibold underline"
+            href={`${ROUTES.FINANCE_APPROVALS}?businessDate.gte=${month}-01&businessDate.lte=${monthEnd(month)}`}
+          >
+            See them in Pending Approvals
+          </Link>
         </Notice>
       )}
       {frozen && l?.record && (
@@ -193,6 +201,12 @@ export function MonthlyLedgerPage() {
 }
 
 // ---------------------------------------------------------------------------
+
+/** 'YYYY-MM' → its last day, 'YYYY-MM-DD'. */
+function monthEnd(month: string): string {
+  const [y, m] = month.split('-').map(Number) as [number, number];
+  return `${month}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`;
+}
 
 function StatusBadge({ frozen }: { frozen: boolean }) {
   return (

@@ -24,6 +24,7 @@ import { formatDateTime } from '@/utils/date';
 import { FinancePageHeader, Money, StatusBadge, useFinanceAbilities } from './finance-ui';
 import { FinanceEntryForm } from './FinanceEntryForm';
 import { EntryDecisionButtons, FinanceEntryDetails, nextInQueue, queueOf } from './FinanceEntryDetails';
+import { PendingApprovalsPanel } from './PendingApprovalsPanel';
 import { Eye } from 'lucide-react';
 
 /**
@@ -92,13 +93,15 @@ export function FinanceApprovalsPage() {
   );
 
   const chosenStatus = (list.getFilter('status')?.value as string | undefined) ?? PENDING;
+  const dateFrom = list.getFilter('businessDate', 'gte')?.value as string | undefined;
+  const dateTo = list.getFilter('businessDate', 'lte')?.value as string | undefined;
   const { data, isLoading } = useFinanceEntries({
     status: chosenStatus === ALL ? undefined : chosenStatus,
     type: list.getFilter('type')?.value as string | undefined,
     branchId: list.getFilter('branchId')?.value as string | undefined,
     submittedBy: list.getFilter('submittedBy')?.value as string | undefined,
-    from: list.getFilter('businessDate', 'gte')?.value as string | undefined,
-    to: list.getFilter('businessDate', 'lte')?.value as string | undefined,
+    from: dateFrom,
+    to: dateTo,
     search: list.state.search || undefined,
     limit: list.state.pageSize,
     offset: (list.state.page - 1) * list.state.pageSize,
@@ -230,6 +233,18 @@ export function FinanceApprovalsPage() {
         onClearSearch={() => list.setSearch('')}
         onClearAll={list.clearAll}
       />
+
+      {/* With a date chosen: EVERYTHING waiting on those dates, every kind —
+          drafts, partner transactions, salaries, advances and branch income
+          too, not only the Income & Expense entries in the table below. This is
+          the same list the Monthly Ledger counts before it lets a month freeze. */}
+      {(dateFrom || dateTo) && (
+        <PendingApprovalsPanel
+          range={{ from: dateFrom, to: dateTo }}
+          title={`Everything waiting for approval${dateFrom ? ` from ${dateFrom}` : ''}${dateTo ? ` to ${dateTo}` : ''} — all kinds`}
+          showEmpty
+        />
+      )}
 
       <DataTable
         columns={columns}
