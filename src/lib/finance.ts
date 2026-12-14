@@ -132,14 +132,23 @@ export function useFinanceDashboard(filters: FinanceDashboardFilters = {}) {
  * "pending approval" figure. Under the finance root key, so approving or
  * rejecting any document refreshes it.
  */
-export function useFinancePendingApprovals() {
+/**
+ * Every document waiting for approval — all kinds. With a From–To range, only
+ * those dated in it (by each document's own business date), and branch income
+ * approvals are included too.
+ */
+export function useFinancePendingApprovals(range: { from?: string; to?: string } = {}, opts: { enabled?: boolean } = {}) {
   const token = useToken();
   return useQuery({
-    queryKey: qk.financePendingApprovals(),
-    enabled: Boolean(token),
+    queryKey: qk.financePendingApprovals(range.from, range.to),
+    enabled: Boolean(token) && (opts.enabled ?? true),
     staleTime: 15_000,
     queryFn: async () =>
-      (await apiCall<{ items: FinancePendingApproval[] }>('/api/finance/pending-approvals', {}, token)).items,
+      (await apiCall<{ items: FinancePendingApproval[] }>(
+        `/api/finance/pending-approvals${toQuery({ from: range.from, to: range.to })}`,
+        {},
+        token,
+      )).items,
   });
 }
 

@@ -24,17 +24,39 @@ import { ROUTES } from '@/utils/routes';
  * Each row links to the screen that approves that kind of document; the
  * decision itself stays there, with its own checks.
  */
-const REVIEW_ROUTE: Record<FinancePendingApprovalKind, string> = {
+const REVIEW_ROUTE: Partial<Record<FinancePendingApprovalKind, string>> = {
   transaction: ROUTES.FINANCE_ENTRIES,
   // The working screens, not the read-only ledgers of the same subjects.
   partner_expense: ROUTES.FINANCE_PARTNER_TRANSACTIONS,
   salary: ROUTES.FINANCE_PAYROLL,
   advance: ROUTES.FINANCE_PAYROLL,
+  // branch_income: no screen decides these any more — raise it on the Help Desk.
 };
 
-export function PendingApprovalsPanel() {
-  const { data: items = [], isLoading } = useFinancePendingApprovals();
-  if (isLoading || items.length === 0) return null;
+/**
+ * `range` limits it to documents dated From–To (Pending Approvals by date, the
+ * Monthly Ledger's month). Without one it is every waiting document, any date.
+ */
+export function PendingApprovalsPanel({
+  range,
+  title = 'Pending approval — not in the ledger yet',
+  showEmpty = false,
+}: {
+  range?: { from?: string; to?: string };
+  title?: string;
+  /** Say "nothing waiting" instead of rendering nothing. */
+  showEmpty?: boolean;
+} = {}) {
+  const { data: items = [], isLoading } = useFinancePendingApprovals(range ?? {});
+  if (isLoading) return null;
+  if (items.length === 0) {
+    return showEmpty ? (
+      <p className="rounded-lg border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+        Nothing is waiting for approval on these dates — no Income &amp; Expense entry or draft, partner
+        transaction, salary, advance or branch income.
+      </p>
+    ) : null;
+  }
 
   const total = items.reduce((s, i) => s + i.amount, 0);
 
@@ -43,7 +65,7 @@ export function PendingApprovalsPanel() {
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-2 text-sm font-medium">
           <Hourglass className="h-4 w-4 text-amber-700 dark:text-amber-400" />
-          Pending approval — not in the ledger yet
+          {title}
           <span className="rounded-full bg-amber-200 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100">
             {items.length}
           </span>
@@ -70,9 +92,13 @@ function PendingRow({ item }: { item: FinancePendingApproval }) {
         {[item.description, formatDate(item.date)].filter(Boolean).join(' · ')}
         {item.status === 'draft' ? ' · draft' : ''}
       </span>
-      <Link href={REVIEW_ROUTE[item.kind]} className="ml-auto text-xs font-medium text-primary hover:underline">
-        Review
-      </Link>
+      {REVIEW_ROUTE[item.kind] ? (
+        <Link href={REVIEW_ROUTE[item.kind]!} className="ml-auto text-xs font-medium text-primary hover:underline">
+          Review
+        </Link>
+      ) : (
+        <span className="ml-auto text-xs text-muted-foreground">Raise on the Help Desk</span>
+      )}
     </li>
   );
 }
