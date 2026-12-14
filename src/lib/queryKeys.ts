@@ -346,6 +346,13 @@ export const qk = {
   financeClosing: (businessDate?: string | null) =>
     ['finance', 'closing', businessDate ?? 'today'] as const,
   financeClosingHistory: (days?: number) => ['finance', 'closingHistory', days ?? 30] as const,
+  // Monthly Ledger Management — under the finance root, so every finance write
+  // (a posting, a freeze) refreshes the month's figures with everything else.
+  financeMonthLedger: (month: string) => ['finance', 'monthLedger', month] as const,
+  financeMonthHistory: () => ['finance', 'monthLedger', 'history'] as const,
+  financeMonthEvents: (month: string) => ['finance', 'monthLedger', 'events', month] as const,
+  financeMonthLedgerStatement: (month: string, type: string, sort: string) =>
+    ['finance', 'monthLedger', 'statement', month, type, sort] as const,
   // Daily Closing's Branch Sales tab. Under the finance root, so approving or
   // rejecting a deposit refreshes it with everything else; `financeDailySalesRoot`
   // is what a Daily Sale Record mutation drops, so a super admin who feeds a day

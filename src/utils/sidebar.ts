@@ -1,4 +1,5 @@
 import {
+  CalendarRange,
   LayoutDashboard,
   ShoppingCart,
   Package,
@@ -76,6 +77,8 @@ export const ADMIN_NAV: NavItem[] = [
   // Dashboard's Finance section, so the old Finance Dashboard entry would be a
   // second copy of them.
   { label: 'Finance Ledger',  href: ROUTES.FINANCE_LEDGER,   icon: BookOpenCheck },
+  // Freeze & close each finance month, and set its opening (Admin + Finance Admin).
+  { label: 'Monthly Ledger',  href: ROUTES.FINANCE_MONTHLY_LEDGER, icon: CalendarRange },
   { label: 'Users',           href: ROUTES.USERS,            icon: Users },
   // Next to Users rather than beside Settings: it is read while thinking about
   // an account, not while configuring the app.
@@ -126,6 +129,8 @@ export const FINANCE_NAV: NavItem[] = [
   // A separate register of loans and payments per client — not in the books above.
   { label: 'Refundable & Receivable Loans', href: ROUTES.FINANCE_LOANS, icon: PiggyBank },
   { label: 'Daily Closing',    href: ROUTES.FINANCE_CLOSING,           icon: CalendarCheck },
+  // Each month's opening, income, expense and frozen closing — after the day's own close.
+  { label: 'Monthly Ledger',   href: ROUTES.FINANCE_MONTHLY_LEDGER,    icon: CalendarRange },
   // What each branch owes (its Share Received is the Cash Transfers). After
   // Daily Closing by the owner's order, 2026-10-25.
   { label: 'Demand Record',    href: ROUTES.FINANCE_DEMAND_RECORD,     icon: ScrollText },

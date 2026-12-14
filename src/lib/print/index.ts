@@ -19,6 +19,8 @@ export {
   printSaleReceipt,
   printDemandSummary,
   printBranchClosing,
+  printFinanceStatement,
+  financeStatementDocument,
   productionOrderDocument,
   demandSummaryDocument,
   branchClosingDocument,
@@ -39,6 +41,7 @@ export { buildProductionOrderDocument } from './receipt/productionOrder';
 export { buildSaleReceiptDocument } from './receipt/saleReceipt';
 export { buildDemandSummaryDocument } from './receipt/demandSummary';
 export { buildBranchClosingDocument } from './receipt/branchClosing';
+export { buildFinanceStatementDocument } from './receipt/financeStatement';
 export { PRINT_STYLES, PAPERS, DEFAULT_PAPER } from './receipt/styles';
 export type { PrintDocument } from './receipt/document';
 export type {
@@ -57,4 +60,6 @@ export type {
   BranchClosingDoc,
   BranchClosingStockLine,
   BranchClosingPaymentLine,
+  FinanceStatementDoc,
+  FinanceStatementLine,
 } from './receipt/types';

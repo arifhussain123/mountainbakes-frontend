@@ -1,4 +1,4 @@
-import type { BranchClosingDoc, DemandSummaryDoc, ProductionOrderDoc, SaleReceiptDoc } from './types';
+import type { BranchClosingDoc, DemandSummaryDoc, FinanceStatementDoc, ProductionOrderDoc, SaleReceiptDoc } from './types';
 
 /**
  * Validation — run before a document is built, so an empty or self-contradicting
@@ -129,5 +129,16 @@ export function validateBranchClosingDoc(doc: BranchClosingDoc): void {
     throw new InvalidDocumentError(
       `The payment method totals do not add up to total sales (${summed} ≠ ${doc.totalSales}).`,
     );
+  }
+}
+
+/** The month must be named, and the voucher lines must add up to the total the screen shows. */
+export function validateFinanceStatementDoc(doc: FinanceStatementDoc): void {
+  if (!doc.monthText?.trim() || !doc.yearText?.trim()) {
+    throw new InvalidDocumentError('This statement has no month to print.');
+  }
+  const summed = doc.lines.reduce((total, line) => total + line.amount, 0);
+  if (Math.abs(summed - doc.total) > 0.01) {
+    throw new InvalidDocumentError(`The voucher lines do not add up to the statement total (${summed} ≠ ${doc.total}).`);
   }
 }

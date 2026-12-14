@@ -101,6 +101,7 @@ export const PAGE_TITLES: Record<string, string> = {
   [ROUTES.FINANCE_PARTNER_TRANSACTIONS]: 'Partner Transactions',
   [ROUTES.FINANCE_HEADS]: 'Ledger Heads',
   [ROUTES.FINANCE_CLOSING]: 'Daily Closing',
+  [ROUTES.FINANCE_MONTHLY_LEDGER]: 'Monthly Ledger',
   [ROUTES.FINANCE_REPORTS]: 'Finance Reports',
   [ROUTES.FINANCE_AUDIT]: 'Audit Trail',
   [ROUTES.FINANCE_HELP_DESK]: 'Finance Help Desk',

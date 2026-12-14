@@ -6,6 +6,11 @@ import { useAuth } from '@/hooks/useAuth';
 import { apiCall } from '@/utils/api';
 import { FINANCE_QK_ROOT, qk } from '@/lib/queryKeys';
 import type {
+  FinanceMonthEvent,
+  FinanceMonthLedger,
+  FinanceMonthRecord,
+  FinanceMonthStatement,
+  FinanceMonthStatementType,
   AiCaptureResult,
   Attachment,
   BranchAccountAdjustment,
@@ -901,6 +906,59 @@ export function useFinanceReport(query: Record<string, unknown>, enabled = true)
 // ---------------------------------------------------------------------------
 // Mutations
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// Monthly Ledger Management
+// ---------------------------------------------------------------------------
+
+/** One month's ledger: opening, income, expense, closing, status — all from the API. */
+export function useFinanceMonthLedger(month: string) {
+  const token = useToken();
+  return useQuery({
+    queryKey: qk.financeMonthLedger(month),
+    enabled: Boolean(token) && /^\d{4}-\d{2}$/.test(month),
+    staleTime: 15_000,
+    queryFn: async () =>
+      (await apiCall<{ ledger: FinanceMonthLedger }>(`/api/finance/monthly-ledger${toQuery({ month })}`, {}, token)).ledger,
+  });
+}
+
+/** Every month with a record — the Monthly Closing History. */
+export function useFinanceMonthHistory() {
+  const token = useToken();
+  return useQuery({
+    queryKey: qk.financeMonthHistory(),
+    enabled: Boolean(token),
+    queryFn: async () =>
+      (await apiCall<{ months: FinanceMonthRecord[] }>('/api/finance/monthly-ledger/history', {}, token)).months,
+  });
+}
+
+/** The month's audit events — Admin / Finance Admin only (the API refuses everyone else). */
+export function useFinanceMonthEvents(month: string, enabled: boolean) {
+  const token = useToken();
+  return useQuery({
+    queryKey: qk.financeMonthEvents(month),
+    enabled: Boolean(token) && enabled,
+    queryFn: async () =>
+      (await apiCall<{ events: FinanceMonthEvent[] }>(`/api/finance/monthly-ledger/events${toQuery({ month })}`, {}, token)).events,
+  });
+}
+
+/** The month's RV (income) or PV (expense) vouchers, date ascending or descending. */
+export function useFinanceMonthStatement(month: string, type: FinanceMonthStatementType, sort: 'asc' | 'desc') {
+  const token = useToken();
+  return useQuery({
+    queryKey: qk.financeMonthLedgerStatement(month, type, sort),
+    enabled: Boolean(token),
+    queryFn: async () =>
+      (await apiCall<{ statement: FinanceMonthStatement }>(
+        `/api/finance/monthly-ledger/entries${toQuery({ month, type, sort })}`,
+        {},
+        token,
+      )).statement,
+  });
+}
 
 /**
  * One mutation hook for the whole module.
