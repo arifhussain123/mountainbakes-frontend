@@ -32,3 +32,16 @@ export function startOfMonth(): Date {
   d.setHours(0, 0, 0, 0);
   return d;
 }
+
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/**
+ * 'Nov 2026' for any 'YYYY-MM-DD' in December 2026 — the month whose closing
+ * balance Production Stock carries in its own column (month-wise figures).
+ * Same rule as previousMonthLabel in the backend's production-stock.service.
+ */
+export function previousMonthLabel(date: string): string {
+  const y = Number(date.slice(0, 4));
+  const m = Number(date.slice(5, 7));
+  return m === 1 ? `Dec ${y - 1}` : `${SHORT_MONTHS[m - 2]} ${y}`;
+}

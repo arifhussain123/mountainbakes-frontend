@@ -2037,7 +2037,7 @@ function ProductionStockFiguresDialog({ ticket, onClose, onDone }: { ticket: Sup
                   — nothing carried over — so a query raised from that page has to
                   resolve against the same figures, and a carried-forward balance
                   here would not be one of them. Derived, so not editable. */}
-              <FigureRow label="Total Stock" value={String(figures.totalStock)} hint="opening + prepared − approved demand" />
+              <FigureRow label="Total Stock" value={String(figures.totalStock)} hint="this month: opening + prepared − approved demand" />
               {figures.adjustment !== 0 && (
                 <FigureRow
                   label="Adjustment so far"

@@ -11,7 +11,7 @@ import { DataTable } from '@/components/shared/DataTable';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Plus, FileSpreadsheet, PackageOpen, AlertTriangle, History, SlidersHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { formatDate } from '@/utils/date';
+import { formatDate, previousMonthLabel } from '@/utils/date';
 import { PrepareProductsModal } from './PrepareProductsModal';
 import { PreparedDetailExportModal } from './PreparedDetailExportModal';
 import { StockAdjustmentModal } from './StockAdjustmentModal';
@@ -89,6 +89,9 @@ export function ProductionStockPage() {
   // and let it be moved back to read a closed day.
   const [date, setDate] = useState(today);
   const isToday = date === today;
+  // Month-wise: Opening, Total Stock and Branch Demand count from the 1st;
+  // what earlier months left is shown in its own columns under this name.
+  const prevMonth = previousMonthLabel(date);
   const stockQ = useProductionStock(token, date);
   const productsQ = useProducts(token, { isActive: true });
 
@@ -144,6 +147,8 @@ export function ProductionStockPage() {
     const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
     return (stockQ.data ?? []).map((r) => ({
       ...r,
+      previousMonthBalance: n(r.previousMonthBalance),
+      previousMonthDemand: n(r.previousMonthDemand),
       opening: n(r.opening),
       preparedToday: n(r.preparedToday),
       totalStock: n(r.totalStock),
@@ -187,6 +192,8 @@ export function ProductionStockPage() {
     () =>
       dayRows.reduce(
         (t, r) => ({
+          prevBalance: t.prevBalance + r.previousMonthBalance,
+          prevDemand: t.prevDemand + r.previousMonthDemand,
           opening: t.opening + r.opening,
           prepared: t.prepared + r.preparedToday,
           total: t.total + r.totalStock,
@@ -197,7 +204,7 @@ export function ProductionStockPage() {
           adjustment: t.adjustment + r.adjustment,
           balance: t.balance + r.balance,
         }),
-        { opening: 0, prepared: 0, total: 0, demand: 0, delivered: 0, sold: 0, fromReturns: 0, adjustment: 0, balance: 0 },
+        { prevBalance: 0, prevDemand: 0, opening: 0, prepared: 0, total: 0, demand: 0, delivered: 0, sold: 0, fromReturns: 0, adjustment: 0, balance: 0 },
       ),
     [dayRows],
   );
@@ -229,7 +236,15 @@ export function ProductionStockPage() {
     // not consume them — the units stay on the shelf until the branch verifies
     // the delivery, and that verified quantity is already inside `balance`. The
     // relationship between the two is what the Status column is for.
-    col.accessor('opening', { header: 'Opening', meta: { align: 'center' }, cell: (i) => <span className="tabular-nums text-muted-foreground">{i.getValue()}</span> }),
+    // Last month's closing balance, kept OUT of this month's Opening and Total
+    // Stock (month-wise since 2026-12-14). It is still in Balance, which is the
+    // real shelf: Balance = this + Total Stock + From Returns + Adjustment − Sale.
+    col.accessor('previousMonthBalance', {
+      header: `${prevMonth} Balance`,
+      meta: { align: 'center', mobileLabel: `${prevMonth} closing balance` },
+      cell: (i) => <span className="tabular-nums text-violet-700 dark:text-violet-300">{i.getValue() || '—'}</span>,
+    }),
+    col.accessor('opening', { header: 'Opening', meta: { align: 'center', mobileLabel: 'Opening (this month)' }, cell: (i) => <span className="tabular-nums text-muted-foreground">{i.getValue()}</span> }),
     col.accessor('preparedToday', { header: 'Prepared', meta: { align: 'center' }, cell: (i) => <Signed v={i.getValue()} tone="emerald" /> }),
     // What verified demands took OUT of the pool (Σ −transfer_out): the branch
     // counted the delivery in, so the units have left. Shown as a minus because
@@ -254,11 +269,18 @@ export function ProductionStockPage() {
         // Red only when the pool cannot cover it: an outstanding demand is normal,
         // an uncoverable one is the thing someone has to act on.
         return (
-          <span className={cn('font-medium tabular-nums', row.original.balance < qty && 'text-red-600 dark:text-red-400')}>
+          <span className={cn('font-medium tabular-nums', row.original.balance < qty + row.original.previousMonthDemand && 'text-red-600 dark:text-red-400')}>
             {qty}
           </span>
         );
       },
+    }),
+    // Demands raised in an earlier month that are still not verified — kept
+    // apart from this month's Branch Demand rather than added into it.
+    col.accessor('previousMonthDemand', {
+      header: `${prevMonth} Demand`,
+      meta: { align: 'center', mobileLabel: `Pending demand from ${prevMonth} and before` },
+      cell: (i) => <span className="tabular-nums text-violet-700 dark:text-violet-300">{i.getValue() || '—'}</span>,
     }),
     col.accessor('soldToday', { header: 'Sale', meta: { align: 'center', mobileLabel: 'Production sale' }, cell: (i) => <span className="tabular-nums">{i.getValue() || '—'}</span> }),
     col.accessor((r) => r.returnTransferIn + r.returned, { id: 'fromReturns', header: 'From Returns', meta: { align: 'center', mobileLabel: 'Transferred from returns' }, cell: (i) => <span className="tabular-nums text-muted-foreground">{i.getValue() || '—'}</span> }),
@@ -320,9 +342,10 @@ export function ProductionStockPage() {
         <div>
           <h2 className="text-lg font-semibold">Production Stock</h2>
           <p className="text-sm text-muted-foreground">
-            Central production pool — {isToday ? 'today' : formatDate(date)}. Opening is
-            the previous day&apos;s closing balance, carried forward automatically. Every
-            figure is folded out of the stock ledger; nothing here is editable by hand.
+            Central production pool — {isToday ? 'today' : formatDate(date)}. Opening, Total
+            Stock and Branch Demand count month by month from the 1st; what {prevMonth} left
+            is shown separately as {prevMonth} Balance and {prevMonth} Demand. Balance is the
+            real shelf, including {prevMonth}. Every figure is folded out of the stock ledger.
           </p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
@@ -383,12 +406,14 @@ export function ProductionStockPage() {
       {/* ── Summary cards (§26) ────────────────────────────────────────────
           Folded from `dayRows`, the same rows the table renders, so a card can
           never disagree with the column it sits above. */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9">
-        <StatCard label="Opening" value={totals.opening} tone="muted" />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <StatCard label={`${prevMonth} Balance`} value={totals.prevBalance} tone="muted" />
+        <StatCard label="Opening (this month)" value={totals.opening} tone="muted" />
         <StatCard label="Prepared" value={totals.prepared} tone="good" />
         <StatCard label="Approved Demand" value={totals.delivered ? -totals.delivered : 0} tone={totals.delivered ? undefined : 'muted'} />
         <StatCard label="Total Stock" value={totals.total} />
         <StatCard label="Branch Demand" value={totals.demand} />
+        <StatCard label={`${prevMonth} Demand`} value={totals.prevDemand} tone={totals.prevDemand ? undefined : 'muted'} />
         <StatCard label="Sale" value={totals.sold} />
         <StatCard label="From Returns" value={totals.fromReturns} />
         <StatCard label="Adjustment" value={totals.adjustment} tone={totals.adjustment < 0 ? 'bad' : 'muted'} />
@@ -409,7 +434,10 @@ export function ProductionStockPage() {
             <p className="mt-0.5 text-red-700/80 dark:text-red-400/80">
               {shortages
                 .slice(0, 4)
-                .map((r) => `${r.productName} — need ${r.branchDemand}, have ${r.balance} (short ${r.branchDemand - r.balance})`)
+                .map((r) => {
+                  const need = r.branchDemand + r.previousMonthDemand;
+                  return `${r.productName} — need ${need}, have ${r.balance} (short ${need - r.balance})`;
+                })
                 .join(' · ')}
               {shortages.length > 4 && ` · and ${shortages.length - 4} more`}
             </p>

@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/hooks/useAuth';
 import { useProductionStockDetail } from '@/lib/queries';
-import { formatDate } from '@/utils/date';
+import { formatDate, previousMonthLabel } from '@/utils/date';
 import { cn } from '@/lib/utils';
 import { LedgerQty, LedgerTypeChip } from './StockLedgerTypes';
 
@@ -96,14 +96,16 @@ export function ProductStockDetail({ open, onOpenChange, row, date }: ProductSto
               {figures && (
                 <div className="grid grid-cols-1 gap-x-6 rounded-lg border bg-muted/40 p-3 sm:grid-cols-2">
                   <div className="divide-y">
-                    <Figure label="Opening Stock" value={figures.opening} />
+                    <Figure label={`${previousMonthLabel(date)} Balance`} value={figures.previousMonthBalance ?? 0} />
+                    <Figure label="Opening Stock (this month)" value={figures.opening} />
                     <Figure label="Prepared Stock" value={figures.preparedToday} />
                     <Figure label="Approved Demand (verified)" value={figures.demandFulfilled} />
                     <Figure label="Total Stock" value={figures.totalStock} strong />
                     <Figure label="Transferred from Return Stock" value={(figures.returnTransferIn ?? 0) + figures.returned} />
                   </div>
                   <div className="divide-y">
-                    <Figure label="Branch Demand (outstanding)" value={figures.branchDemand} />
+                    <Figure label="Branch Demand (this month)" value={figures.branchDemand} />
+                    <Figure label={`${previousMonthLabel(date)} Demand (pending)`} value={figures.previousMonthDemand ?? 0} />
                     <Figure label="Sale" value={figures.soldToday} />
                     <Figure label="Adjustment" value={figures.adjustment} />
                     <Figure label="Balance" value={figures.balance} strong tone="bad" />
