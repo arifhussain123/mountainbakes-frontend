@@ -9,7 +9,8 @@ import { buildProductionOrderDocument } from './receipt/productionOrder';
 import { buildSaleReceiptDocument } from './receipt/saleReceipt';
 import { buildDemandSummaryDocument } from './receipt/demandSummary';
 import { buildBranchClosingDocument } from './receipt/branchClosing';
-import type { BranchClosingDoc, DemandSummaryDoc, PaperWidth, ProductionOrderDoc, SaleReceiptDoc } from './receipt/types';
+import { buildFinanceStatementDocument } from './receipt/financeStatement';
+import type { BranchClosingDoc, DemandSummaryDoc, FinanceStatementDoc, PaperWidth, ProductionOrderDoc, SaleReceiptDoc } from './receipt/types';
 import { InvalidDocumentError } from './receipt/validate';
 import { isIOS } from '@/utils/pwa';
 
@@ -126,6 +127,16 @@ export function printDemandSummary(doc: DemandSummaryDoc, options: PrintOptions 
 /** POP Print of the Branch Closing end-of-day sheet. */
 export function printBranchClosing(doc: BranchClosingDoc, options: PrintOptions = {}): Promise<PrintResult> {
   return submit(`${doc.branchName}-${doc.businessDateText}`, 'branch-closing', () => buildBranchClosingDocument(doc, options.paper ?? '80mm'), options);
+}
+
+/** POP Print of a Monthly Ledger Income / Expense statement. */
+export function printFinanceStatement(doc: FinanceStatementDoc, options: PrintOptions = {}): Promise<PrintResult> {
+  return submit(`${doc.type}-${doc.monthText}-${doc.yearText}`, 'finance-statement', () => buildFinanceStatementDocument(doc, options.paper ?? '80mm'), options);
+}
+
+/** The canonical statement document, for a preview. */
+export function financeStatementDocument(doc: FinanceStatementDoc, paper: PaperWidth = '80mm'): PrintDocument {
+  return buildFinanceStatementDocument(doc, paper);
 }
 
 /**

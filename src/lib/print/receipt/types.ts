@@ -229,3 +229,26 @@ export interface ProductionOrderDoc {
   /** An inlined `data:` URL for the logo, when one is already in hand. Never fetched here. */
   logo?: string | null;
 }
+
+/** One voucher line of a Monthly Ledger statement. */
+export interface FinanceStatementLine {
+  dateText: string;
+  voucherNo: string;
+  detail: string;
+  amount: number;
+}
+
+/**
+ * The Monthly Ledger's Income (RV) or Expense (PV) statement, as a POS roll.
+ * `lines` and `total` are the API's statement as the screen shows it.
+ */
+export interface FinanceStatementDoc {
+  type: 'income' | 'expense';
+  monthText: string;
+  yearText: string;
+  printDateText: string;
+  printTimeText: string;
+  currencySymbol: string;
+  lines: FinanceStatementLine[];
+  total: number;
+}

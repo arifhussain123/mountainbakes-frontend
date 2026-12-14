@@ -212,6 +212,7 @@ export const ROUTES = {
   FINANCE_PARTNER_TRANSACTIONS: '/finance-partner-transactions',
   FINANCE_HEADS: '/finance-heads',
   FINANCE_CLOSING: '/finance-closing',
+  FINANCE_MONTHLY_LEDGER: '/finance-monthly-ledger',
   FINANCE_REPORTS: '/finance-reports',
   FINANCE_AUDIT: '/finance-audit',
   FINANCE_HELP_DESK: '/finance-help-desk',
