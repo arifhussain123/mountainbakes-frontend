@@ -133,7 +133,8 @@ export function MonthlyLedgerPage() {
       {l && !frozen && !l.openingApproved && (
         <Notice tone="warn" icon={<AlertTriangle className="h-4 w-4" />}>
           {label}&apos;s opening balance is {l.record?.openingStatus === 'draft' ? 'a draft, not yet approved' : 'not set'}.
-          It counts as Rs. 0 until an Admin approves it, and the month cannot be frozen before that.
+          It counts as Rs. 0 until an Admin approves it. If the month is frozen first, it is frozen with an opening of
+          Rs. 0.
         </Notice>
       )}
       {l && !frozen && l.pendingCount > 0 && (
@@ -485,7 +486,10 @@ function FreezeDialog({ open, onOpenChange, ledger, label }: {
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-1.5 rounded-lg border bg-muted/40 p-3 text-sm">
-          <div className="flex justify-between"><span className="text-muted-foreground">Opening balance</span><Money value={ledger.openingBalance} /></div>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">Opening balance{ledger.openingApproved ? '' : ' (not approved — counted as 0)'}</span>
+            <Money value={ledger.openingBalance} />
+          </div>
           <div className="flex justify-between"><span className="text-muted-foreground">Total income ({ledger.incomeCount} RV)</span><Money value={ledger.totalIncome} /></div>
           <div className="flex justify-between"><span className="text-muted-foreground">Total expense ({ledger.expenseCount} PV)</span><Money value={ledger.totalExpense} /></div>
           <div className="flex justify-between border-t pt-1.5 font-semibold"><span>Closing balance</span><Money value={ledger.closingBalance} /></div>
