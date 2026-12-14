@@ -1,13 +1,23 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
-import { Hourglass } from 'lucide-react';
+import { toast } from 'sonner';
+import { Hourglass, Trash2 } from 'lucide-react';
 import {
+  canManageMonthLedger,
   FINANCE_PENDING_APPROVAL_LABELS,
   type FinancePendingApproval,
   type FinancePendingApprovalKind,
 } from '@mb/shared';
-import { useFinancePendingApprovals } from '@/lib/finance';
+import { useAuth } from '@/hooks/useAuth';
+import { useFinanceMutation, useFinancePendingApprovals } from '@/lib/finance';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from '@/components/ui/dialog';
 import { formatCurrency } from '@/utils/currency';
 import { formatDate } from '@/utils/date';
 import { ROUTES } from '@/utils/routes';
@@ -30,7 +40,7 @@ const REVIEW_ROUTE: Partial<Record<FinancePendingApprovalKind, string>> = {
   partner_expense: ROUTES.FINANCE_PARTNER_TRANSACTIONS,
   salary: ROUTES.FINANCE_PAYROLL,
   advance: ROUTES.FINANCE_PAYROLL,
-  // branch_income: no screen decides these any more — raise it on the Help Desk.
+  // branch_income: no screen decides these any more — Admin deletes them here (soft delete, with a reason).
 };
 
 /**
@@ -47,8 +57,12 @@ export function PendingApprovalsPanel({
   /** Say "nothing waiting" instead of rendering nothing. */
   showEmpty?: boolean;
 } = {}) {
+  const { user } = useAuth();
+  const canDelete = canManageMonthLedger(user?.role);
+  const [deleting, setDeleting] = useState<FinancePendingApproval[] | null>(null);
   const { data: items = [], isLoading } = useFinancePendingApprovals(range ?? {});
   if (isLoading) return null;
+  const branchIncome = items.filter((i) => i.kind === 'branch_income');
   if (items.length === 0) {
     return showEmpty ? (
       <p className="rounded-lg border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
@@ -70,19 +84,28 @@ export function PendingApprovalsPanel({
             {items.length}
           </span>
         </p>
-        <span className="text-sm font-semibold tabular-nums">{formatCurrency(total)}</span>
+        <span className="flex items-center gap-2">
+          {canDelete && branchIncome.length > 1 && (
+            <Button size="sm" variant="outline" className="h-7 border-red-300 px-2 text-xs text-red-700 dark:text-red-400"
+              onClick={() => setDeleting(branchIncome)}>
+              <Trash2 className="mr-1 h-3.5 w-3.5" /> Delete all {branchIncome.length} branch income
+            </Button>
+          )}
+          <span className="text-sm font-semibold tabular-nums">{formatCurrency(total)}</span>
+        </span>
       </div>
 
       <ul className="divide-y divide-amber-200/70 dark:divide-amber-900/70">
         {items.map((i) => (
-          <PendingRow key={`${i.kind}:${i.id}`} item={i} />
+          <PendingRow key={`${i.kind}:${i.id}`} item={i} onDelete={canDelete ? () => setDeleting([i]) : undefined} />
         ))}
       </ul>
+      <DeleteBranchIncomeDialog items={deleting} onClose={() => setDeleting(null)} />
     </div>
   );
 }
 
-function PendingRow({ item }: { item: FinancePendingApproval }) {
+function PendingRow({ item, onDelete }: { item: FinancePendingApproval; onDelete?: () => void }) {
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2 text-sm">
       <span className="font-mono text-xs">{item.refNo}</span>
@@ -96,9 +119,74 @@ function PendingRow({ item }: { item: FinancePendingApproval }) {
         <Link href={REVIEW_ROUTE[item.kind]!} className="ml-auto text-xs font-medium text-primary hover:underline">
           Review
         </Link>
+      ) : onDelete ? (
+        <button type="button" onClick={onDelete} className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-red-700 hover:underline dark:text-red-400">
+          <Trash2 className="h-3.5 w-3.5" /> Delete
+        </button>
       ) : (
-        <span className="ml-auto text-xs text-muted-foreground">Raise on the Help Desk</span>
+        <span className="ml-auto text-xs text-muted-foreground">Admin can delete this</span>
       )}
     </li>
+  );
+}
+
+/**
+ * Soft-delete pending branch income approvals — the ones no screen decides any
+ * more. Nothing is destroyed: each is stamped deleted (who, when, why) exactly
+ * as a Help Desk delete stamps it, and the Audit Trail records it. Admin and
+ * Finance Admin only; the API refuses everyone else.
+ */
+function DeleteBranchIncomeDialog({ items, onClose }: { items: FinancePendingApproval[] | null; onClose: () => void }) {
+  const [reason, setReason] = useState('');
+  const mut = useFinanceMutation<{ deleted: string[]; skipped: string[] }>();
+  const list = items ?? [];
+  const total = list.reduce((s, i) => s + i.amount, 0);
+
+  async function confirm() {
+    if (reason.trim().length < 5) { toast.error('Give a reason of at least 5 characters.'); return; }
+    try {
+      const r = await mut.mutateAsync({
+        path: '/api/finance/pending-approvals/branch-income/delete',
+        body: { ids: list.map((i) => i.id), reason: reason.trim() },
+      });
+      toast.success(`Deleted ${r.deleted.length} branch income approval${r.deleted.length === 1 ? '' : 's'}`);
+      setReason('');
+      onClose();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not delete');
+    }
+  }
+
+  return (
+    <Dialog open={list.length > 0} onOpenChange={(o) => { if (!o) onClose(); }}>
+      <DialogContent className="md:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Delete {list.length} pending branch income approval{list.length === 1 ? '' : 's'}</DialogTitle>
+          <DialogDescription>
+            They stop counting as pending, so they no longer block a month&apos;s freeze. Each is stamped deleted with your
+            name and reason and stays readable in the records; no voucher is touched, because none was ever posted.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="max-h-40 space-y-1 overflow-y-auto rounded-lg border bg-muted/40 p-2 text-xs">
+          {list.map((i) => (
+            <div key={i.id} className="flex justify-between gap-2">
+              <span>{i.refNo} · {i.description} · {formatDate(i.date)}</span>
+              <span className="tabular-nums">{formatCurrency(i.amount)}</span>
+            </div>
+          ))}
+          <div className="flex justify-between border-t pt-1 font-semibold"><span>Total</span><span>{formatCurrency(total)}</span></div>
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="bi-reason">Reason (required)</Label>
+          <Textarea id="bi-reason" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Old approval, superseded by cash transfers" />
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="destructive" disabled={mut.isPending || reason.trim().length < 5} onClick={() => void confirm()}>
+            {mut.isPending ? 'Deleting…' : `Delete ${list.length}`}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
