@@ -890,8 +890,17 @@
       border-bottom-color: transparent;
       box-shadow: 0 1px 0 color-mix(in oklab, var(--primary) 55%, transparent), 0 8px 24px rgba(5, 3, 26, 0.35);
     }
+    /* A panel glows like the Figma "Panel Art": a violet bloom in the top-right
+       corner, a faint pink one bottom-left, a lit top edge and a violet halo.
+       The shadows go through Tailwind's own variables because every Card has
+       `ring-1`, whose `box-shadow` (a utility) would drop a plain one here;
+       a card with its own `shadow-*` utility keeps that shadow. */
     .dark [data-slot='card'] {
-      box-shadow: 0 12px 32px rgba(5, 3, 26, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      background-image:
+        radial-gradient(420px 260px at 100% 0%, rgba(157, 123, 255, 0.16) 0%, rgba(157, 123, 255, 0) 70%),
+        radial-gradient(360px 240px at 0% 100%, rgba(232, 121, 249, 0.05) 0%, rgba(232, 121, 249, 0) 70%);
+      --tw-shadow: 0 12px 32px rgba(5, 3, 26, 0.45), 0 6px 40px -6px rgba(124, 77, 255, 0.18);
+      --tw-inset-shadow: inset 0 1px 0 rgba(196, 181, 253, 0.2);
     }
     .dark [data-slot='table-header'] {
       background: #1e1950;
@@ -902,6 +911,44 @@
     .dark [data-slot='dialog-content'] {
       box-shadow: 0 30px 80px rgba(5, 3, 26, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.07);
     }
+  }
+
+  /* Glowing stat cards (the Dribbble shot's "Wireframe" and "UX & UI Design"
+     cards; Figma: Theme/Card Glow and Theme/Card Featured). They hang off the
+     hooks the phone redesign already put on the markup: `mb-tile` is a stat
+     tile, `mb-hero` the headline figure. Unlayered on purpose, like the phone
+     rules, so they beat the call sites' `bg-card`, `border` and `shadow-xs`.
+     The gradient edge is a border-box background under a transparent border. */
+  :root.dark .mb-tile {
+    border: 1px solid transparent;
+    background:
+      radial-gradient(220px 160px at 100% 0%, rgba(157, 123, 255, 0.42) 0%, rgba(132, 85, 246, 0.12) 45%, rgba(132, 85, 246, 0) 75%) padding-box,
+      radial-gradient(200px 150px at 0% 100%, rgba(232, 121, 249, 0.12) 0%, rgba(232, 121, 249, 0) 70%) padding-box,
+      linear-gradient(135deg, #2a2170 0%, #1d1856 50%, #16123f 100%) padding-box,
+      linear-gradient(135deg, rgba(180, 156, 255, 0.75) 0%, rgba(58, 49, 128, 0.6) 45%, rgba(43, 38, 96, 0.6) 70%, rgba(139, 92, 246, 0.55) 100%) border-box;
+    box-shadow: inset 0 1px 0 rgba(196, 181, 253, 0.18), 0 14px 28px rgba(5, 3, 26, 0.55),
+      0 8px 30px -4px rgba(124, 77, 255, 0.3);
+  }
+  /* The headline figure: bright violet, white type. Text tokens are re-pointed
+     inside it (as on the phone), so `text-muted-foreground` and `text-primary`
+     descendants turn white without touching the call sites. */
+  :root.dark .mb-hero {
+    --foreground: #ffffff;
+    --card-foreground: #ffffff;
+    --muted-foreground: rgba(255, 255, 255, 0.82);
+    --primary: #ffffff;
+    --border: rgba(255, 255, 255, 0.22);
+    --muted: rgba(255, 255, 255, 0.18);
+    --fin-ink-muted: rgba(255, 255, 255, 0.8);
+    color: #ffffff;
+    border: 1px solid transparent;
+    background:
+      radial-gradient(240px 170px at 100% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 70%) padding-box,
+      radial-gradient(200px 150px at 0% 100%, rgba(232, 121, 249, 0.22) 0%, rgba(232, 121, 249, 0) 70%) padding-box,
+      linear-gradient(135deg, #8b63ff 0%, #6a43ee 50%, #4b2bc4 100%) padding-box,
+      linear-gradient(135deg, rgba(220, 207, 255, 0.9) 0%, rgba(156, 123, 255, 0.45) 50%, rgba(109, 74, 255, 0.3) 100%) border-box;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 14px 36px -4px rgba(109, 63, 240, 0.55),
+      0 10px 24px rgba(5, 3, 26, 0.4);
   }
 }
 /* Custom scrollbar */
