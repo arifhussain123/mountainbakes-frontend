@@ -389,10 +389,9 @@
    layered utilities on the same element (bg-card, rounded-md, …), which is how
    one class can turn a card into the violet hero on a phone only. */
 @media (max-width: 767px) {
-  /* Outfit, the mobile app's face (Urbanist until 2026-12-16). Outranks
-     next/font's `--font-sans` class on <html> (0,1,0). */
+  /* Urbanist. Outranks next/font's `--font-sans` class on <html> (0,1,0). */
   :root:root {
-    --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+    --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
     /* Lighter overall: nothing heavier than 700. */
     --font-weight-extrabold: 700;
     --font-weight-black: 700;
@@ -403,7 +402,7 @@
   /* A page that sets its own --font-sans with next/font (Production Dashboard:
      Plus Jakarta) — that class is unlayered (0,1,0); this outranks it. */
   :root .mb-font {
-    --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+    --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
   }
 
   :root:not(.dark) {
@@ -610,70 +609,67 @@
     background: transparent;
   }
 
-  /* ── Dark (phone): Midnight Violet, the same palette as the mobile app's dark
-     theme (mobile/src/shared/theme/colors.ts darkBase) and the desktop `.dark`
-     above: indigo canvas, navy-violet cards, violet accent (#8255f6 — white on
-     it clears 4.5:1). Replaced the 2026-11 midnight-navy + orange on 2026-12-16. ── */
+  /* ── Dark (phone): midnight canvas, deep-violet cards, darker stat tiles. Same
+     violet hero and orange accent as light. Mirrors common.py's DARK_CSS. ── */
   :root.dark {
-    --background: #0d0b26;
-    --foreground: #f1eeff;
-    --card: #17143d;
-    --card-foreground: #f1eeff;
-    --popover: #1a1644;
-    --popover-foreground: #f1eeff;
-    --secondary: #2e2868;
-    --secondary-foreground: #f1eeff;
-    --muted: #221c5c;
-    --muted-foreground: #a49fcb;
-    --accent: #2b2466;
+    --background: #0e0f1f;
+    --foreground: #f3f2ff;
+    --card: #1a1b33;
+    --card-foreground: #f3f2ff;
+    --popover: #1a1b33;
+    --popover-foreground: #f3f2ff;
+    --secondary: #2e2f5c;
+    --secondary-foreground: #f3f2ff;
+    --muted: #24254a;
+    --muted-foreground: #b7b9d6;
+    --accent: #2b2557;
     --accent-foreground: #c9beff;
-    --border: #2b2660;
-    --input: #2e2868;
-    --chart-2: #c4b5fd;
-    --chart-3: #6d4aff;
-    --chart-4: #f0abfc;
-    --chart-5: #a78bfa;
-    --fin-income: #2e2580;
-    --fin-soft: #1e1950;
-    --fin-ink: #1b1650;
-    --fin-ink-field: #2a2370;
-    --fin-row-hover: #1e1a4a;
-    --sidebar: #1b1452;
-    --sidebar-foreground: #f1eeff;
-    --sidebar-accent: #2b2466;
+    --border: #2a2b4d;
+    --input: #2d2f52;
+    --chart-2: #8e7cff;
+    --chart-3: #ff8a3d;
+    --chart-4: #ffc266;
+    --chart-5: #b3a6ff;
+    --fin-income: #3a3175;
+    --fin-soft: #24254a;
+    --fin-ink: #1f1c45;
+    --fin-ink-field: #2e2a66;
+    --fin-row-hover: #20213d;
+    --sidebar: #15162b;
+    --sidebar-foreground: #f3f2ff;
+    --sidebar-accent: #2b2557;
     --sidebar-accent-foreground: #c9beff;
-    --sidebar-border: #2b2660;
+    --sidebar-border: #2a2b4d;
 
-    --mb-text-3: #857fb5;
-    --mb-input-bg: #110e30;
-    --accent-default-swatch: #8255f6;
-    --mb-violet: #a78bfa;
-    --mb-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 2px 4px rgba(5, 3, 26, 0.3), 0 14px 30px rgba(5, 3, 26, 0.45);
+    --mb-text-3: #7f83a8;
+    --mb-input-bg: #15162b;
+    /* Phones keep the orange accent in dark (see below), so the picker dot does too. */
+    --accent-default-swatch: #ff6a3d;
+    --mb-violet: #8e7cff;
+    --mb-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 2px 4px rgba(0, 0, 0, 0.25), 0 14px 30px rgba(0, 0, 0, 0.35);
     --mb-primary-grad: linear-gradient(135deg, color-mix(in oklab, var(--primary), #ffd29a 30%) 0%, var(--primary) 100%);
     --mb-primary-glow: 0 10px 22px color-mix(in oklab, var(--primary) 35%, transparent),
       inset 0 1px 0 rgba(255, 255, 255, 0.3);
   }
   :root.dark:not([data-accent]),
   :root.dark[data-accent='orange'] {
-    --primary: #8255f6;
-    --primary-foreground: #ffffff;
-    --ring: #8255f6;
-    --chart-1: #8255f6;
-    --sidebar-primary: #8255f6;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-ring: #8255f6;
-    --mb-primary-grad: linear-gradient(135deg, #a07eff 0%, #7446ee 100%);
-    --mb-primary-glow: 0 10px 22px rgba(130, 85, 246, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    --primary: #ff6a3d;
+    --ring: #ff6a3d;
+    --chart-1: #ff6a3d;
+    --sidebar-primary: #ff6a3d;
+    --sidebar-ring: #ff6a3d;
+    --mb-primary-grad: linear-gradient(135deg, #ff8a3d 0%, #f2542d 100%);
+    --mb-primary-glow: 0 10px 22px rgba(255, 106, 61, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   }
   :root.dark .mb-canvas {
     background:
-      radial-gradient(70% 28% at 100% 0%, rgba(124, 77, 255, 0.26) 0%, rgba(124, 77, 255, 0) 100%),
-      radial-gradient(60% 22% at 0% 6%, rgba(240, 171, 252, 0.08) 0%, rgba(240, 171, 252, 0) 100%),
+      radial-gradient(70% 28% at 100% 0%, rgba(127, 107, 242, 0.22) 0%, rgba(127, 107, 242, 0) 100%),
+      radial-gradient(60% 22% at 0% 6%, rgba(255, 138, 61, 0.1) 0%, rgba(255, 138, 61, 0) 100%),
       var(--background);
   }
   :root.dark .mb-card:not(.mb-hero) {
-    background: linear-gradient(180deg, #1b1745 0%, #15123a 100%);
-    border: 1px solid #2b2660;
+    background: linear-gradient(180deg, #1c1d37 0%, #17182e 100%);
+    border: 1px solid #2a2b4d;
     border-radius: 24px;
     box-shadow: var(--mb-card-shadow);
   }
@@ -685,7 +681,7 @@
     border: none;
     border-radius: 24px;
     color: #ffffff;
-    background: linear-gradient(145deg, #3b2c86 0%, #221a5c 100%);
+    background: linear-gradient(145deg, #3b3478 0%, #221d4d 100%);
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
   }
   :root.dark .mb-tile {
@@ -700,7 +696,7 @@
   }
   :root.dark .mb-tile:nth-child(5n + 2) { background: linear-gradient(150deg, #124650 0%, #0c3139 100%); }
   :root.dark .mb-tile:nth-child(5n + 3) { background: linear-gradient(150deg, #5a3f12 0%, #3e2b0b 100%); }
-  :root.dark .mb-tile:nth-child(5n + 4) { background: linear-gradient(150deg, #3b2c86 0%, #291f66 100%); }
+  :root.dark .mb-tile:nth-child(5n + 4) { background: linear-gradient(150deg, #3a3175 0%, #28215a 100%); }
   :root.dark .mb-tile:nth-child(5n + 5) { background: linear-gradient(150deg, #5a2453 0%, #3e173a 100%); }
   :root.dark .mb-tile .mb-tile-icon {
     border-radius: 9999px;
@@ -708,11 +704,11 @@
     color: #ffffff;
   }
   :root.dark .mb-head {
-    --fin-ink-foreground: #f1eeff;
-    --fin-ink-muted: #a49fcb;
-    --fin-ink-field: #221c5c;
+    --fin-ink-foreground: #f3f2ff;
+    --fin-ink-muted: #b7b9d6;
+    --fin-ink-field: #24254a;
     background: transparent;
-    color: #f1eeff;
+    color: #f3f2ff;
     border-bottom-color: transparent;
     padding-top: 16px;
   }
@@ -728,7 +724,7 @@
     box-shadow: 0 0 0 2px #ffffff, 0 8px 18px rgba(190, 30, 30, 0.3);
   }
   :root.dark .mb-logo {
-    box-shadow: 0 0 0 2px #2b2660, 0 8px 18px rgba(5, 3, 26, 0.5);
+    box-shadow: 0 0 0 2px #2a2b4d, 0 8px 18px rgba(0, 0, 0, 0.4);
   }
 }
 

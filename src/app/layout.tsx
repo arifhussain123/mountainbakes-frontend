@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Outfit } from 'next/font/google';
+import { Geist, Outfit, Urbanist } from 'next/font/google';
 import { ThemeProvider } from '@/providers/ThemeProvider';
 import { QueryProvider } from '@/providers/QueryProvider';
 import { AuthProvider } from '@/providers/AuthProvider';
@@ -15,10 +15,18 @@ import { appleStartupImages } from '@/utils/pwa-splash';
 import './globals.css';
 
 const geist = Geist({ variable: '--font-sans', subsets: ['latin'] });
-// Midnight Violet's face, the same as the mobile app. Only defines
-// `--font-outfit`; globals.css points `--font-sans` at it on phones (both
-// themes, replacing Urbanist on 2026-12-16) and under `:root.dark` from the
-// `md` breakpoint up. Preloaded: dark is the default.
+// The phone redesign's face. Only defines `--font-urbanist`; globals.css points
+// `--font-sans` at it below the `md` breakpoint. Not preloaded, so a desktop —
+// which never uses it — does not download it.
+const urbanist = Urbanist({
+  variable: '--font-urbanist',
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  preload: false,
+});
+// Midnight Violet's face (the default dark theme, desktop and tablet). Only
+// defines `--font-outfit`; globals.css points `--font-sans` at it under
+// `:root.dark` from the `md` breakpoint up. Preloaded: dark is the default.
 const outfit = Outfit({
   variable: '--font-outfit',
   subsets: ['latin'],
@@ -73,7 +81,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geist.variable} ${outfit.variable} h-full`} suppressHydrationWarning>
+    <html lang="en" className={`${geist.variable} ${urbanist.variable} ${outfit.variable} h-full`} suppressHydrationWarning>
       <body className="min-h-full antialiased" suppressHydrationWarning>
         <ThemeProvider>
           <QueryProvider>
