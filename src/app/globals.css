@@ -98,47 +98,45 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Mountain Bakes Brand Palette
-   Orange:    #F97316  oklch(0.702 0.187 41.5)
-   Brown:     #6B3B1E  oklch(0.35  0.09  47)
-   Cream:     #FDF5E6  oklch(0.975 0.025 88)
-   Dark Text: #1C0F07  oklch(0.16  0.04  47)
-*/
+/* Red & Gold 3D (2026-12-16, the ERP Figma file 5cjCYJZul139DiQeFqXtgN, page
+   "Red & Gold"): crimson #C8102E accent and sidebar, gold #F8B92B highlights,
+   cream canvas, dark wine text #2A0F14, raised 3D surfaces (the "Red & Gold 3D"
+   block at the end of this file). Urbanist everywhere. */
 :root {
-  /* Orange as primary — buttons, active nav, highlights */
-  --primary: oklch(0.702 0.187 41.5);
-  --primary-foreground: oklch(1 0 0);
+  /* Crimson — buttons, highlights (the active nav item is gold) */
+  --primary: #c8102e;
+  --primary-foreground: #ffffff;
 
-  /* Cream page background */
-  --background: oklch(0.978 0.018 88);
-  --foreground: oklch(0.18 0.04 47);
+  /* Cream canvas */
+  --background: #fdf6ee;
+  --foreground: #2a0f14;
 
-  /* White cards on cream background */
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.04 47);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.04 47);
+  /* White cards (raised, see the 3D block) */
+  --card: #ffffff;
+  --card-foreground: #2a0f14;
+  --popover: #ffffff;
+  --popover-foreground: #2a0f14;
 
-  /* Brown secondary — headings, labels */
-  --secondary: oklch(0.35 0.09 47);
-  --secondary-foreground: oklch(0.975 0.025 88);
+  /* Deep wine secondary */
+  --secondary: #7a0c22;
+  --secondary-foreground: #ffffff;
 
-  --muted: oklch(0.965 0.015 88);
-  --muted-foreground: oklch(0.5 0.04 47);
-  --accent: oklch(0.96 0.02 88);
-  --accent-foreground: oklch(0.35 0.09 47);
+  --muted: #fbefe6;
+  --muted-foreground: #7a5a55;
+  --accent: #fbe1d8;
+  --accent-foreground: #7a0c22;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.9 0.02 88);
-  --input: oklch(0.93 0.015 88);
-  --ring: oklch(0.702 0.187 41.5);
+  --border: #f0dccf;
+  --input: #ebd3c5;
+  --ring: #c8102e;
   --radius: 0.625rem;
 
-  /* Charts using brand palette */
-  --chart-1: oklch(0.702 0.187 41.5);
-  --chart-2: oklch(0.35 0.09 47);
-  --chart-3: oklch(0.6 0.14 41.5);
-  --chart-4: oklch(0.82 0.1 85);
-  --chart-5: oklch(0.48 0.12 47);
+  /* Charts: crimson, gold, wine */
+  --chart-1: #c8102e;
+  --chart-2: #f8b92b;
+  --chart-3: #7a0c22;
+  --chart-4: #e3263f;
+  --chart-5: #d98e04;
 
   /* Closing Stock histogram — one colour per stock head, fixed to the head
      (Opening is always blue) so the bars keep their identity when the graph is
@@ -178,33 +176,33 @@
      always orange) and were run through the dataviz palette validator per chart
      set, light and dark each against its own card surface. Demand and Balance
      are drawn in neutral ink (grey / dashed) rather than a third hue. */
-  --fin-ink: #2a2145;
+  --fin-ink: #b5102b;
   --fin-ink-foreground: #ffffff;
-  --fin-ink-muted: #c9bfea;
-  --fin-ink-field: #3a2f5e;
-  --fin-income: #4f3f8f;
-  --fin-expense: #5c3d26;
-  --fin-soft: #eeeaf8;
-  --fin-peach: #fbdcc6;
-  --fin-peach-foreground: #3a2410;
-  --fin-row-hover: #fbf7f0;
+  --fin-ink-muted: #ffd9d2;
+  --fin-ink-field: #940b24;
+  --fin-income: #c8102e;
+  --fin-expense: #7a0c22;
+  --fin-soft: #fff4ec;
+  --fin-peach: #fce6c6;
+  --fin-peach-foreground: #973c00;
+  --fin-row-hover: #fff7f1;
   --fin-share: #6a58c4;
   --fin-received: #d9762f;
   --fin-ledger: #9b5f2e;
   --fin-return: #1baf7a;
   --fin-discount: #2a78d6;
   --fin-neutral: #9a95a8;
-  --fin-balance: #2a2145;
+  --fin-balance: #2a0f14;
 
-  /* Sidebar — dark brown */
-  --sidebar: oklch(0.25 0.07 47);
-  --sidebar-foreground: oklch(0.95 0.02 88);
-  --sidebar-primary: oklch(0.702 0.187 41.5);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.32 0.08 47);
-  --sidebar-accent-foreground: oklch(0.975 0.025 88);
-  --sidebar-border: oklch(0.32 0.06 47);
-  --sidebar-ring: oklch(0.702 0.187 41.5);
+  /* Sidebar — crimson gradient (3D block), gold active item */
+  --sidebar: #b8102c;
+  --sidebar-foreground: #ffedea;
+  --sidebar-primary: #f8b92b;
+  --sidebar-primary-foreground: #3d0612;
+  --sidebar-accent: rgba(255, 255, 255, 0.12);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.14);
+  --sidebar-ring: #f8b92b;
 }
 
 .dark {
@@ -214,7 +212,7 @@
   --card-foreground: oklch(0.95 0.018 88);
   --popover: oklch(0.2 0.05 47);
   --popover-foreground: oklch(0.95 0.018 88);
-  --primary: oklch(0.702 0.187 41.5);
+  --primary: #e3263f;
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.28 0.06 47);
   --secondary-foreground: oklch(0.95 0.018 88);
@@ -225,8 +223,8 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 12%);
-  --ring: oklch(0.702 0.187 41.5);
-  --chart-1: oklch(0.702 0.187 41.5);
+  --ring: #e3263f;
+  --chart-1: #e3263f;
   --chart-2: oklch(0.975 0.025 88);
   --chart-3: oklch(0.6 0.14 41.5);
   --chart-4: oklch(0.82 0.1 85);
@@ -268,12 +266,12 @@
   --fin-balance: #e6e0f5;
   --sidebar: oklch(0.12 0.04 47);
   --sidebar-foreground: oklch(0.92 0.018 88);
-  --sidebar-primary: oklch(0.702 0.187 41.5);
+  --sidebar-primary: #e3263f;
   --sidebar-primary-foreground: oklch(1 0 0);
   --sidebar-accent: oklch(0.22 0.05 47);
   --sidebar-accent-foreground: oklch(0.92 0.018 88);
   --sidebar-border: oklch(1 0 0 / 8%);
-  --sidebar-ring: oklch(0.702 0.187 41.5);
+  --sidebar-ring: #e3263f;
 }
 
 /* Admin Dashboard — the Finance Dashboard's components in the brand's brown and
@@ -284,18 +282,18 @@
    dark is re-stepped, not flipped. Return and Discount keep the finance
    green and blue so those figures read the same on every screen. */
 .admin-dash-theme {
-  --fin-ink: #3b1a0a;
+  --fin-ink: #b5102b;
   --fin-ink-foreground: #ffffff;
-  --fin-ink-muted: #e9cdb9;
-  --fin-ink-field: #55301c;
-  --fin-income: #6b2e12;
-  --fin-expense: #5c3d26;
-  --fin-soft: #fff1e6;
-  --fin-row-hover: #fffaf5;
+  --fin-ink-muted: #ffd9d2;
+  --fin-ink-field: #940b24;
+  --fin-income: #c8102e;
+  --fin-expense: #7a0c22;
+  --fin-soft: #fff4ec;
+  --fin-row-hover: #fff7f1;
   --fin-share: #e04f1a;
   --fin-received: #7e3e1b;
   --fin-ledger: #d3ad1b;
-  --fin-balance: #3b1a0a;
+  --fin-balance: #2a0f14;
 }
 .dark .admin-dash-theme {
   --fin-ink: #1f1209;
@@ -383,71 +381,71 @@
   }
 
   :root:not(.dark) {
-    --background: #f5f3fe;
-    --foreground: #171a35;
+    --background: #fdf6ee;
+    --foreground: #2a0f14;
     --card: #ffffff;
-    --card-foreground: #171a35;
+    --card-foreground: #2a0f14;
     --popover: #ffffff;
-    --popover-foreground: #171a35;
-    --secondary: #2a2e5c;
+    --popover-foreground: #2a0f14;
+    --secondary: #7a0c22;
     --secondary-foreground: #ffffff;
-    --muted: #efecfd;
-    --muted-foreground: #5b6080;
-    --accent: #efebff;
-    --accent-foreground: #5b48d8;
-    --border: #ece8fb;
-    --input: #e6e1fa;
-    --chart-2: #6c5ce7;
-    --chart-3: #ff8a3d;
-    --chart-4: #ffc266;
-    --chart-5: #5b48d8;
-    --fin-income: #5b48d8;
-    --fin-soft: #efebff;
-    --fin-ink: #2a2466;
-    --fin-ink-field: #3a3380;
-    --fin-row-hover: #f8f6ff;
-    /* The phone drawer (More) is a white sheet, not the dark brown aside. */
-    --sidebar: #ffffff;
-    --sidebar-foreground: #171a35;
-    --sidebar-accent: #efebff;
-    --sidebar-accent-foreground: #5b48d8;
-    --sidebar-border: #ece8fb;
+    --muted: #fbefe6;
+    --muted-foreground: #7a5a55;
+    --accent: #fbe1d8;
+    --accent-foreground: #7a0c22;
+    --border: #f0dccf;
+    --input: #ebd3c5;
+    --chart-2: #f8b92b;
+    --chart-3: #7a0c22;
+    --chart-4: #e3263f;
+    --chart-5: #d98e04;
+    --fin-income: #c8102e;
+    --fin-soft: #fff4ec;
+    --fin-ink: #b5102b;
+    --fin-ink-field: #940b24;
+    --fin-row-hover: #fff7f1;
+    /* The phone drawer (More): the same crimson as the desktop sidebar. */
+    --sidebar: #b8102c;
+    --sidebar-foreground: #ffedea;
+    --sidebar-accent: rgba(255, 255, 255, 0.12);
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: rgba(255, 255, 255, 0.14);
 
     /* Design-only values the components read. */
-    --mb-text-3: #9599b3;
+    --mb-text-3: #a88a84;
     /* Inputs read this (ui/input.tsx) — white on the lavender canvas. Unset
-       elsewhere, where it falls back to the input's transparent. */
+       elsewhere, where it falls back to the input's transparent. The 3D block
+       paints it as an inset cream well. */
     --mb-input-bg: #ffffff;
-    --mb-violet: #6c5ce7;
-    --mb-card-shadow: inset 0 1px 0 #ffffff, 0 2px 4px rgba(76, 60, 170, 0.04), 0 14px 30px rgba(76, 60, 170, 0.08);
-    --mb-primary-grad: linear-gradient(135deg, color-mix(in oklab, var(--primary), #ffd29a 30%) 0%, var(--primary) 100%);
-    --mb-primary-glow: 0 10px 22px color-mix(in oklab, var(--primary) 38%, transparent),
-      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    --mb-violet: #c8102e;
+    --mb-card-shadow: inset 0 2px 0 #ffffff, inset 0 -3px 0 rgba(235, 211, 197, 0.9), 0 2px 4px rgba(122, 12, 34, 0.05), 0 16px 32px -8px rgba(122, 12, 34, 0.11);
+    --mb-primary-grad: linear-gradient(180deg, #f0455a 0%, #c8102e 55%, #a00d25 100%);
+    --mb-primary-glow: 0 3px 0 #6e0718, 0 10px 18px -4px rgba(200, 16, 46, 0.38), inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
   }
-  /* The default (orange) accent is the design's orange gradient exactly. */
+  /* The default accent: Red & Gold's raised crimson button. */
   :root:not(.dark):not([data-accent]),
   :root:not(.dark)[data-accent='orange'] {
-    --primary: #f2542d;
-    --ring: #f2542d;
-    --chart-1: #f2542d;
-    --sidebar-primary: #f2542d;
-    --sidebar-ring: #f2542d;
-    --mb-primary-grad: linear-gradient(135deg, #ff8a3d 0%, #f2542d 100%);
-    --mb-primary-glow: 0 10px 22px rgba(242, 84, 45, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    --primary: #c8102e;
+    --ring: #c8102e;
+    --chart-1: #c8102e;
+    --sidebar-primary: #f8b92b;
+    --sidebar-ring: #f8b92b;
+    --mb-primary-grad: linear-gradient(180deg, #f0455a 0%, #c8102e 55%, #a00d25 100%);
+    --mb-primary-glow: 0 3px 0 #6e0718, 0 10px 18px -4px rgba(200, 16, 46, 0.38), inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
   }
 
-  /* Screen canvas: lavender with a violet glow top-right and a peach one top-left. */
+  /* Screen canvas: cream, with a faint crimson glow top-right and a gold one top-left. */
   :root:not(.dark) .mb-canvas {
     background:
-      radial-gradient(70% 28% at 100% 0%, rgba(169, 145, 255, 0.3) 0%, rgba(169, 145, 255, 0) 100%),
-      radial-gradient(60% 22% at 0% 6%, rgba(255, 195, 107, 0.22) 0%, rgba(255, 195, 107, 0) 100%),
-      var(--background);
+      radial-gradient(70% 24% at 100% 0%, rgba(227, 38, 63, 0.1) 0%, rgba(227, 38, 63, 0) 100%),
+      radial-gradient(60% 20% at 0% 6%, rgba(248, 185, 43, 0.14) 0%, rgba(248, 185, 43, 0) 100%),
+      linear-gradient(180deg, #fffcf7 0%, #fbf0e4 100%);
   }
 
-  /* A white card: soft gradient, lavender hairline, violet-tinted shadow. */
+  /* A white card: white-to-cream gradient, warm hairline, raised 3D shadow. */
   :root:not(.dark) .mb-card {
-    background: linear-gradient(180deg, #ffffff 0%, #fbfaff 100%);
-    border: 1px solid #ece8fb;
+    background: linear-gradient(180deg, #ffffff 0%, #fffcf9 55%, #fff4ec 100%);
+    border: 1px solid #f3e0d5;
     border-radius: 24px;
     box-shadow: var(--mb-card-shadow);
   }
@@ -511,38 +509,25 @@
   :root:is(.dark, :not(.dark)) .mb-hero-strip::after {
     display: none;
   }
-  /* The dark variant of a banner: the design's deep indigo "cocoa". */
+  /* The dark variant of a banner: deep wine. */
   :root:not(.dark) .mb-ink {
     border: none;
     border-radius: 24px;
     color: #ffffff;
-    background: linear-gradient(145deg, #2e2a5c 0%, #141233 100%);
-    box-shadow: 0 10px 24px rgba(20, 18, 51, 0.25);
+    background: linear-gradient(145deg, #7c0a20 0%, #470612 100%);
+    box-shadow: 0 10px 24px rgba(71, 6, 18, 0.28);
   }
 
-  /* Stat tiles: pastel gradients cycling mint → aqua → amber → lilac → pink by
-     position, dark type, no border. */
+  /* Stat tiles: the raised cream card; the gold ball, red sphere and wave come
+     from the 3D block (all widths). */
   :root:not(.dark) .mb-tile {
-    --muted-foreground: rgba(23, 26, 53, 0.62);
-    --card: transparent;
-    --foreground: #171a35;
-    color: #171a35;
-    border: none;
+    --muted-foreground: #7a5a55;
+    --foreground: #2a0f14;
+    color: #2a0f14;
+    border: 1px solid #f3e0d5;
     border-radius: 24px;
-    background: linear-gradient(150deg, #c9f4da 0%, #9fe3bc 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -6px 14px rgba(0, 0, 0, 0.04),
-      0 12px 24px rgba(76, 60, 170, 0.1);
   }
-  :root:not(.dark) .mb-tile:nth-child(5n + 2) { background: linear-gradient(150deg, #c6f4f7 0%, #9ee6ee 100%); }
-  :root:not(.dark) .mb-tile:nth-child(5n + 3) { background: linear-gradient(150deg, #ffdda0 0%, #ffc266 100%); }
-  :root:not(.dark) .mb-tile:nth-child(5n + 4) { background: linear-gradient(150deg, #dcd3ff 0%, #bcaeff 100%); }
-  :root:not(.dark) .mb-tile:nth-child(5n + 5) { background: linear-gradient(150deg, #fbd3f6 0%, #f3a9ec 100%); }
-  /* A tile's icon chip: a frosted white disc instead of a coloured square. */
-  :root:not(.dark) .mb-tile .mb-tile-icon {
-    border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.55);
-    color: #2a2466;
-  }
+
 
   /* A coloured title strip (fin-income / fin-expense / fin-ink band, a tinted
      panel header) becomes a plain heading sitting on its white card. The
@@ -550,11 +535,11 @@
      `text-fin-ink-muted` children turn to the ink and grey of the card. Pair
      with `mb-head-title` on the heading text. */
   :root:not(.dark) .mb-head {
-    --fin-ink-foreground: #171a35;
-    --fin-ink-muted: #5b6080;
-    --fin-ink-field: #efecfd; /* dark search / toggle wells → lavender */
+    --fin-ink-foreground: #2a0f14;
+    --fin-ink-muted: #7a5a55;
+    --fin-ink-field: #fbefe6; /* dark search / toggle wells → cream */
     background: transparent;
-    color: #171a35;
+    color: #2a0f14;
     border-bottom-color: transparent;
     padding-top: 16px;
   }
@@ -571,6 +556,18 @@
     --fin-ink-foreground: #ffffff;
     --fin-ink-muted: rgba(255, 255, 255, 0.8);
     color: #ffffff;
+  }
+  /* Red & Gold (light): the hero is the sidebar's crimson gradient with a gold
+     sphere and a glossy red ball; dark mode keeps the violet hero above. */
+  :root:not(.dark) .mb-hero {
+    background: linear-gradient(150deg, #e3263f 0%, #b8102c 45%, #7c0a20 100%);
+    box-shadow: 0 4px 0 #5c0814, 0 16px 30px -8px rgba(122, 12, 34, 0.45), inset 0 1.5px 0 rgba(255, 255, 255, 0.3);
+  }
+  :root:not(.dark) .mb-hero::before {
+    background: radial-gradient(circle at 34% 30%, #fff8dc 0%, #ffd866 26%, #f0a818 66%, #a86400 100%);
+  }
+  :root:not(.dark) .mb-hero::after {
+    background: radial-gradient(circle at 34% 30%, #ffffff 0%, #ff8a9a 28%, #e3263f 62%, #7c0a20 100%);
   }
   /* A full-bleed band (negative margins) becomes a rounded panel inside the
      page gutter. */
@@ -804,6 +801,12 @@
   }
 }
 
+/* Urbanist everywhere (Red & Gold). layout.tsx defines --font-urbanist; a page
+   with its own next/font face (Production Dashboard) still overrides it. */
+:root {
+  --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -923,3 +926,182 @@
 
 /* Hidden on screen; revealed inside the @media print block above. */
 .print-only { display: none; }
+
+/* ── Red & Gold 3D (2026-12-16) ────────────────────────────────────────────
+   The Figma file's "Red & Gold" page (5cjCYJZul139DiQeFqXtgN; its Theme/*
+   paint and effect styles are the values below). Light mode and screen only:
+   dark mode keeps its own look, and printouts stay flat.
+
+   Unlayered on purpose, so these outrank Tailwind's utilities. Where a page
+   gives one element its own colour (a green Approve button, a tinted row),
+   the selector below skips it rather than repaint it. */
+@media screen {
+  :root:not(.dark) {
+    --rg-raised-light: 0 3px 0 #e4c9b8, 0 8px 14px -4px rgba(122, 12, 34, 0.08), inset 0 1.5px 0 #ffffff,
+      inset 0 -2px 2px rgba(235, 211, 197, 0.8);
+    --rg-raised-red: 0 3px 0 #6e0718, 0 10px 18px -4px rgba(200, 16, 46, 0.38), inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+      inset 0 -3px 3px rgba(92, 8, 20, 0.35);
+    --rg-raised-gold: 0 3px 0 #a86400, 0 10px 18px -4px rgba(217, 142, 4, 0.35), inset 0 1.5px 0 rgba(255, 255, 255, 0.7),
+      inset 0 -3px 3px rgba(138, 82, 0, 0.3);
+    --rg-card-shadow: inset 0 2px 0 #ffffff, inset 0 -3px 0 rgba(235, 211, 197, 0.9), 0 2px 4px rgba(122, 12, 34, 0.05),
+      0 16px 32px -8px rgba(122, 12, 34, 0.11);
+    --rg-inset: inset 0 2px 5px rgba(122, 12, 34, 0.12), inset 0 1px 1px rgba(122, 12, 34, 0.07), 0 1.5px 0 #ffffff;
+  }
+
+  /* Canvas: cream, a touch warmer at the bottom. */
+  :root:not(.dark) body {
+    background: linear-gradient(180deg, #fffcf7 0%, #fbf0e4 100%) fixed;
+  }
+
+  /* Cards: white → cream, a warm hairline, a soft raised shadow. */
+  :root:not(.dark) :is([data-slot='card'], .bg-card.border:is(.rounded-lg, .rounded-xl, .rounded-2xl)):not(.mb-hero, .mb-ink, .mb-tile) {
+    background-color: #ffffff;
+    background-image: linear-gradient(180deg, #ffffff 0%, #fffcf9 55%, #fff4ec 100%);
+    border-color: #f3e0d5;
+    box-shadow: var(--rg-card-shadow);
+  }
+
+  /* Stat tiles (`mb-tile`) carry the card art: a cream wave along the bottom, a
+     small gold ball and a glossy red sphere peeking in at the bottom-right. On a
+     desktop the headline tile (`mb-hero` on a white card) is drawn the same;
+     on a phone it is the crimson hero instead (the phone block above). */
+  :root:not(.dark) {
+    --rg-tile-image:
+      radial-gradient(circle, #fff3c4 0, #f8b92b 2.5px, #d98e04 4.5px, #a86400 5.5px, rgba(168, 100, 0, 0) 6px),
+      radial-gradient(circle at 100% 100%, #8e0b22 0, #c8102e 18px, #e3263f 25px, #f0455a 28px, rgba(240, 69, 90, 0) 29px),
+      radial-gradient(150% 46px at 30% calc(100% + 22px), #fbe4d6 0 60%, rgba(251, 228, 214, 0) 61%),
+      linear-gradient(180deg, #ffffff 0%, #fffcf9 55%, #fff4ec 100%);
+  }
+  :root:not(.dark) .mb-tile:not(.mb-ink, .bg-fin-ink) {
+    background-color: #ffffff;
+    background-image: var(--rg-tile-image);
+    background-repeat: no-repeat;
+    background-size: 12px 12px, 30px 30px, 100% 100%, 100% 100%;
+    background-position: right 44px bottom 6px, right bottom, 0 0, 0 0;
+    border-color: #f3e0d5;
+    box-shadow: var(--rg-card-shadow);
+  }
+  @media (min-width: 768px) {
+    :root:not(.dark) .mb-hero.bg-card {
+      background-color: #ffffff;
+      background-image: var(--rg-tile-image);
+      background-repeat: no-repeat;
+      background-size: 12px 12px, 30px 30px, 100% 100%, 100% 100%;
+      background-position: right 44px bottom 6px, right bottom, 0 0, 0 0;
+      border-color: #f3e0d5;
+      box-shadow: var(--rg-card-shadow);
+    }
+  }
+  /* Its icon chip: a raised white square; the icon keeps its colour. */
+  :root:not(.dark) .mb-tile-icon {
+    background-image: linear-gradient(180deg, #ffffff 0%, #fff3e8 100%);
+    box-shadow: var(--rg-raised-light);
+  }
+
+  /* Sidebar: crimson to deep wine, lit from the left, with two glossy spheres
+     against its right edge. */
+  :root:not(.dark) .rg-sidebar {
+    --primary: #f8b92b;
+    --primary-foreground: #3d0612;
+    background-color: #b8102c;
+    background-image:
+      radial-gradient(circle at 34% 30%, #ffd0d6 0, #ff8a9a 5px, #e3263f 14px, #a00d25 26px, #5c0814 34px, rgba(92, 8, 20, 0) 35px),
+      radial-gradient(circle at 34% 30%, #ffffff 0, #ff8a9a 2px, #e3263f 5px, #7c0a20 9px, rgba(124, 10, 32, 0) 10px),
+      linear-gradient(180deg, #e3263f 0%, #b8102c 32%, #7c0a20 72%, #470612 100%);
+    background-repeat: no-repeat;
+    background-size: 70px 70px, 20px 20px, 100% 100%;
+    background-position: right -30px top 186px, right 22px top 318px, 0 0;
+    box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.22), inset -10px 0 22px rgba(42, 0, 8, 0.55), 8px 0 28px rgba(122, 12, 34, 0.28);
+  }
+  /* The active item: a raised gold pill with wine type. */
+  :root:not(.dark) .rg-nav-active {
+    background-image: linear-gradient(180deg, #ffe08a 0%, #f8b92b 55%, #d98e04 100%);
+    color: #3d0612;
+    font-weight: 600;
+    box-shadow: var(--rg-raised-gold);
+  }
+
+  /* Top bar: white → cream, a thin crimson rule, two small balls. */
+  :root:not(.dark) .rg-topbar {
+    background-color: #ffffff;
+    background-image:
+      radial-gradient(circle, #ffd0d6 0, #e3263f 3px, #a00d25 6px, rgba(160, 13, 37, 0) 7px),
+      radial-gradient(circle, #fff3c4 0, #f8b92b 2px, #a86400 4px, rgba(168, 100, 0, 0) 5px),
+      linear-gradient(180deg, #ffffff 0%, #fff8f2 60%, #fcebdf 100%);
+    background-repeat: no-repeat;
+    background-size: 16px 16px, 10px 10px, 100% 100%;
+    background-position: left 28% top 9px, left calc(28% + 20px) top 26px, 0 0;
+    border-bottom-color: #c8102e;
+    box-shadow: inset 0 2px 0 #ffffff, 0 2px 4px rgba(122, 12, 34, 0.06), 0 10px 22px -6px rgba(122, 12, 34, 0.12);
+  }
+  /* A phone's bar is too narrow for the balls: they would sit on the title. */
+  @media (max-width: 767px) {
+    :root:not(.dark) .rg-topbar {
+      background-image: linear-gradient(180deg, #ffffff 0%, #fff8f2 60%, #fcebdf 100%);
+      background-size: 100% 100%;
+      background-position: 0 0;
+    }
+  }
+
+  /* Table headers: crimson with a gold bottom edge, white type. */
+  :root:not(.dark) :is(thead, [data-slot='table-header']) :is(th, [data-slot='table-head']) {
+    --foreground: #ffffff;
+    --muted-foreground: #ffe3df;
+    background-color: #cc1631;
+    background-image: linear-gradient(180deg, #e5324c 0%, #cc1631 40%, #b5102b 75%, #940b24 100%);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.38), inset 0 -2px 0 #f8b92b;
+  }
+  :root:not(.dark) tfoot :is(td, th) {
+    background-image: linear-gradient(180deg, #fff8ea 0%, #fce6c6 100%);
+  }
+
+  /* Buttons. The main one is raised crimson; outline ones are raised cream.
+     A button a page recolours (no longer `bg-primary` / `bg-background`) keeps
+     its own colour. */
+  :root:not(.dark) [data-slot='button'][data-variant='default'].bg-primary {
+    background-image: linear-gradient(180deg, #f0455a 0%, #c8102e 55%, #a00d25 100%);
+    border-color: transparent;
+    box-shadow: var(--rg-raised-red);
+  }
+  :root:not(.dark) [data-slot='button'][data-variant='outline'].bg-background {
+    background-image: linear-gradient(180deg, #ffffff 0%, #fff3e8 100%);
+    border-color: #f0d8ca;
+    box-shadow: var(--rg-raised-light);
+  }
+  :root:not(.dark) [data-slot='button']:is([data-variant='default'], [data-variant='outline']):active {
+    translate: 0 1px;
+  }
+
+  /* Inputs: an inset cream well. Dropdowns (native and Select): raised cream. */
+  :root:not(.dark) :is([data-slot='input'], [data-slot='textarea']) {
+    background-image: linear-gradient(180deg, #fbede3 0%, #fffbf8 40%, #ffffff 100%);
+    border-color: #ebd3c5;
+    box-shadow: var(--rg-inset);
+  }
+  :root:not(.dark) :is(select, [data-slot='select-trigger']) {
+    background-image: linear-gradient(180deg, #ffffff 0%, #fff3e8 100%);
+    border-color: #f0d8ca;
+    box-shadow: var(--rg-raised-light);
+  }
+
+  /* Tabs: a sunken track with a raised white active tab. */
+  :root:not(.dark) [data-slot='tabs-list']:not([data-variant='line']) {
+    background-image: linear-gradient(180deg, #f5e1d5 0%, #fbefe6 100%);
+    box-shadow: inset 0 2px 5px rgba(122, 12, 34, 0.14), inset 0 1px 1px rgba(122, 12, 34, 0.06), 0 1.5px 0 #ffffff;
+  }
+  :root:not(.dark) [data-slot='tabs-list']:not([data-variant='line']) [data-slot='tabs-trigger'][data-active] {
+    background-image: linear-gradient(180deg, #ffffff 0%, #fff3e8 100%);
+    color: #7a0c22;
+    box-shadow: var(--rg-raised-light);
+  }
+
+  /* Switch: crimson when on, a sunken cream track when off. */
+  :root:not(.dark) [data-slot='switch'][data-checked] {
+    background-image: linear-gradient(90deg, #8e0b22 0%, #c8102e 55%, #e0263f 100%);
+  }
+  :root:not(.dark) [data-slot='switch'][data-unchecked] {
+    background-image: linear-gradient(180deg, #e6cfc2 0%, #f7eae1 100%);
+  }
+}

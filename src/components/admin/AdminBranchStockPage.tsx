@@ -528,7 +528,7 @@ export function AdminBranchStockPage() {
                 <div
                   key={row.productId}
                   // Phone: rounded redesign card via utilities, so the dirty / error ring survives.
-                  className={cn('rounded-lg border bg-card p-3 max-md:p-4 max-md:rounded-[24px] max-md:not-dark:shadow-[0_2px_4px_rgba(76,60,170,0.04),0_14px_30px_rgba(76,60,170,0.08)]', dirty && 'ring-2 ring-primary/30', error && 'ring-destructive/50')}
+                  className={cn('rounded-lg border bg-card p-3 max-md:p-4 max-md:rounded-[24px] max-md:not-dark:shadow-[0_2px_4px_rgba(122,12,34,0.04),0_14px_30px_rgba(122,12,34,0.08)]', dirty && 'ring-2 ring-primary/30', error && 'ring-destructive/50')}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">

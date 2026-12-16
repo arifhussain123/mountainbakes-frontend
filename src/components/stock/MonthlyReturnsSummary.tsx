@@ -85,7 +85,7 @@ function BranchBox({
       className={cn(
         // Phone: the redesign's rounded white card. Utilities, not `mb-card`, so the
         // selected state's ring (also a box-shadow) still shows.
-        'flex min-h-[104px] min-w-0 flex-col justify-between gap-2.5 rounded-lg border bg-card px-4 py-3.5 text-left transition-colors hover:border-primary max-md:rounded-[24px] max-md:not-dark:shadow-[0_2px_4px_rgba(76,60,170,0.04),0_14px_30px_rgba(76,60,170,0.08)]',
+        'flex min-h-[104px] min-w-0 flex-col justify-between gap-2.5 rounded-lg border bg-card px-4 py-3.5 text-left transition-colors hover:border-primary max-md:rounded-[24px] max-md:not-dark:shadow-[0_2px_4px_rgba(122,12,34,0.04),0_14px_30px_rgba(122,12,34,0.08)]',
         selected && 'border-primary bg-primary/10 ring-2 ring-primary/25',
       )}
     >

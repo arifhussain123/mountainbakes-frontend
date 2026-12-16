@@ -15,14 +15,12 @@ import { appleStartupImages } from '@/utils/pwa-splash';
 import './globals.css';
 
 const geist = Geist({ variable: '--font-sans', subsets: ['latin'] });
-// The phone redesign's face. Only defines `--font-urbanist`; globals.css points
-// `--font-sans` at it below the `md` breakpoint. Not preloaded, so a desktop —
-// which never uses it — does not download it.
+// Red & Gold's face on every page: defines `--font-urbanist`, which globals.css
+// points `--font-sans` at. Geist stays as the fallback `--font-sans` class.
 const urbanist = Urbanist({
   variable: '--font-urbanist',
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
-  preload: false,
 });
 
 const APP_NAME = 'Mountain Bakes ERP';

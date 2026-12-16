@@ -32,7 +32,7 @@ export function Sidebar() {
   return (
     <>
       {/* Desktop / tablet: always visible, part of the flex row. */}
-      <aside className="no-print hidden md:flex w-64 flex-shrink-0 flex-col bg-sidebar text-sidebar-foreground">
+      <aside className="rg-sidebar no-print hidden md:flex w-64 flex-shrink-0 flex-col bg-sidebar text-sidebar-foreground">
         <SidebarBody />
       </aside>
 
@@ -41,7 +41,7 @@ export function Sidebar() {
         <SheetContent
           side="left"
           showCloseButton={false}
-          className="md:hidden w-64 max-w-[85vw] gap-0 bg-sidebar p-0 text-sidebar-foreground sm:max-w-[85vw]"
+          className="rg-sidebar md:hidden w-64 max-w-[85vw] gap-0 bg-sidebar p-0 text-sidebar-foreground sm:max-w-[85vw]"
         >
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <SidebarBody onNavigate={() => setSidebarOpen(false)} />
@@ -156,7 +156,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
                     'flex items-center gap-3 text-sm font-medium transition-colors',
                     drawer ? 'px-6 py-3' : 'rounded-lg px-3 py-2.5',
                     isActive
-                      ? 'bg-primary text-white'
+                      ? 'rg-nav-active bg-primary text-white'
                       : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
                   )}
                 >
