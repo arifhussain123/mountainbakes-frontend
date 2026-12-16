@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Outfit, Urbanist } from 'next/font/google';
+import { Geist, Urbanist } from 'next/font/google';
 import { ThemeProvider } from '@/providers/ThemeProvider';
 import { QueryProvider } from '@/providers/QueryProvider';
 import { AuthProvider } from '@/providers/AuthProvider';
@@ -23,14 +23,6 @@ const urbanist = Urbanist({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
   preload: false,
-});
-// Midnight Violet's face (the default dark theme, desktop and tablet). Only
-// defines `--font-outfit`; globals.css points `--font-sans` at it under
-// `:root.dark` from the `md` breakpoint up. Preloaded: dark is the default.
-const outfit = Outfit({
-  variable: '--font-outfit',
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
 });
 
 const APP_NAME = 'Mountain Bakes ERP';
@@ -81,7 +73,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geist.variable} ${urbanist.variable} ${outfit.variable} h-full`} suppressHydrationWarning>
+    <html lang="en" className={`${geist.variable} ${urbanist.variable} h-full`} suppressHydrationWarning>
       <body className="min-h-full antialiased" suppressHydrationWarning>
         <ThemeProvider>
           <QueryProvider>

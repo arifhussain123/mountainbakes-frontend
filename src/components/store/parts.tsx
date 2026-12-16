@@ -188,7 +188,7 @@ export function StoreTabs({ role, features }: { role: string; features?: Record<
             aria-current={on ? 'page' : undefined}
             className={cn(
               'flex h-9 shrink-0 items-center whitespace-nowrap rounded-full border px-3 text-[13px] transition-colors',
-              on ? 'border-secondary bg-secondary font-semibold text-secondary-foreground md:dark:border-primary md:dark:bg-primary md:dark:text-primary-foreground mv-nav-active' : 'border-border bg-card text-foreground hover:border-primary/50',
+              on ? 'border-secondary bg-secondary font-semibold text-secondary-foreground' : 'border-border bg-card text-foreground hover:border-primary/50',
             )}
           >
             {label}
