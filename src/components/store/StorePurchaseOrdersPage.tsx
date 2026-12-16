@@ -77,7 +77,7 @@ export function StorePurchaseOrdersPage() {
                 onClick={() => setStatus(val as StorePoStatus | '')}
                 className={cn(
                   'h-8 shrink-0 whitespace-nowrap rounded-full border px-3 text-[13px] transition-colors',
-                  status === val ? 'border-secondary bg-secondary font-semibold text-secondary-foreground md:dark:border-primary md:dark:bg-primary md:dark:text-primary-foreground mv-nav-active' : 'border-border bg-card hover:border-primary/50',
+                  status === val ? 'border-secondary bg-secondary font-semibold text-secondary-foreground' : 'border-border bg-card hover:border-primary/50',
                 )}
               >
                 {label}

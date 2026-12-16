@@ -132,8 +132,6 @@
   --input: oklch(0.93 0.015 88);
   --ring: oklch(0.702 0.187 41.5);
   --radius: 0.625rem;
-  /* The picker dot for the default accent: orange here, violet in dark. */
-  --accent-default-swatch: oklch(0.702 0.187 41.5);
 
   /* Charts using brand palette */
   --chart-1: oklch(0.702 0.187 41.5);
@@ -209,39 +207,30 @@
   --sidebar-ring: oklch(0.702 0.187 41.5);
 }
 
-/* Midnight Violet — the dark theme, and the app's default since 2026-12 (see
-   ThemeProvider). Source of truth: Figma file 5cjCYJZul139DiQeFqXtgN, page
-   "Midnight Violet" (after a Dribbble portfolio landing page): an indigo canvas,
-   navy cards with a thin violet hairline, a violet primary and light type.
-   These values apply on desktop and tablet; phones keep their own midnight
-   design (the `:root.dark` block inside the phone media query below outranks
-   this one). Chart series (--stock-*, --dash-*, --fin-share…) keep the values
-   that were run through the dataviz checks against a dark card: the navy card
-   sits at the same lightness as the brown one they were tuned on. */
 .dark {
-  --background: #0d0b26;
-  --foreground: #f1eeff;
-  --card: #17143d;
-  --card-foreground: #f1eeff;
-  --popover: #1a1644;
-  --popover-foreground: #f1eeff;
+  --background: oklch(0.14 0.04 47);
+  --foreground: oklch(0.95 0.018 88);
+  --card: oklch(0.2 0.05 47);
+  --card-foreground: oklch(0.95 0.018 88);
+  --popover: oklch(0.2 0.05 47);
+  --popover-foreground: oklch(0.95 0.018 88);
   --primary: oklch(0.702 0.187 41.5);
   --primary-foreground: oklch(1 0 0);
-  --secondary: #221c5c;
-  --secondary-foreground: #f1eeff;
-  --muted: #1c1848;
-  --muted-foreground: #a49fcb;
-  --accent: #251e5e;
-  --accent-foreground: #ddd4ff;
-  --destructive: #ff6b7a;
-  --border: #2b2660;
-  --input: #2e2868;
+  --secondary: oklch(0.28 0.06 47);
+  --secondary-foreground: oklch(0.95 0.018 88);
+  --muted: oklch(0.25 0.05 47);
+  --muted-foreground: oklch(0.65 0.03 88);
+  --accent: oklch(0.28 0.06 47);
+  --accent-foreground: oklch(0.95 0.018 88);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 12%);
   --ring: oklch(0.702 0.187 41.5);
   --chart-1: oklch(0.702 0.187 41.5);
-  --chart-2: #c4b5fd;
-  --chart-3: #6d4aff;
-  --chart-4: #f0abfc;
-  --chart-5: #a78bfa;
+  --chart-2: oklch(0.975 0.025 88);
+  --chart-3: oklch(0.6 0.14 41.5);
+  --chart-4: oklch(0.82 0.1 85);
+  --chart-5: oklch(0.48 0.12 47);
   --stock-opening: #3987e5;
   --stock-received: #d95926;
   --stock-sold: #199e70;
@@ -259,44 +248,32 @@
   --dash-waiting: #866ec5;
   --dash-verified: #32669a;
   --dash-other: #4984bf;
-  --dash-none: oklch(0.42 0.04 280);
-  --fin-ink: #1b1650;
-  --fin-ink-foreground: #f1eeff;
-  --fin-ink-muted: #b9aef0;
-  --fin-ink-field: #2a2370;
-  --fin-income: #2e2580;
-  --fin-expense: #3a1f4a;
-  --fin-soft: #1e1950;
-  --fin-peach: #2e2058;
-  --fin-peach-foreground: #e9d5ff;
-  --fin-row-hover: #1e1a4a;
+  --dash-none: oklch(0.45 0.02 60);
+  --fin-ink: #1d1733;
+  --fin-ink-foreground: #f4f1fb;
+  --fin-ink-muted: #b3a8d9;
+  --fin-ink-field: #2c2448;
+  --fin-income: #3d3170;
+  --fin-expense: #4a301d;
+  --fin-soft: #2a2238;
+  --fin-peach: #3b2a1f;
+  --fin-peach-foreground: #f6dcc8;
+  --fin-row-hover: #2a1c13;
   --fin-share: #8b7be0;
   --fin-received: #cc7236;
   --fin-ledger: #b77a45;
   --fin-return: #199e70;
   --fin-discount: #3987e5;
   --fin-neutral: #8f8a9c;
-  --fin-balance: #e9e5ff;
-  --sidebar: #1b1452;
-  --sidebar-foreground: #e4deff;
+  --fin-balance: #e6e0f5;
+  --sidebar: oklch(0.12 0.04 47);
+  --sidebar-foreground: oklch(0.92 0.018 88);
   --sidebar-primary: oklch(0.702 0.187 41.5);
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: rgba(167, 139, 250, 0.14);
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: rgba(167, 139, 250, 0.16);
+  --sidebar-accent: oklch(0.22 0.05 47);
+  --sidebar-accent-foreground: oklch(0.92 0.018 88);
+  --sidebar-border: oklch(1 0 0 / 8%);
   --sidebar-ring: oklch(0.702 0.187 41.5);
-  --accent-default-swatch: #8457f7;
-}
-/* The default accent ("orange", or none saved) is Midnight Violet's violet in
-   dark. A colour the user picked (blue, green…) still wins: those blocks match
-   on the attribute alone and only the default is re-pointed here. */
-.dark:not([data-accent]),
-.dark[data-accent='orange'] {
-  --primary: #8457f7;
-  --ring: #8457f7;
-  --chart-1: #8457f7;
-  --sidebar-primary: #8457f7;
-  --sidebar-ring: #8457f7;
 }
 
 /* Admin Dashboard — the Finance Dashboard's components in the brand's brown and
@@ -321,18 +298,18 @@
   --fin-balance: #3b1a0a;
 }
 .dark .admin-dash-theme {
-  --fin-ink: #1b1650;
-  --fin-ink-foreground: #f1eeff;
-  --fin-ink-muted: #c9bfea;
-  --fin-ink-field: #2a2370;
-  --fin-income: #2e2580;
-  --fin-expense: #3a1f4a;
-  --fin-soft: #1e1950;
-  --fin-row-hover: #1e1a4a;
+  --fin-ink: #1f1209;
+  --fin-ink-foreground: #fbeee4;
+  --fin-ink-muted: #d9c2b2;
+  --fin-ink-field: #3a2416;
+  --fin-income: #4a2410;
+  --fin-expense: #4a301d;
+  --fin-soft: #33221a;
+  --fin-row-hover: #2a1c13;
   --fin-share: #d24100;
   --fin-received: #b58d47;
   --fin-ledger: #a04f27;
-  --fin-balance: #e9e5ff;
+  --fin-balance: #f6dcc8;
 }
 
 /* Accent color themes.
@@ -389,10 +366,9 @@
    layered utilities on the same element (bg-card, rounded-md, …), which is how
    one class can turn a card into the violet hero on a phone only. */
 @media (max-width: 767px) {
-  /* Outfit, the mobile app's face (Urbanist until 2026-12-16). Outranks
-     next/font's `--font-sans` class on <html> (0,1,0). */
+  /* Urbanist. Outranks next/font's `--font-sans` class on <html> (0,1,0). */
   :root:root {
-    --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+    --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
     /* Lighter overall: nothing heavier than 700. */
     --font-weight-extrabold: 700;
     --font-weight-black: 700;
@@ -403,7 +379,7 @@
   /* A page that sets its own --font-sans with next/font (Production Dashboard:
      Plus Jakarta) — that class is unlayered (0,1,0); this outranks it. */
   :root .mb-font {
-    --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+    --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
   }
 
   :root:not(.dark) {
@@ -610,102 +586,77 @@
     background: transparent;
   }
 
-  /* ── Dark (phone): Midnight Violet, the same palette as the mobile app's dark
-     theme (mobile/src/shared/theme/colors.ts darkBase) and the desktop `.dark`
-     above: indigo canvas, navy-violet cards, violet accent (#8255f6 — white on
-     it clears 4.5:1). Replaced the 2026-11 midnight-navy + orange on 2026-12-16. ── */
+  /* ── Dark (phone): midnight canvas, deep-violet cards, darker stat tiles. Same
+     violet hero and orange accent as light. Mirrors common.py's DARK_CSS. ── */
   :root.dark {
-    --background: #0d0b26;
-    --foreground: #f1eeff;
-    --card: #17143d;
-    --card-foreground: #f1eeff;
-    --popover: #1a1644;
-    --popover-foreground: #f1eeff;
-    --secondary: #2e2868;
-    --secondary-foreground: #f1eeff;
-    --muted: #221c5c;
-    --muted-foreground: #a49fcb;
-    --accent: #2b2466;
+    --background: #0e0f1f;
+    --foreground: #f3f2ff;
+    --card: #1a1b33;
+    --card-foreground: #f3f2ff;
+    --popover: #1a1b33;
+    --popover-foreground: #f3f2ff;
+    --secondary: #2e2f5c;
+    --secondary-foreground: #f3f2ff;
+    --muted: #24254a;
+    --muted-foreground: #b7b9d6;
+    --accent: #2b2557;
     --accent-foreground: #c9beff;
-    --border: #2b2660;
-    --input: #2e2868;
-    --chart-2: #c4b5fd;
-    --chart-3: #6d4aff;
-    --chart-4: #f0abfc;
-    --chart-5: #a78bfa;
-    --fin-income: #2e2580;
-    --fin-soft: #1e1950;
-    --fin-ink: #1b1650;
-    --fin-ink-field: #2a2370;
-    --fin-row-hover: #1e1a4a;
-    --sidebar: #1b1452;
-    --sidebar-foreground: #f1eeff;
-    --sidebar-accent: #2b2466;
+    --border: #2a2b4d;
+    --input: #2d2f52;
+    --chart-2: #8e7cff;
+    --chart-3: #ff8a3d;
+    --chart-4: #ffc266;
+    --chart-5: #b3a6ff;
+    --fin-income: #3a3175;
+    --fin-soft: #24254a;
+    --fin-ink: #1f1c45;
+    --fin-ink-field: #2e2a66;
+    --fin-row-hover: #20213d;
+    --sidebar: #15162b;
+    --sidebar-foreground: #f3f2ff;
+    --sidebar-accent: #2b2557;
     --sidebar-accent-foreground: #c9beff;
-    --sidebar-border: #2b2660;
+    --sidebar-border: #2a2b4d;
 
-    --mb-text-3: #857fb5;
-    --mb-input-bg: #110e30;
-    --accent-default-swatch: #8255f6;
-    --mb-violet: #a78bfa;
-    --mb-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 2px 4px rgba(5, 3, 26, 0.3), 0 14px 30px rgba(5, 3, 26, 0.45);
+    --mb-text-3: #7f83a8;
+    --mb-input-bg: #15162b;
+    --mb-violet: #8e7cff;
+    --mb-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 2px 4px rgba(0, 0, 0, 0.25), 0 14px 30px rgba(0, 0, 0, 0.35);
     --mb-primary-grad: linear-gradient(135deg, color-mix(in oklab, var(--primary), #ffd29a 30%) 0%, var(--primary) 100%);
     --mb-primary-glow: 0 10px 22px color-mix(in oklab, var(--primary) 35%, transparent),
       inset 0 1px 0 rgba(255, 255, 255, 0.3);
   }
   :root.dark:not([data-accent]),
   :root.dark[data-accent='orange'] {
-    --primary: #8255f6;
-    --primary-foreground: #ffffff;
-    --ring: #8255f6;
-    --chart-1: #8255f6;
-    --sidebar-primary: #8255f6;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-ring: #8255f6;
-    --mb-primary-grad: linear-gradient(135deg, #a07eff 0%, #7446ee 100%);
-    --mb-primary-glow: 0 10px 22px rgba(130, 85, 246, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    --primary: #ff6a3d;
+    --ring: #ff6a3d;
+    --chart-1: #ff6a3d;
+    --sidebar-primary: #ff6a3d;
+    --sidebar-ring: #ff6a3d;
+    --mb-primary-grad: linear-gradient(135deg, #ff8a3d 0%, #f2542d 100%);
+    --mb-primary-glow: 0 10px 22px rgba(255, 106, 61, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   }
   :root.dark .mb-canvas {
     background:
-      radial-gradient(70% 28% at 100% 0%, rgba(124, 77, 255, 0.26) 0%, rgba(124, 77, 255, 0) 100%),
-      radial-gradient(60% 22% at 0% 6%, rgba(240, 171, 252, 0.08) 0%, rgba(240, 171, 252, 0) 100%),
+      radial-gradient(70% 28% at 100% 0%, rgba(127, 107, 242, 0.22) 0%, rgba(127, 107, 242, 0) 100%),
+      radial-gradient(60% 22% at 0% 6%, rgba(255, 138, 61, 0.1) 0%, rgba(255, 138, 61, 0) 100%),
       var(--background);
   }
-  /* Glowing cards (Figma Theme/Card Glow, Card Featured and Panel Art; the
-     desktop rules below md). A panel: a violet bloom top-right, a faint pink
-     one bottom-left, a gradient edge (border-box background under its
-     existing 1px border) and a violet halo. */
   :root.dark .mb-card:not(.mb-hero) {
-    border: 1px solid transparent;
+    background: linear-gradient(180deg, #1c1d37 0%, #17182e 100%);
+    border: 1px solid #2a2b4d;
     border-radius: 24px;
-    background:
-      radial-gradient(300px 220px at 100% 0%, rgba(157, 123, 255, 0.18) 0%, rgba(157, 123, 255, 0) 70%) padding-box,
-      radial-gradient(260px 200px at 0% 100%, rgba(232, 121, 249, 0.06) 0%, rgba(232, 121, 249, 0) 70%) padding-box,
-      linear-gradient(180deg, #1b1745 0%, #15123a 100%) padding-box,
-      linear-gradient(135deg, rgba(167, 139, 250, 0.55) 0%, #2b2660 30%, #2b2660 75%, rgba(109, 74, 255, 0.45) 100%) border-box;
-    box-shadow: inset 0 1px 0 rgba(196, 181, 253, 0.14), 0 12px 28px rgba(5, 3, 26, 0.45),
-      0 6px 32px -6px rgba(124, 77, 255, 0.2);
+    box-shadow: var(--mb-card-shadow);
   }
-  /* The hero: the bright featured violet; soft white and pink blooms take the
-     place of the saffron and lilac spheres. The edge is inset shadow (lit
-     top-left), since the hero has no border to paint. */
   :root.dark .mb-hero {
-    background:
-      radial-gradient(220px 160px at 100% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 70%),
-      radial-gradient(200px 150px at 0% 100%, rgba(232, 121, 249, 0.22) 0%, rgba(232, 121, 249, 0) 70%),
-      linear-gradient(135deg, #8b63ff 0%, #6a43ee 50%, #4b2bc4 100%);
-    box-shadow: inset 1px 1px 0 rgba(220, 207, 255, 0.55), inset -1px -1px 0 rgba(109, 74, 255, 0.35),
-      inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 14px 32px -4px rgba(109, 63, 240, 0.55), 0 10px 22px rgba(5, 3, 26, 0.4);
-  }
-  :root.dark .mb-hero::before,
-  :root.dark .mb-hero::after {
-    display: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -10px 24px rgba(40, 20, 140, 0.3),
+      0 18px 36px rgba(0, 0, 0, 0.45);
   }
   :root.dark .mb-ink {
     border: none;
     border-radius: 24px;
     color: #ffffff;
-    background: linear-gradient(145deg, #3b2c86 0%, #221a5c 100%);
+    background: linear-gradient(145deg, #3b3478 0%, #221d4d 100%);
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
   }
   :root.dark .mb-tile {
@@ -715,26 +666,24 @@
     color: #ffffff;
     border: none;
     border-radius: 24px;
-    /* The glowing tile, the same for every tile (the five deep pastels are gone):
-       navy to violet, a violet bloom, a pink one, an edge lit top-left. */
-    background:
-      radial-gradient(200px 150px at 100% 0%, rgba(157, 123, 255, 0.42) 0%, rgba(132, 85, 246, 0.12) 45%, rgba(132, 85, 246, 0) 75%),
-      radial-gradient(180px 140px at 0% 100%, rgba(232, 121, 249, 0.12) 0%, rgba(232, 121, 249, 0) 70%),
-      linear-gradient(135deg, #2a2170 0%, #1d1856 50%, #16123f 100%);
-    box-shadow: inset 1px 1px 0 rgba(180, 156, 255, 0.55), inset -1px -1px 0 rgba(139, 92, 246, 0.35),
-      0 12px 24px rgba(5, 3, 26, 0.5), 0 8px 26px -4px rgba(124, 77, 255, 0.3);
+    background: linear-gradient(150deg, #164a33 0%, #0f3324 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 24px rgba(0, 0, 0, 0.35);
   }
+  :root.dark .mb-tile:nth-child(5n + 2) { background: linear-gradient(150deg, #124650 0%, #0c3139 100%); }
+  :root.dark .mb-tile:nth-child(5n + 3) { background: linear-gradient(150deg, #5a3f12 0%, #3e2b0b 100%); }
+  :root.dark .mb-tile:nth-child(5n + 4) { background: linear-gradient(150deg, #3a3175 0%, #28215a 100%); }
+  :root.dark .mb-tile:nth-child(5n + 5) { background: linear-gradient(150deg, #5a2453 0%, #3e173a 100%); }
   :root.dark .mb-tile .mb-tile-icon {
     border-radius: 9999px;
     background: rgba(255, 255, 255, 0.12);
     color: #ffffff;
   }
   :root.dark .mb-head {
-    --fin-ink-foreground: #f1eeff;
-    --fin-ink-muted: #a49fcb;
-    --fin-ink-field: #221c5c;
+    --fin-ink-foreground: #f3f2ff;
+    --fin-ink-muted: #b7b9d6;
+    --fin-ink-field: #24254a;
     background: transparent;
-    color: #f1eeff;
+    color: #f3f2ff;
     border-bottom-color: transparent;
     padding-top: 16px;
   }
@@ -750,7 +699,7 @@
     box-shadow: 0 0 0 2px #ffffff, 0 8px 18px rgba(190, 30, 30, 0.3);
   }
   :root.dark .mb-logo {
-    box-shadow: 0 0 0 2px #2b2660, 0 8px 18px rgba(5, 3, 26, 0.5);
+    box-shadow: 0 0 0 2px #2a2b4d, 0 8px 18px rgba(0, 0, 0, 0.4);
   }
 }
 
@@ -872,113 +821,11 @@
   }
 }
 
-/* ── Midnight Violet surfaces (desktop and tablet, dark only) ─────────────────
-   The colours are the `.dark` tokens above; these rules add what tokens cannot:
-   the canvas glow, the sidebar gradient, the violet line under the top bar, the
-   card shadow, the table head band and the face (Outfit). Phones are left to
-   their own design below `md`.
-
-   Layered as `components`, so every utility — a component's own classes and a
-   call site's — still outranks them: a page that paints its own card shadow or
-   table-head colour keeps it. The two `mv-*` classes are opt-in hooks on the
-   app shell (Sidebar, Topbar). */
-@media (min-width: 768px) {
-  /* Outranks next/font's `--font-sans` class on <html> (0,1,0). */
-  :root.dark {
-    --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
-  }
-  @layer components {
-    .dark body {
-      background:
-        radial-gradient(55% 45% at 100% 0%, rgba(124, 77, 255, 0.16) 0%, rgba(124, 77, 255, 0) 100%),
-        radial-gradient(40% 35% at 15% 100%, rgba(109, 74, 255, 0.08) 0%, rgba(109, 74, 255, 0) 100%),
-        var(--background);
-      background-attachment: fixed;
-    }
-    .dark .mv-sidebar {
-      background:
-        radial-gradient(120% 40% at 0% 0%, rgba(139, 92, 246, 0.45) 0%, rgba(139, 92, 246, 0) 100%),
-        radial-gradient(90% 30% at 30% 100%, rgba(109, 74, 255, 0.3) 0%, rgba(109, 74, 255, 0) 100%),
-        linear-gradient(180deg, #2e2180 0%, #1b1452 45%, #110d36 100%);
-      box-shadow: 10px 0 40px rgba(5, 3, 26, 0.55), inset -1px 0 0 rgba(167, 139, 250, 0.18);
-    }
-    .dark .mv-nav-active {
-      background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 70%);
-      box-shadow: 0 8px 22px -8px color-mix(in oklab, var(--primary) 80%, transparent),
-        inset 0 1px 0 rgba(255, 255, 255, 0.25);
-    }
-    .dark .mv-topbar {
-      background-color: color-mix(in oklab, #131034 85%, transparent);
-      border-bottom-color: transparent;
-      box-shadow: 0 1px 0 color-mix(in oklab, var(--primary) 55%, transparent), 0 8px 24px rgba(5, 3, 26, 0.35);
-    }
-    /* A panel glows like the Figma "Panel Art": a violet bloom in the top-right
-       corner, a faint pink one bottom-left, a lit top edge and a violet halo.
-       The shadows go through Tailwind's own variables because every Card has
-       `ring-1`, whose `box-shadow` (a utility) would drop a plain one here;
-       a card with its own `shadow-*` utility keeps that shadow. */
-    .dark [data-slot='card'] {
-      background-image:
-        radial-gradient(420px 260px at 100% 0%, rgba(157, 123, 255, 0.16) 0%, rgba(157, 123, 255, 0) 70%),
-        radial-gradient(360px 240px at 0% 100%, rgba(232, 121, 249, 0.05) 0%, rgba(232, 121, 249, 0) 70%);
-      --tw-shadow: 0 12px 32px rgba(5, 3, 26, 0.45), 0 6px 40px -6px rgba(124, 77, 255, 0.18);
-      --tw-inset-shadow: inset 0 1px 0 rgba(196, 181, 253, 0.2);
-    }
-    .dark [data-slot='table-header'] {
-      background: #1e1950;
-    }
-    .dark [data-slot='table-head'] {
-      color: #ddd4ff;
-    }
-    .dark [data-slot='dialog-content'] {
-      box-shadow: 0 30px 80px rgba(5, 3, 26, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-    }
-  }
-
-  /* Glowing stat cards (the Dribbble shot's "Wireframe" and "UX & UI Design"
-     cards; Figma: Theme/Card Glow and Theme/Card Featured). They hang off the
-     hooks the phone redesign already put on the markup: `mb-tile` is a stat
-     tile, `mb-hero` the headline figure. Unlayered on purpose, like the phone
-     rules, so they beat the call sites' `bg-card`, `border` and `shadow-xs`.
-     The gradient edge is a border-box background under a transparent border. */
-  :root.dark .mb-tile {
-    border: 1px solid transparent;
-    background:
-      radial-gradient(220px 160px at 100% 0%, rgba(157, 123, 255, 0.42) 0%, rgba(132, 85, 246, 0.12) 45%, rgba(132, 85, 246, 0) 75%) padding-box,
-      radial-gradient(200px 150px at 0% 100%, rgba(232, 121, 249, 0.12) 0%, rgba(232, 121, 249, 0) 70%) padding-box,
-      linear-gradient(135deg, #2a2170 0%, #1d1856 50%, #16123f 100%) padding-box,
-      linear-gradient(135deg, rgba(180, 156, 255, 0.75) 0%, rgba(58, 49, 128, 0.6) 45%, rgba(43, 38, 96, 0.6) 70%, rgba(139, 92, 246, 0.55) 100%) border-box;
-    box-shadow: inset 0 1px 0 rgba(196, 181, 253, 0.18), 0 14px 28px rgba(5, 3, 26, 0.55),
-      0 8px 30px -4px rgba(124, 77, 255, 0.3);
-  }
-  /* The headline figure: bright violet, white type. Text tokens are re-pointed
-     inside it (as on the phone), so `text-muted-foreground` and `text-primary`
-     descendants turn white without touching the call sites. */
-  :root.dark .mb-hero {
-    --foreground: #ffffff;
-    --card-foreground: #ffffff;
-    --muted-foreground: rgba(255, 255, 255, 0.82);
-    --primary: #ffffff;
-    --border: rgba(255, 255, 255, 0.22);
-    --muted: rgba(255, 255, 255, 0.18);
-    --fin-ink-muted: rgba(255, 255, 255, 0.8);
-    color: #ffffff;
-    border: 1px solid transparent;
-    background:
-      radial-gradient(240px 170px at 100% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 70%) padding-box,
-      radial-gradient(200px 150px at 0% 100%, rgba(232, 121, 249, 0.22) 0%, rgba(232, 121, 249, 0) 70%) padding-box,
-      linear-gradient(135deg, #8b63ff 0%, #6a43ee 50%, #4b2bc4 100%) padding-box,
-      linear-gradient(135deg, rgba(220, 207, 255, 0.9) 0%, rgba(156, 123, 255, 0.45) 50%, rgba(109, 74, 255, 0.3) 100%) border-box;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 14px 36px -4px rgba(109, 63, 240, 0.55),
-      0 10px 24px rgba(5, 3, 26, 0.4);
-  }
-}
 /* Custom scrollbar */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: oklch(0.85 0.02 88); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
-.dark ::-webkit-scrollbar-thumb { background: #2e2868; }
 
 /* Print styles for receipts / invoices */
 @page {
@@ -1003,23 +850,6 @@
   }
 
   body { background: white; }
-  /* Paper is white whatever the screen theme. ThemeProvider takes `.dark` off
-     <html> for the print (beforeprint/afterprint), which also turns off every
-     `dark:` utility; this is the backstop for a browser that skips those
-     events, so the text tokens at least print dark on white. */
-  :root.dark {
-    color-scheme: light;
-    --background: #ffffff;
-    --foreground: oklch(0.18 0.04 47);
-    --card: #ffffff;
-    --card-foreground: oklch(0.18 0.04 47);
-    --popover: #ffffff;
-    --popover-foreground: oklch(0.18 0.04 47);
-    --muted: oklch(0.965 0.015 88);
-    --muted-foreground: oklch(0.5 0.04 47);
-    --border: oklch(0.9 0.02 88);
-    --input: oklch(0.93 0.015 88);
-  }
   /* Hide everything, then reveal only the print target */
   body * { visibility: hidden !important; }
   .print-area, .print-area * { visibility: visible !important; }

@@ -164,7 +164,7 @@ export function StoreQueriesPage() {
             onClick={() => { setArchived((a) => !a); setPages(1); }}
             className={cn(
               'flex h-9 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-medium transition-colors',
-              archived ? 'border-secondary bg-secondary text-secondary-foreground md:dark:border-primary md:dark:bg-primary md:dark:text-primary-foreground mv-nav-active' : 'border-border bg-card text-foreground hover:border-primary/50',
+              archived ? 'border-secondary bg-secondary text-secondary-foreground' : 'border-border bg-card text-foreground hover:border-primary/50',
             )}
           >
             <Archive className="h-3.5 w-3.5" /> Archived
