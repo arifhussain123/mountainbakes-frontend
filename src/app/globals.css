@@ -671,15 +671,35 @@
       radial-gradient(60% 22% at 0% 6%, rgba(240, 171, 252, 0.08) 0%, rgba(240, 171, 252, 0) 100%),
       var(--background);
   }
+  /* Glowing cards (Figma Theme/Card Glow, Card Featured and Panel Art; the
+     desktop rules below md). A panel: a violet bloom top-right, a faint pink
+     one bottom-left, a gradient edge (border-box background under its
+     existing 1px border) and a violet halo. */
   :root.dark .mb-card:not(.mb-hero) {
-    background: linear-gradient(180deg, #1b1745 0%, #15123a 100%);
-    border: 1px solid #2b2660;
+    border: 1px solid transparent;
     border-radius: 24px;
-    box-shadow: var(--mb-card-shadow);
+    background:
+      radial-gradient(300px 220px at 100% 0%, rgba(157, 123, 255, 0.18) 0%, rgba(157, 123, 255, 0) 70%) padding-box,
+      radial-gradient(260px 200px at 0% 100%, rgba(232, 121, 249, 0.06) 0%, rgba(232, 121, 249, 0) 70%) padding-box,
+      linear-gradient(180deg, #1b1745 0%, #15123a 100%) padding-box,
+      linear-gradient(135deg, rgba(167, 139, 250, 0.55) 0%, #2b2660 30%, #2b2660 75%, rgba(109, 74, 255, 0.45) 100%) border-box;
+    box-shadow: inset 0 1px 0 rgba(196, 181, 253, 0.14), 0 12px 28px rgba(5, 3, 26, 0.45),
+      0 6px 32px -6px rgba(124, 77, 255, 0.2);
   }
+  /* The hero: the bright featured violet; soft white and pink blooms take the
+     place of the saffron and lilac spheres. The edge is inset shadow (lit
+     top-left), since the hero has no border to paint. */
   :root.dark .mb-hero {
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -10px 24px rgba(40, 20, 140, 0.3),
-      0 18px 36px rgba(0, 0, 0, 0.45);
+    background:
+      radial-gradient(220px 160px at 100% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 70%),
+      radial-gradient(200px 150px at 0% 100%, rgba(232, 121, 249, 0.22) 0%, rgba(232, 121, 249, 0) 70%),
+      linear-gradient(135deg, #8b63ff 0%, #6a43ee 50%, #4b2bc4 100%);
+    box-shadow: inset 1px 1px 0 rgba(220, 207, 255, 0.55), inset -1px -1px 0 rgba(109, 74, 255, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 14px 32px -4px rgba(109, 63, 240, 0.55), 0 10px 22px rgba(5, 3, 26, 0.4);
+  }
+  :root.dark .mb-hero::before,
+  :root.dark .mb-hero::after {
+    display: none;
   }
   :root.dark .mb-ink {
     border: none;
@@ -695,13 +715,15 @@
     color: #ffffff;
     border: none;
     border-radius: 24px;
-    background: linear-gradient(150deg, #164a33 0%, #0f3324 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 24px rgba(0, 0, 0, 0.35);
+    /* The glowing tile, the same for every tile (the five deep pastels are gone):
+       navy to violet, a violet bloom, a pink one, an edge lit top-left. */
+    background:
+      radial-gradient(200px 150px at 100% 0%, rgba(157, 123, 255, 0.42) 0%, rgba(132, 85, 246, 0.12) 45%, rgba(132, 85, 246, 0) 75%),
+      radial-gradient(180px 140px at 0% 100%, rgba(232, 121, 249, 0.12) 0%, rgba(232, 121, 249, 0) 70%),
+      linear-gradient(135deg, #2a2170 0%, #1d1856 50%, #16123f 100%);
+    box-shadow: inset 1px 1px 0 rgba(180, 156, 255, 0.55), inset -1px -1px 0 rgba(139, 92, 246, 0.35),
+      0 12px 24px rgba(5, 3, 26, 0.5), 0 8px 26px -4px rgba(124, 77, 255, 0.3);
   }
-  :root.dark .mb-tile:nth-child(5n + 2) { background: linear-gradient(150deg, #124650 0%, #0c3139 100%); }
-  :root.dark .mb-tile:nth-child(5n + 3) { background: linear-gradient(150deg, #5a3f12 0%, #3e2b0b 100%); }
-  :root.dark .mb-tile:nth-child(5n + 4) { background: linear-gradient(150deg, #3b2c86 0%, #291f66 100%); }
-  :root.dark .mb-tile:nth-child(5n + 5) { background: linear-gradient(150deg, #5a2453 0%, #3e173a 100%); }
   :root.dark .mb-tile .mb-tile-icon {
     border-radius: 9999px;
     background: rgba(255, 255, 255, 0.12);
