@@ -16,7 +16,7 @@ const ACCENT_KEY = 'accent';
  * override block — selecting it simply removes any other accent's overrides.
  */
 export const ACCENTS: { value: Accent; label: string; swatch: string }[] = [
-  { value: 'orange', label: 'Orange', swatch: 'oklch(0.702 0.187 41.5)' },
+  { value: 'orange', label: 'Red', swatch: '#c8102e' }, // the default (Red & Gold); stored as 'orange' so saved choices keep working
   { value: 'blue', label: 'Blue', swatch: 'oklch(0.62 0.16 250)' },
   { value: 'green', label: 'Green', swatch: 'oklch(0.66 0.16 150)' },
   { value: 'purple', label: 'Purple', swatch: 'oklch(0.58 0.19 300)' },

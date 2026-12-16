@@ -34,7 +34,7 @@ import { getPageTitle } from '@/utils/pageTitles';
  * express, and overrides the map when passed.
  */
 /** Phone redesign: the round chrome buttons are white discs with a soft violet shadow. */
-const PHONE_DISC = 'max-md:rounded-full max-md:bg-card max-md:shadow-[0_6px_16px_rgba(76,60,170,0.12)] dark:max-md:shadow-none';
+const PHONE_DISC = 'max-md:rounded-full max-md:bg-card max-md:shadow-[0_6px_16px_rgba(122,12,34,0.12)] dark:max-md:shadow-none';
 
 export function Topbar({ title }: { title?: string }) {
   const { toggleSidebar } = useAppStore();
@@ -59,7 +59,7 @@ export function Topbar({ title }: { title?: string }) {
           insets so nothing sits under a notch or a rounded corner. */}
       {/* Phone redesign: no bar of its own — the header sits on the lavender
           canvas (transparent, no rule, no blur) and is a little taller. */}
-      <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-1 border-b bg-card/80 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] backdrop-blur-sm max-md:h-16 max-md:gap-1.5 max-md:border-b-0 max-md:bg-transparent max-md:pr-[max(0.75rem,env(safe-area-inset-right))] max-md:pl-[max(0.75rem,env(safe-area-inset-left))] max-md:backdrop-blur-none md:gap-3 md:px-4">
+      <header className="rg-topbar no-print sticky top-0 z-30 flex h-14 items-center gap-1 border-b bg-card/80 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] backdrop-blur-sm max-md:h-16 max-md:gap-1.5 max-md:border-b-0 max-md:bg-transparent max-md:pr-[max(0.75rem,env(safe-area-inset-right))] max-md:pl-[max(0.75rem,env(safe-area-inset-left))] max-md:backdrop-blur-none md:gap-3 md:px-4">
         {/* Three sections rather than the old "content, spacer, content": both
             outer sections are `flex-1` from a zero basis, so they grow equally
             and leave the Refresh button in the true centre of the bar. The left
@@ -90,7 +90,7 @@ export function Topbar({ title }: { title?: string }) {
             />
             <span
               aria-hidden
-              className="absolute -right-1 -bottom-1 flex size-[18px] items-center justify-center rounded-full bg-card text-foreground shadow-[0_2px_6px_rgba(76,60,170,0.18)]"
+              className="absolute -right-1 -bottom-1 flex size-[18px] items-center justify-center rounded-full bg-card text-foreground shadow-[0_2px_6px_rgba(122,12,34,0.18)]"
             >
               <Menu className="size-3" />
             </span>
@@ -213,7 +213,7 @@ export function Topbar({ title }: { title?: string }) {
           <DropdownMenuTrigger className="inline-flex h-8 w-8 items-center justify-center rounded-full max-md:h-10 max-md:w-10 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <Avatar className="h-8 w-8 max-md:h-10 max-md:w-10">
               {/* Phone redesign: a violet gradient disc. */}
-              <AvatarFallback className="bg-primary text-white text-xs font-bold max-md:bg-linear-135 max-md:from-[#8B7CF6] max-md:to-[#6C5CE7] max-md:text-sm max-md:font-semibold">
+              <AvatarFallback className="bg-primary text-white text-xs font-bold max-md:bg-linear-135 max-md:from-[#f0455a] max-md:to-[#a00d25] max-md:text-sm max-md:font-semibold">
                 {user?.displayName?.slice(0, 2).toUpperCase() || 'MB'}
               </AvatarFallback>
             </Avatar>
