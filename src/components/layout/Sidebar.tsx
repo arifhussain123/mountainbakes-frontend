@@ -32,7 +32,7 @@ export function Sidebar() {
   return (
     <>
       {/* Desktop / tablet: always visible, part of the flex row. */}
-      <aside className="no-print hidden md:flex w-64 flex-shrink-0 flex-col bg-sidebar text-sidebar-foreground">
+      <aside className="mv-sidebar no-print hidden md:flex w-64 flex-shrink-0 flex-col bg-sidebar text-sidebar-foreground">
         <SidebarBody />
       </aside>
 
@@ -154,9 +154,10 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
                 <div
                   className={cn(
                     'flex items-center gap-3 text-sm font-medium transition-colors',
-                    drawer ? 'px-6 py-3' : 'rounded-lg px-3 py-2.5',
+                    // Desktop: a pill in Midnight Violet (dark), the old rounded row in light.
+                    drawer ? 'px-6 py-3' : 'rounded-lg px-3 py-2.5 dark:rounded-full',
                     isActive
-                      ? 'bg-primary text-white'
+                      ? 'mv-nav-active bg-primary text-white'
                       : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
                   )}
                 >
