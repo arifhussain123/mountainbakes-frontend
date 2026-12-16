@@ -59,7 +59,7 @@ export function Topbar({ title }: { title?: string }) {
           insets so nothing sits under a notch or a rounded corner. */}
       {/* Phone redesign: no bar of its own — the header sits on the lavender
           canvas (transparent, no rule, no blur) and is a little taller. */}
-      <header className="mv-topbar no-print sticky top-0 z-30 flex h-14 items-center gap-1 border-b bg-card/80 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] backdrop-blur-sm max-md:h-16 max-md:gap-1.5 max-md:border-b-0 max-md:bg-transparent max-md:pr-[max(0.75rem,env(safe-area-inset-right))] max-md:pl-[max(0.75rem,env(safe-area-inset-left))] max-md:backdrop-blur-none md:gap-3 md:px-4">
+      <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-1 border-b bg-card/80 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] backdrop-blur-sm max-md:h-16 max-md:gap-1.5 max-md:border-b-0 max-md:bg-transparent max-md:pr-[max(0.75rem,env(safe-area-inset-right))] max-md:pl-[max(0.75rem,env(safe-area-inset-left))] max-md:backdrop-blur-none md:gap-3 md:px-4">
         {/* Three sections rather than the old "content, spacer, content": both
             outer sections are `flex-1` from a zero basis, so they grow equally
             and leave the Refresh button in the true centre of the bar. The left
