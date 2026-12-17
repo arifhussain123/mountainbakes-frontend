@@ -43,7 +43,8 @@ import {
 import { EmployeeAdvanceForm, EmployeeForm, SalaryForm, SalaryRevisionForm } from './SalaryForms';
 import { ResignationDialog } from './ledger/ResignationDialog';
 import { niceDate } from './ledger/ledger-ui';
-import { Eye, HandCoins, Pencil, Plus, TrendingUp, UserMinus, UserPlus } from 'lucide-react';
+import { canConvertSalary, ConvertSalaryToAdvanceDialog } from './ConvertSalaryToAdvanceDialog';
+import { ArrowRightLeft, Eye, HandCoins, Pencil, Plus, TrendingUp, UserMinus, UserPlus } from 'lucide-react';
 
 /** Matches the Data Engine's own filter-control sizing for the one field
     (Salary month) no shared component covers. */
@@ -114,6 +115,7 @@ function SalariesTab({ abilities }: { abilities: ReturnType<typeof useFinanceAbi
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<SalaryPayment | null>(null);
   const [viewing, setViewing] = useState<SalaryPayment | null>(null);
+  const [converting, setConverting] = useState<SalaryPayment | null>(null);
   const [sort, setSort] = useState<SortState | null>(null);
 
   const list = useListQueryState({ syncUrl: true, filterKeys: ['status', 'department'] });
@@ -227,6 +229,17 @@ function SalariesTab({ abilities }: { abilities: ReturnType<typeof useFinanceAbi
                 <Pencil className="h-3.5 w-3.5" />
               </Button>
             )}
+            {abilities.approve && canConvertSalary(row) && (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Convert to Advance"
+                title="Convert to Advance"
+                onClick={() => setConverting(row)}
+              >
+                <ArrowRightLeft className="h-3.5 w-3.5" />
+              </Button>
+            )}
             <DocumentActions doc={row} basePath={BASE_PATH} abilities={abilities} label={row.salaryNo} />
           </div>
         );
@@ -330,9 +343,27 @@ function SalariesTab({ abilities }: { abilities: ReturnType<typeof useFinanceAbi
           <DialogHeader>
             <DialogTitle>{viewing?.salaryNo}</DialogTitle>
           </DialogHeader>
-          {viewing && <SalaryDetail salary={viewing} onClose={() => setViewing(null)} />}
+          {viewing && (
+            <SalaryDetail
+              salary={viewing}
+              onClose={() => setViewing(null)}
+              onConvert={
+                abilities.approve && canConvertSalary(viewing)
+                  ? () => {
+                      setConverting(viewing);
+                      setViewing(null);
+                    }
+                  : undefined
+              }
+            />
+          )}
         </DialogContent>
       </Dialog>
+
+      <ConvertSalaryToAdvanceDialog
+        salary={converting}
+        onOpenChange={(open) => !open && setConverting(null)}
+      />
     </div>
   );
 }
@@ -343,7 +374,16 @@ function SalariesTab({ abilities }: { abilities: ReturnType<typeof useFinanceAbi
  * Its own component so the advance lookup is a hook scoped to an open dialog
  * rather than a query fired on every row of the table behind it.
  */
-function SalaryDetail({ salary, onClose }: { salary: SalaryPayment; onClose: () => void }) {
+function SalaryDetail({
+  salary,
+  onClose,
+  onConvert,
+}: {
+  salary: SalaryPayment;
+  onClose: () => void;
+  /** Present when the viewer may convert this payslip into an advance. */
+  onConvert?: () => void;
+}) {
   // Not paginated on purpose: this is the exact set of advances that make up
   // THIS payslip's Deduction line, a bounded reconciliation figure (a payslip
   // recovers a handful of advances, never an unbounded history) — an auditor
@@ -470,9 +510,17 @@ function SalaryDetail({ salary, onClose }: { salary: SalaryPayment; onClose: () 
         </div>
       </div>
 
-      <Button variant="outline" className="w-full" onClick={onClose}>
-        Close
-      </Button>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        {onConvert && (
+          <Button variant="outline" className="sm:flex-1" onClick={onConvert}>
+            <ArrowRightLeft className="h-3.5 w-3.5" />
+            Convert to Advance
+          </Button>
+        )}
+        <Button variant="outline" className="sm:flex-1" onClick={onClose}>
+          Close
+        </Button>
+      </div>
     </div>
   );
 }
