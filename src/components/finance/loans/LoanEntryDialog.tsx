@@ -9,17 +9,21 @@ import {
   CreateLoanEntrySchema,
   FINANCE_PAYMENT_METHOD_LABELS,
   FINANCE_PAYMENT_METHODS,
-  LOAN_ENTRY_HEAD_TYPE,
   LOAN_ENTRY_TYPE_LABELS,
+  LOAN_PAYMENT_VOUCHER,
+  LOAN_SETTLES,
+  loanClientSettles,
+  loanEntryHeadType,
   type Attachment,
   type CreateLoanEntryInput,
   type LoanEntry,
   type LoanEntryType,
+  type LoanSettles,
 } from '@mb/shared';
 import { ArrowDownLeft, ArrowUpRight, HandCoins } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useBranches } from '@/lib/queries';
-import { useFinanceMutation, useLedgerHeads } from '@/lib/finance';
+import { useFinanceMutation, useLedgerHeads, useLoanClients } from '@/lib/finance';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -27,6 +31,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { PhotoCapture } from '@/components/shared/PhotoCapture';
+import { cn } from '@/lib/utils';
 import { LoanClientPicker } from './LoanClientPicker';
 
 /** One id per opened form, so a retried Save is the same entry (the API replays it). */
@@ -40,7 +45,7 @@ function newRequestId(): string {
 }
 
 const CHOICES: { type: LoanEntryType; icon: typeof HandCoins; side: string; help: string }[] = [
-  { type: 'paid_payment', icon: ArrowUpRight, side: 'Credit', help: 'A payment against a loan balance. Reduces what is outstanding.' },
+  { type: 'paid_payment', icon: ArrowUpRight, side: 'Credit', help: 'Money paid or received against a loan. Once approved it gets a PV or RV in the Daily Ledger and reduces the balance.' },
   { type: 'refundable_loan', icon: HandCoins, side: 'Debit', help: 'A loan that is to be refunded. Increases the balance.' },
   { type: 'receivable_loan', icon: ArrowDownLeft, side: 'Debit', help: 'A loan to be received, optionally for a branch. Increases the balance.' },
 ];
@@ -48,9 +53,11 @@ const CHOICES: { type: LoanEntryType; icon: typeof HandCoins; side: string; help
 /**
  * + New Entry: pick one of the three entry types, then fill its form.
  *
- * Saving POSTS AT ONCE — there is no approval step for the loan register — and
- * the entry gets its LN- voucher from the server. Nothing here is General
- * Ledger income or expense; the ledger head only classifies the entry.
+ * A LOAN posts at once and never reaches the Daily Ledger; its ledger head only
+ * classifies it. A PAYMENT is saved as Pending Approval: approving it posts its
+ * voucher — PV- when it is against a Refundable Loan (money out), RV- against a
+ * Receivable Loan (money in) — and only then does the balance move. Either way
+ * the entry gets its LN- number from the server.
  */
 export function LoanEntryDialog({
   open,
@@ -75,7 +82,9 @@ export function LoanEntryDialog({
           <DialogTitle>{type ? `New ${LOAN_ENTRY_TYPE_LABELS[type]}` : 'New Entry'}</DialogTitle>
           <DialogDescription>
             {type
-              ? 'Recorded in the loan register only — never in General Ledger income or expense.'
+              ? type === 'paid_payment'
+                ? 'Waits for approval. Once approved it is posted to the Daily Ledger with its own PV or RV number.'
+                : 'Recorded in the loan register only. A loan is not posted to the Daily Ledger; payments against it are.'
               : 'Choose what you are recording.'}
           </DialogDescription>
         </DialogHeader>
@@ -138,6 +147,7 @@ function LoanEntryForm({
   const { token } = useAuth();
   const branchesQ = useBranches(token ?? '');
   const headsQ = useLedgerHeads();
+  const clientsQ = useLoanClients();
   const mut = useFinanceMutation<{ entry: LoanEntry }>();
   const [photos, setPhotos] = useState<Attachment[]>([]);
 
@@ -152,6 +162,7 @@ function LoanEntryForm({
       businessDate: businessDateStr(),
       amount: undefined as unknown as number,
       paymentMethod: entryType === 'paid_payment' ? 'cash' : null,
+      settles: null,
       description: '',
       note: '',
       attachmentIds: [],
@@ -163,9 +174,17 @@ function LoanEntryForm({
   const paymentMethod = form.watch('paymentMethod');
   const branchId = form.watch('branchId');
 
-  // Paid Payment and Refundable Loan classify under an Expense head, Receivable
-  // Loan under an Income head. The server refuses any other pairing.
-  const headType = LOAN_ENTRY_HEAD_TYPE[entryType];
+  // Which loan a payment is against decides PV or RV. A client with one kind of
+  // loan has only one answer; with both, or none yet, it is asked.
+  const isPayment = entryType === 'paid_payment';
+  const client = isPayment ? (clientsQ.data ?? []).find((c) => c.id === clientId) : undefined;
+  const clientSettles = loanClientSettles(client);
+  const settles = isPayment ? (clientSettles ?? form.watch('settles') ?? null) : null;
+
+  // Money in classifies under an Income head, money out under an Expense head.
+  // The server refuses any other pairing.
+  const headType = loanEntryHeadType(entryType, settles);
+  const headsKnown = !isPayment || settles !== null;
   const heads = (headsQ.data ?? []).filter((h) => h.type === headType);
   // `items` lets each Select show the label of its value rather than the raw id.
   const headItems = heads.map((h) => ({ value: h.id, label: h.groupName ? `${h.name} · ${h.groupName}` : h.name }));
@@ -175,10 +194,26 @@ function LoanEntryForm({
   ];
   const methodItems = FINANCE_PAYMENT_METHODS.map((m) => ({ value: m, label: FINANCE_PAYMENT_METHOD_LABELS[m] ?? m }));
 
+  /** The chosen kind, and a ledger head of the other list dropped: it no longer fits. */
+  function changeSettles(chosen: LoanSettles | null, effective: LoanSettles | null) {
+    form.setValue('settles', chosen);
+    form.clearErrors('settles');
+    const head = (headsQ.data ?? []).find((h) => h.id === form.getValues('ledgerHeadId'));
+    if (head && head.type !== loanEntryHeadType(entryType, effective)) form.setValue('ledgerHeadId', '');
+  }
+
   async function save(data: CreateLoanEntryInput) {
+    if (isPayment && !settles) {
+      form.setError('settles', { message: 'Choose what this payment is for' });
+      return;
+    }
     try {
-      const { entry } = await mut.mutateAsync({ path: '/api/finance/loans/entries', body: data });
-      toast.success(`${entry.voucherNo} posted — ${LOAN_ENTRY_TYPE_LABELS[entry.entryType]} for ${entry.clientName}`);
+      const { entry } = await mut.mutateAsync({ path: '/api/finance/loans/entries', body: { ...data, settles } });
+      toast.success(
+        entry.status === 'pending_approval'
+          ? `${entry.voucherNo} saved — waiting for approval. Its ${LOAN_PAYMENT_VOUCHER[entry.settles ?? 'refundable_loan'].prefix} number is given when it is approved.`
+          : `${entry.voucherNo} posted — ${LOAN_ENTRY_TYPE_LABELS[entry.entryType]} for ${entry.clientName}`,
+      );
       onSaved();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Could not save this entry');
@@ -196,10 +231,46 @@ function LoanEntryForm({
           activeOnly
           value={clientId || null}
           invalid={Boolean(errors.clientId)}
-          onChange={(c) => form.setValue('clientId', c?.id ?? '', { shouldValidate: true })}
+          onChange={(c) => {
+            form.setValue('clientId', c?.id ?? '', { shouldValidate: true });
+            if (isPayment) changeSettles(null, loanClientSettles(c));
+          }}
         />
         {errors.clientId && <p className="text-xs text-destructive">{errors.clientId.message}</p>}
       </div>
+
+      {isPayment && clientId && clientsQ.isSuccess && (
+        <div className="space-y-1">
+          <Label>
+            This payment is for <span className="text-destructive">*</span>
+          </Label>
+          {clientSettles ? (
+            <p className="rounded-lg border bg-muted/40 px-3 py-2 text-sm">
+              {LOAN_ENTRY_TYPE_LABELS[clientSettles]} <span className="font-medium">→ {LOAN_PAYMENT_VOUCHER[clientSettles].label}</span>
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label="This payment is for">
+              {LOAN_SETTLES.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  role="radio"
+                  aria-checked={settles === s}
+                  onClick={() => changeSettles(s, s)}
+                  className={cn(
+                    'min-h-11 rounded-lg border px-3 py-2 text-left text-sm transition-colors hover:border-primary',
+                    settles === s && 'border-primary bg-primary/5 font-medium',
+                  )}
+                >
+                  {LOAN_ENTRY_TYPE_LABELS[s]}
+                  <span className="block text-xs text-muted-foreground">{LOAN_PAYMENT_VOUCHER[s].label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {errors.settles && <p className="text-xs text-destructive">{errors.settles.message}</p>}
+        </div>
+      )}
 
       {entryType === 'receivable_loan' && (
         <div className="space-y-1">
@@ -226,15 +297,18 @@ function LoanEntryForm({
       <div className="space-y-1">
         <Label>
           Ledger head <span className="text-destructive">*</span>
-          <span className="ml-1 font-normal text-muted-foreground">({headType === 'income' ? 'Income' : 'Expense'} heads)</span>
+          {headsKnown && (
+            <span className="ml-1 font-normal text-muted-foreground">({headType === 'income' ? 'Income' : 'Expense'} heads)</span>
+          )}
         </Label>
         <Select
           items={headItems}
           value={ledgerHeadId}
+          disabled={!headsKnown}
           onValueChange={(v) => form.setValue('ledgerHeadId', (v as string) ?? '', { shouldValidate: true })}
         >
           <SelectTrigger className="w-full">
-            <SelectValue placeholder={headsQ.isLoading ? 'Loading…' : 'Select a ledger head'} />
+            <SelectValue placeholder={!headsKnown ? 'Choose the client first' : headsQ.isLoading ? 'Loading…' : 'Select a ledger head'} />
           </SelectTrigger>
           <SelectContent>
             {headItems.map((h) => (
@@ -271,7 +345,7 @@ function LoanEntryForm({
         </div>
       </div>
 
-      {entryType === 'paid_payment' && (
+      {isPayment && (
         <div className="space-y-1">
           <Label>
             Payment method <span className="text-destructive">*</span>
@@ -332,7 +406,7 @@ function LoanEntryForm({
             Cancel
           </Button>
           <Button type="submit" disabled={mut.isPending}>
-            {mut.isPending ? 'Saving…' : 'Save'}
+            {mut.isPending ? 'Saving…' : isPayment ? 'Send for approval' : 'Save'}
           </Button>
         </div>
       </div>

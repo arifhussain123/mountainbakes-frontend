@@ -235,7 +235,7 @@ export function FinanceApprovalsPage() {
       />
 
       {/* With a date chosen: EVERYTHING waiting on those dates, every kind —
-          drafts, partner transactions, salaries, advances and branch income
+          drafts, partner transactions, salaries, advances, loan payments and branch income
           too, not only the Income & Expense entries in the table below. This is
           the same list the Monthly Ledger counts before it lets a month freeze. */}
       {(dateFrom || dateTo) && (
