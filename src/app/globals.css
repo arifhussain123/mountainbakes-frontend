@@ -1086,6 +1086,36 @@
     box-shadow: var(--rg-raised-light);
   }
 
+  /* A white control always carries black text. The rules above paint dropdowns
+     and outline buttons white wherever they sit, so one placed on a crimson
+     band or hero must not keep that band's white ink. The tokens are re-pointed
+     too, for children that name their own (`text-foreground`, …). */
+  :root:not(.dark)
+    :is(
+      select,
+      [data-slot='select-trigger'],
+      [data-slot='button'][data-variant='outline'].bg-background,
+      :is(button, a):is(.bg-card, .bg-background, .bg-white):not(.mb-hero, .mb-ink, .mb-tile)
+    ) {
+    --foreground: #000000;
+    --fin-ink-foreground: #000000;
+    --muted-foreground: #7a5a55;
+    --fin-ink-muted: #7a5a55;
+  }
+  :root:not(.dark) :is(select, [data-slot='select-trigger']:not([data-placeholder])) {
+    color: #000000;
+  }
+  /* The browser's own option list takes its colours from the select. */
+  :root:not(.dark) :is(select, select option, select optgroup) {
+    background-color: #ffffff;
+    color: #000000;
+  }
+  /* The same for a search box on a band, with its icon. */
+  :root:not(.dark) :is([data-slot='input'], [data-slot='textarea'], svg:has(+ [data-slot='input'])) {
+    --fin-ink-foreground: #000000;
+    --fin-ink-muted: #7a5a55;
+  }
+
   /* Tabs: a sunken track with a raised white active tab. */
   :root:not(.dark) [data-slot='tabs-list']:not([data-variant='line']) {
     background-image: linear-gradient(180deg, #f5e1d5 0%, #fbefe6 100%);
@@ -1103,5 +1133,19 @@
   }
   :root:not(.dark) [data-slot='switch'][data-unchecked] {
     background-image: linear-gradient(180deg, #e6cfc2 0%, #f7eae1 100%);
+  }
+}
+
+/* Black is the default ink of a white button, not a forced one: this sits in a
+   layer, so a button that names its own colour (a red Delete) keeps it. */
+@layer components {
+  @media screen {
+    :root:not(.dark)
+      :is(
+        [data-slot='button'][data-variant='outline'].bg-background,
+        :is(button, a):is(.bg-card, .bg-background, .bg-white):not(.mb-hero, .mb-ink, .mb-tile)
+      ) {
+      color: #000000;
+    }
   }
 }
