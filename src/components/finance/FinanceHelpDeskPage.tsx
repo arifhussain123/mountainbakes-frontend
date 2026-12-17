@@ -283,7 +283,7 @@ function NewQueryDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
           <DialogDescription>
             Search a ledger voucher (RV-/PV-/FV-…), branch income (INC-…), transaction (FTX-…),
             salary (SAL-…), advance (ADV-…), partner expense (PEX-…), branch share (BSP-…), sale
-            (MB-…) or cash transfer (CT-…) ID. Its details load automatically — then describe the
+            (MB-…), cash transfer (CT-…) or loan (LN-…) ID. Its details load automatically — then describe the
             issue for the admin.
           </DialogDescription>
         </DialogHeader>
