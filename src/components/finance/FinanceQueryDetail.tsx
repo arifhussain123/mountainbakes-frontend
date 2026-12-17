@@ -1002,7 +1002,8 @@ function DeleteRecordDialog({ ticket, onClose, onDone }: { ticket: FinanceTicket
                 <>
                   {' '}
                   A loan entry is cancelled, not removed: it stays in the Loan Ledger struck through, with your
-                  reason and {ticket.queryNo}, and leaves the client&apos;s balance. The Daily Ledger is not touched.
+                  reason and {ticket.queryNo}, and leaves the client&apos;s balance. If it is an approved payment, its PV or
+                  RV leaves the Daily Ledger with it.
                 </>
               )}
               {ticket.referenceType === 'cash_transfer' && (

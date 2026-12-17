@@ -40,6 +40,8 @@ const REVIEW_ROUTE: Partial<Record<FinancePendingApprovalKind, string>> = {
   partner_expense: ROUTES.FINANCE_PARTNER_TRANSACTIONS,
   salary: ROUTES.FINANCE_PAYROLL,
   advance: ROUTES.FINANCE_PAYROLL,
+  // Opens on the payments waiting; approving posts the PV-/RV-.
+  loan_payment: `${ROUTES.FINANCE_LOANS}?status=pending_approval`,
   // branch_income: no screen decides these any more — Admin deletes them here (soft delete, with a reason).
 };
 
@@ -67,7 +69,7 @@ export function PendingApprovalsPanel({
     return showEmpty ? (
       <p className="rounded-lg border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
         Nothing is waiting for approval on these dates — no Income &amp; Expense entry or draft, partner
-        transaction, salary, advance or branch income.
+        transaction, salary, advance, loan payment or branch income.
       </p>
     ) : null;
   }

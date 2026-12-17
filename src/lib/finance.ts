@@ -241,7 +241,7 @@ export function useLedger(filters: LedgerFilters) {
 }
 
 // ---------------------------------------------------------------------------
-// Refundable & Receivable Loans — the loan register, not the finance ledger
+// Refundable & Receivable Loans — the loan register, beside the finance ledger
 // ---------------------------------------------------------------------------
 
 /** Loan ledger filters. A `type`, for the index-signature reason `LedgerFilters` gives. */

@@ -887,7 +887,7 @@ function FinanceRecordCorrectionPopup({
                 {ticket.queryNo} is kept and stays open.
                 {referenceType === 'ledger_entry' && ' Deleting a posted voucher recomputes the running balance on every later entry.'}
                 {referenceType === 'cash_transfer' && ' If the deposit was approved, its RV- entries leave the Daily Ledger with it.'}
-                {referenceType === 'loan_entry' && ' A loan entry is cancelled: it stays in the Loan Ledger struck through and leaves the client’s balance.'}
+                {referenceType === 'loan_entry' && ' A loan entry is cancelled: it stays in the Loan Ledger struck through and leaves the client’s balance. An approved payment’s PV or RV leaves the Daily Ledger with it.'}
               </p>
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="aq-del-reason" className={fieldLabel}>

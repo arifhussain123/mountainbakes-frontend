@@ -8,9 +8,10 @@ import { LoanLedgerTab } from './LoanLedgerTab';
 /**
  * Finance → Refundable & Receivable Loans: the Loan Ledger and the Detail of
  * Clients, over the same clients and the same loan register
- * (/api/finance/loans). A separate record system — nothing here is posted to
- * the General Ledger; the Daily Ledger's Excel shows the outstanding balances
- * under Balance Sheet → Liabilities as a memorandum.
+ * (/api/finance/loans). Recording a loan posts nothing to the Daily Ledger; a
+ * payment does once it is approved (PV- paid out, RV- received). The Daily
+ * Ledger's Excel also shows the outstanding balances under Balance Sheet →
+ * Liabilities as a memorandum.
  */
 export function LoansPage() {
   return (

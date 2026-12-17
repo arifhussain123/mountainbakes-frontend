@@ -6,6 +6,8 @@ import {
   businessDateStr,
   FINANCE_PAYMENT_METHOD_LABELS,
   FINANCE_PAYMENT_METHODS,
+  LOAN_ENTRY_STATUS_LABELS,
+  LOAN_ENTRY_STATUSES,
   LOAN_ENTRY_TYPE_LABELS,
   LOAN_ENTRY_TYPES,
   type FilterConfig,
@@ -43,8 +45,9 @@ import { LoanEntryDetailsDialog } from './LoanEntryDetailsDialog';
  * opening balance and totals come from the server over the whole filtered set
  * (finance_loan_ledger), never summed from one page.
  *
- * Loans debit (green), payments credit (red). Nothing here is in the General
- * Ledger.
+ * Loans debit (green), payments credit (red). A payment counts once it is
+ * approved, and then shows the PV-/RV- it posted to the Daily Ledger; a loan is
+ * never posted there.
  */
 export function LoanLedgerTab() {
   const { token } = useAuth();
@@ -86,10 +89,7 @@ export function LoanLedgerTab() {
       },
       {
         key: 'status', label: 'Status', type: 'select',
-        options: [
-          { value: 'posted', label: 'Posted' },
-          { value: 'cancelled', label: 'Cancelled' },
-        ],
+        options: LOAN_ENTRY_STATUSES.map((s) => ({ value: s, label: LOAN_ENTRY_STATUS_LABELS[s] })),
       },
     ],
     [],
@@ -167,7 +167,7 @@ export function LoanLedgerTab() {
     <div className="space-y-6">
       <FinancePageHeader
         title="Refundable & Receivable Loans Ledger"
-        description="Loans and payments per client, in posting order. A separate register — never part of General Ledger income or expense."
+        description="Loans and payments per client, in posting order. An approved payment is posted to the Daily Ledger: PV for a Refundable Loan, RV for a Receivable Loan."
         actions={
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" disabled={isFetching} onClick={() => void refetch()}>
@@ -264,6 +264,26 @@ export function LoanLedgerTab() {
         onClearSearch={() => list.setSearch('')}
         onClearAll={list.clearAll}
       />
+
+      {!!data?.pendingCount && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/60 px-3 py-2 text-sm dark:border-amber-900 dark:bg-amber-950/30">
+          <span>
+            <span className="font-semibold">
+              {data.pendingCount} {data.pendingCount === 1 ? 'payment' : 'payments'} waiting for approval
+            </span>{' '}
+            · <Money value={data.pendingAmount} /> — not in any total or balance yet.
+          </span>
+          {query.status !== 'pending_approval' && (
+            <button
+              type="button"
+              className="font-medium text-primary hover:underline"
+              onClick={() => list.setFilter('status', 'eq', 'pending_approval')}
+            >
+              Show
+            </button>
+          )}
+        </div>
+      )}
 
       {isError ? (
         <EmptyState
@@ -407,17 +427,35 @@ export function LoanLedgerTab() {
       )}
 
       <LoanEntryDialog open={creating} onOpenChange={setCreating} defaultClientId={query.clientId ?? null} />
-      <LoanEntryDetailsDialog entry={viewing} onClose={() => setViewing(null)} canCancel={abilities.adjust} />
+      <LoanEntryDetailsDialog entry={viewing} onClose={() => setViewing(null)} canCancel={abilities.adjust} canApprove={abilities.approve} />
     </div>
   );
 }
 
+/** The PV-/RV- under a payment's LN-: the number to look for in the Daily Ledger. */
+function LedgerVoucher({ entry, className }: { entry: LoanEntry; className?: string }) {
+  return entry.ledgerVoucherNo ? (
+    <span className={cn('font-mono text-xs font-medium text-primary', className)} title="Voucher in the Daily Ledger">
+      {entry.ledgerVoucherNo}
+    </span>
+  ) : null;
+}
+
+/** Out of the register for good: struck through, with no figure. */
+const isVoid = (e: LoanEntry) => e.status === 'cancelled' || e.status === 'rejected';
+/** A payment waiting for approval shows its figure in amber — it is in no total yet. */
+const PENDING_TONE = 'italic text-amber-700 dark:text-amber-400';
+
 function LoanRow({ entry, showClient, onView }: { entry: LoanEntry; showClient: boolean; onView: () => void }) {
-  const cancelled = entry.status === 'cancelled';
+  const cancelled = isVoid(entry);
+  const pending = entry.status === 'pending_approval';
   return (
     <TableRow className={cn('hover:bg-muted/30', cancelled && 'text-muted-foreground line-through decoration-1')}>
       <TableCell className="whitespace-nowrap text-sm">{entry.businessDate}</TableCell>
-      <TableCell className="whitespace-nowrap font-mono text-xs">{entry.voucherNo}</TableCell>
+      <TableCell className="whitespace-nowrap font-mono text-xs">
+        {entry.voucherNo}
+        <LedgerVoucher entry={entry} className="block" />
+      </TableCell>
       <TableCell className="text-sm">
         <span className="font-medium">{entry.ledgerHeadName}</span>
         <span className="block text-xs text-muted-foreground">{LOAN_ENTRY_TYPE_LABELS[entry.entryType]}</span>
@@ -442,7 +480,7 @@ function LoanRow({ entry, showClient, onView }: { entry: LoanEntry; showClient: 
         <Money value={cancelled ? 0 : entry.debit} blankZero className="text-emerald-600 dark:text-emerald-400" />
       </TableCell>
       <TableCell className="whitespace-nowrap text-right">
-        <Money value={cancelled ? 0 : entry.credit} blankZero className="text-red-600 dark:text-red-400" />
+        <Money value={cancelled ? 0 : entry.credit} blankZero className={pending ? PENDING_TONE : 'text-red-600 dark:text-red-400'} />
       </TableCell>
       <TableCell className="whitespace-nowrap text-right font-medium">
         <Money value={entry.balance} />
@@ -460,7 +498,8 @@ function LoanRow({ entry, showClient, onView }: { entry: LoanEntry; showClient: 
 }
 
 function LoanCard({ entry, onView }: { entry: LoanEntry; onView: () => void }) {
-  const cancelled = entry.status === 'cancelled';
+  const cancelled = isVoid(entry);
+  const pending = entry.status === 'pending_approval';
   const isDebit = entry.debit > 0;
   return (
     <div className={cn('rounded-lg border bg-card p-3', cancelled && 'opacity-60')}>
@@ -470,6 +509,7 @@ function LoanCard({ entry, onView }: { entry: LoanEntry; onView: () => void }) {
           <p className="truncate text-xs text-muted-foreground">
             <span className="font-mono">{entry.voucherNo}</span> · {entry.businessDate} · {LOAN_ENTRY_TYPE_LABELS[entry.entryType]}
           </p>
+          <LedgerVoucher entry={entry} />
         </div>
         <StatusBadge status={entry.status} />
       </div>
@@ -480,7 +520,7 @@ function LoanCard({ entry, onView }: { entry: LoanEntry; onView: () => void }) {
           <dd className="font-medium">
             <Money
               value={cancelled ? 0 : isDebit ? entry.debit : entry.credit}
-              className={isDebit ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}
+              className={pending ? PENDING_TONE : isDebit ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}
             />
           </dd>
         </div>
@@ -502,7 +542,7 @@ function LoanCard({ entry, onView }: { entry: LoanEntry; onView: () => void }) {
       <div className="mt-3 border-t pt-2.5">
         <Button variant="outline" size="sm" className="min-h-11 w-full" onClick={onView}>
           <Eye className="h-3.5 w-3.5" />
-          View
+          {pending ? 'Review' : 'View'}
         </Button>
       </div>
     </div>
