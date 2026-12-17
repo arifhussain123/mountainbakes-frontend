@@ -962,7 +962,11 @@ function DeleteRecordDialog({ ticket, onClose, onDone }: { ticket: FinanceTicket
         body: { reason: reason.trim(), confirmDelete: true },
       });
       toast.success(
-        ticket.referenceType === 'cash_transfer' ? 'Cash deposit deleted successfully.' : `${ticket.referenceNo} deleted`,
+        ticket.referenceType === 'cash_transfer'
+          ? 'Cash deposit deleted successfully.'
+          : ticket.referenceType === 'loan_entry'
+            ? `${ticket.referenceNo} cancelled`
+            : `${ticket.referenceNo} deleted`,
       );
       onDone();
     } catch (err) {
@@ -992,6 +996,13 @@ function DeleteRecordDialog({ ticket, onClose, onDone }: { ticket: FinanceTicket
                   {' '}
                   This is a posted voucher: deleting it recomputes the running balance on every later entry. To
                   correct a wrong figure without that, cancel and use Correct record instead.
+                </>
+              )}
+              {ticket.referenceType === 'loan_entry' && (
+                <>
+                  {' '}
+                  A loan entry is cancelled, not removed: it stays in the Loan Ledger struck through, with your
+                  reason and {ticket.queryNo}, and leaves the client&apos;s balance. The Daily Ledger is not touched.
                 </>
               )}
               {ticket.referenceType === 'cash_transfer' && (
