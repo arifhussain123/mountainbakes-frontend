@@ -21,9 +21,9 @@ import { Money, StatusBadge } from '../finance-ui';
  * reason and is final.
  *
  * Cancel (Finance roles with `adjust`) is the only correction: a posted entry
- * is never edited. The row stays in the register, struck through, with the
- * reason, and leaves every total, and an approved payment's voucher leaves the
- * Daily Ledger with it — the server enforces all of that.
+ * is never edited. It leaves every list and total (the audit trail keeps it with
+ * the reason), and an approved payment's voucher leaves the Daily Ledger with
+ * it — the server enforces all of that.
  */
 export function LoanEntryDetailsDialog({
   entry,
@@ -154,6 +154,11 @@ export function LoanEntryDetailsDialog({
                   {asking === 'reject' ? 'Why is this payment being rejected?' : 'Why is this entry being cancelled?'}
                 </Label>
                 <Textarea id="loan-decision-reason" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
+                {asking === 'cancel' && (
+                  <p className="text-xs text-muted-foreground">
+                    {entry.voucherNo} will disappear from the loan pages. Only the audit trail keeps it.
+                  </p>
+                )}
                 {asking === 'cancel' && entry.ledgerVoucherNo && (
                   <p className="text-xs text-muted-foreground">
                     {entry.ledgerVoucherNo} leaves the Daily Ledger with it. On a closed day it is reversed today instead.

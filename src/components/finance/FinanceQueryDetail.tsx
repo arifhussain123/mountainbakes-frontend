@@ -964,9 +964,7 @@ function DeleteRecordDialog({ ticket, onClose, onDone }: { ticket: FinanceTicket
       toast.success(
         ticket.referenceType === 'cash_transfer'
           ? 'Cash deposit deleted successfully.'
-          : ticket.referenceType === 'loan_entry'
-            ? `${ticket.referenceNo} cancelled`
-            : `${ticket.referenceNo} deleted`,
+          : `${ticket.referenceNo} deleted`,
       );
       onDone();
     } catch (err) {
@@ -1001,9 +999,9 @@ function DeleteRecordDialog({ ticket, onClose, onDone }: { ticket: FinanceTicket
               {ticket.referenceType === 'loan_entry' && (
                 <>
                   {' '}
-                  A loan entry is cancelled, not removed: it stays in the Loan Ledger struck through, with your
-                  reason and {ticket.queryNo}, and leaves the client&apos;s balance. If it is an approved payment, its PV or
-                  RV leaves the Daily Ledger with it.
+                  It disappears from the Loan Ledger, the client&apos;s details and the exports, and leaves the
+                  client&apos;s balance. If it is an approved payment, its PV or RV leaves the Daily Ledger with it.
+                  Only this query and the audit trail still show it.
                 </>
               )}
               {ticket.referenceType === 'cash_transfer' && (

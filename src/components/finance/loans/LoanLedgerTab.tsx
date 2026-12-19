@@ -89,7 +89,8 @@ export function LoanLedgerTab() {
       },
       {
         key: 'status', label: 'Status', type: 'select',
-        options: LOAN_ENTRY_STATUSES.map((s) => ({ value: s, label: LOAN_ENTRY_STATUS_LABELS[s] })),
+        // A cancelled entry is in no list, so it is not offered.
+        options: LOAN_ENTRY_STATUSES.filter((s) => s !== 'cancelled').map((s) => ({ value: s, label: LOAN_ENTRY_STATUS_LABELS[s] })),
       },
     ],
     [],
@@ -441,7 +442,7 @@ function LedgerVoucher({ entry, className }: { entry: LoanEntry; className?: str
   ) : null;
 }
 
-/** Out of the register for good: struck through, with no figure. */
+/** Counts for nothing: struck through, with no figure. The server lists only rejected ones; cancelled entries are left out. */
 const isVoid = (e: LoanEntry) => e.status === 'cancelled' || e.status === 'rejected';
 /** A payment waiting for approval shows its figure in amber — it is in no total yet. */
 const PENDING_TONE = 'italic text-amber-700 dark:text-amber-400';
