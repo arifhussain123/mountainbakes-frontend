@@ -137,15 +137,18 @@ export function useFinanceDashboard(filters: FinanceDashboardFilters = {}) {
  * those dated in it (by each document's own business date), and branch income
  * approvals are included too.
  */
-export function useFinancePendingApprovals(range: { from?: string; to?: string } = {}, opts: { enabled?: boolean } = {}) {
+export function useFinancePendingApprovals(
+  range: { from?: string; to?: string } = {},
+  opts: { enabled?: boolean; everyKind?: boolean } = {},
+) {
   const token = useToken();
   return useQuery({
-    queryKey: qk.financePendingApprovals(range.from, range.to),
+    queryKey: [...qk.financePendingApprovals(range.from, range.to), opts.everyKind ? 'every-kind' : 'listed-kinds'],
     enabled: Boolean(token) && (opts.enabled ?? true),
     staleTime: 15_000,
     queryFn: async () =>
       (await apiCall<{ items: FinancePendingApproval[] }>(
-        `/api/finance/pending-approvals${toQuery({ from: range.from, to: range.to })}`,
+        `/api/finance/pending-approvals${toQuery({ from: range.from, to: range.to, all: opts.everyKind ? '1' : undefined })}`,
         {},
         token,
       )).items,
