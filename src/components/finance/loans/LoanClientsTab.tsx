@@ -85,6 +85,19 @@ export function LoanClientsTab() {
         meta: { align: 'right' },
         cell: ({ row }) => <Money value={row.original.totalDebit} className="text-emerald-600 dark:text-emerald-400" />,
       },
+      // Total Loan split by kind; sortable like every money column (click the header: ascending, then descending).
+      {
+        accessorKey: 'totalRefundable',
+        header: 'Refundable Loan',
+        meta: { align: 'right' },
+        cell: ({ row }) => <Money value={row.original.totalRefundable} />,
+      },
+      {
+        accessorKey: 'totalReceivable',
+        header: 'Receivable Loan',
+        meta: { align: 'right' },
+        cell: ({ row }) => <Money value={row.original.totalReceivable} />,
+      },
       {
         accessorKey: 'totalCredit',
         header: 'Loan Paid',
