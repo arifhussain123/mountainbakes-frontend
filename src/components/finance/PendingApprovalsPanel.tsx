@@ -23,7 +23,8 @@ import { formatDate } from '@/utils/date';
 import { ROUTES } from '@/utils/routes';
 
 /**
- * Documents awaiting approval, shown on the Daily Ledger.
+ * Documents awaiting approval, shown on the Pending Approvals page. Not on the
+ * Daily Ledger: the book shows only what is in it (owner, 2026-12-21).
  *
  * They are not in the book — a document posts its voucher when it is approved —
  * so they are listed above it rather than as ledger rows, the same way branch
