@@ -237,9 +237,33 @@ export function LoanLedgerTab() {
             </div>
           </div>
         </SummaryStat>
-        <SummaryStat label="Loan Paid" value={data?.totalCredit} icon={ArrowDownRight} tone="red" loading={isLoading} />
+        <SummaryStat label="Loan Paid" value={data?.totalCredit} icon={ArrowDownRight} tone="red" loading={isLoading}>
+          {/* Split by the kind of loan each payment is against: Refundable (PV) + Receivable (RV) = Loan Paid. */}
+          <div className="mt-3 space-y-1 border-t pt-2 text-sm">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">Refundable Loan</span>
+              {isLoading ? <Skeleton className="h-4 w-20" /> : <Money value={data?.totalPaidRefundable} className="font-medium" />}
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">Receivable Loan</span>
+              {isLoading ? <Skeleton className="h-4 w-20" /> : <Money value={data?.totalPaidReceivable} className="font-medium" />}
+            </div>
+          </div>
+        </SummaryStat>
         <div className="space-y-1">
-          <SummaryStat label="Balance" value={data?.closingBalance} icon={Scale} tone="primary" loading={isLoading} />
+          <SummaryStat label="Balance" value={data?.closingBalance} icon={Scale} tone="primary" loading={isLoading}>
+            {/* What is left on each kind: Refundable + Receivable = Balance. */}
+            <div className="mt-3 space-y-1 border-t pt-2 text-sm">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-muted-foreground">Refundable Loan</span>
+                {isLoading ? <Skeleton className="h-4 w-20" /> : <Money value={data?.closingRefundable} className="font-medium" />}
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-muted-foreground">Receivable Loan</span>
+                {isLoading ? <Skeleton className="h-4 w-20" /> : <Money value={data?.closingReceivable} className="font-medium" />}
+              </div>
+            </div>
+          </SummaryStat>
           {!!data?.openingBalance && (
             <p className="px-1 text-xs text-muted-foreground">
               Includes <Money value={data.openingBalance} /> brought forward from before {query.from}.
@@ -409,9 +433,25 @@ export function LoanLedgerTab() {
                 <span className="text-muted-foreground">Loan paid</span>
                 <Money value={data?.totalCredit} className="text-red-600 dark:text-red-400" />
               </div>
+              <div className="flex items-center justify-between pl-3 text-xs font-normal">
+                <span className="text-muted-foreground">Refundable loan</span>
+                <Money value={data?.totalPaidRefundable} />
+              </div>
+              <div className="flex items-center justify-between pl-3 text-xs font-normal">
+                <span className="text-muted-foreground">Receivable loan</span>
+                <Money value={data?.totalPaidReceivable} />
+              </div>
               <div className="flex items-center justify-between border-t pt-1.5 font-semibold">
                 <span>Closing balance</span>
                 <Money value={data?.closingBalance} />
+              </div>
+              <div className="flex items-center justify-between pl-3 text-xs font-normal">
+                <span className="text-muted-foreground">Refundable loan</span>
+                <Money value={data?.closingRefundable} />
+              </div>
+              <div className="flex items-center justify-between pl-3 text-xs font-normal">
+                <span className="text-muted-foreground">Receivable loan</span>
+                <Money value={data?.closingReceivable} />
               </div>
             </div>
           </div>
