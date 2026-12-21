@@ -37,6 +37,17 @@ describe('Pending Approvals — every kind', () => {
     expect(url).not.toContain('from=');
   });
 
+  test('hideDrafts leaves drafts out (Pending Approvals)', async () => {
+    apiCall.mockResolvedValue({ items: [{ ...item('transaction', 'FTX-9', '2026-08-01'), status: 'draft' }, item('salary', 'SAL-1', '2026-09-01')] });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <PendingApprovalsPanel title="All" showEmpty everyKind hideDrafts />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText('SAL-1')).toBeTruthy();
+    expect(screen.queryByText('FTX-9')).toBeNull();
+  });
+
   test('without everyKind the request is unchanged', async () => {
     apiCall.mockResolvedValue({ items: [] });
     render(

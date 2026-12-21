@@ -28,8 +28,13 @@ import { channelsLabel, shortBranch } from './cashTransferShared';
  */
 const PANEL_LIMIT = 10;
 
-export function PendingCashTransfersPanel({ canDecide }: { canDecide: boolean }) {
-  const { data, isLoading } = useFinanceCashTransfers({ status: 'awaiting_approval', limit: PANEL_LIMIT, sortBy: 'createdAt', sortDir: 'asc' });
+/**
+ * `limit` — how many to list, oldest first. The Daily Ledger keeps the short
+ * list; Pending Approvals asks for all of them (owner, 2026-12-21), up to the
+ * API's 200 a request, and says "oldest 200 of N" past that.
+ */
+export function PendingCashTransfersPanel({ canDecide, limit = PANEL_LIMIT }: { canDecide: boolean; limit?: number }) {
+  const { data, isLoading } = useFinanceCashTransfers({ status: 'awaiting_approval', limit, sortBy: 'createdAt', sortDir: 'asc' });
   const [viewRow, setViewRow] = useState<CashTransfer | null>(null);
   const [approving, setApproving] = useState<CashTransfer | null>(null);
   const [rejecting, setRejecting] = useState<CashTransfer | null>(null);
