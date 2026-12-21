@@ -528,24 +528,51 @@ export function SaleForm({
                       </div>
                     </div>
 
-                    {/* Discount — accepts "10%" or a fixed rupee amount */}
+                    {/* Discount — accepts "10%" or a fixed rupee amount. A phone's number
+                        keyboard has no % key, so the field carries its own: one tap adds
+                        or removes the % without closing the keyboard. */}
                     <div className="space-y-1 sm:space-y-0">
                       <Label className="text-xs sm:hidden">Discount</Label>
-                      <Input
-                        type="text"
-                        inputMode="decimal"
-                        placeholder="0 or 10%"
-                        className="h-10"
-                        aria-label={`Discount, item ${i + 1}`}
-                        disabled={out}
-                        value={discountRaw[field.id] ?? ''}
-                        onChange={(e) => {
-                          const raw = e.target.value;
-                          setDiscountRaw((m) => ({ ...m, [field.id]: raw }));
+                      {(() => {
+                        const raw = discountRaw[field.id] ?? '';
+                        const isPct = raw.trim().endsWith('%');
+                        const setDiscount = (next: string) => {
+                          setDiscountRaw((m) => ({ ...m, [field.id]: next }));
                           const gross = (selected?.price ?? 0) * (form.getValues(`items.${i}.qty`) || 0);
-                          form.setValue(`items.${i}.discount`, resolveDiscount(raw, gross), { shouldValidate: true });
-                        }}
-                      />
+                          form.setValue(`items.${i}.discount`, resolveDiscount(next, gross), { shouldValidate: true });
+                        };
+                        return (
+                          <div className="relative">
+                            <Input
+                              type="text"
+                              inputMode="decimal"
+                              placeholder="0 or 10%"
+                              className="h-10 pr-10"
+                              aria-label={`Discount, item ${i + 1}`}
+                              disabled={out}
+                              value={raw}
+                              onChange={(e) => setDiscount(e.target.value)}
+                            />
+                            <button
+                              type="button"
+                              tabIndex={-1}
+                              disabled={out}
+                              aria-label={`Percent discount, item ${i + 1}`}
+                              aria-pressed={isPct}
+                              title={isPct ? 'Remove % (fixed amount)' : 'Make it a % of the line'}
+                              // Keep the focus (and the phone keyboard) in the field.
+                              onMouseDown={(e) => e.preventDefault()}
+                              onClick={() => setDiscount(isPct ? raw.trim().replace(/%+$/, '') : `${raw.trim().replace(/%+$/, '')}%`)}
+                              className={cn(
+                                'absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md border text-sm font-bold transition-colors disabled:opacity-50',
+                                isPct ? 'border-primary bg-primary text-primary-foreground' : 'bg-white text-black hover:bg-muted',
+                              )}
+                            >
+                              %
+                            </button>
+                          </div>
+                        );
+                      })()}
                     </div>
 
                     {/* Amount — read-only, right-aligned, bold */}
