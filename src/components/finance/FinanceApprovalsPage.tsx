@@ -25,6 +25,7 @@ import { FinancePageHeader, Money, StatusBadge, useFinanceAbilities } from './fi
 import { FinanceEntryForm } from './FinanceEntryForm';
 import { EntryDecisionButtons, FinanceEntryDetails, nextInQueue, queueOf } from './FinanceEntryDetails';
 import { PendingApprovalsPanel } from './PendingApprovalsPanel';
+import { PendingCashTransfersPanel } from '@/components/cash-transfers/PendingCashTransfersPanel';
 import { Eye } from 'lucide-react';
 
 /**
@@ -234,17 +235,23 @@ export function FinanceApprovalsPage() {
         onClearAll={list.clearAll}
       />
 
-      {/* EVERYTHING waiting for approval, every kind — drafts, partner
-          transactions, salaries, advances, loan payments and branch income too,
-          not only the Income & Expense entries in the table below. Every date
-          until a Date is chosen (owner, 2026-12-21: this page shows all pending
-          entries; the Daily Ledger no longer lists them). With a date it is the
-          same list the Monthly Ledger counts before it lets a month freeze. */}
+      {/* Branch cash handovers Accounts has submitted and Finance has not
+          decided — View / Approve / Reject in place, like the Daily Ledger. */}
+      <PendingCashTransfersPanel canDecide={abilities.approve} limit={200} />
+
+      {/* EVERYTHING waiting for approval, every kind — partner transactions,
+          salaries, advances, loan payments and branch income too, not only the
+          Income & Expense entries in the table below. Every date until a Date
+          is chosen (owner, 2026-12-21: this page shows all pending entries; the
+          Daily Ledger no longer lists them). Drafts are left out: nobody has
+          sent them for approval yet (owner, 2026-12-21). The Monthly Ledger
+          still counts them before it lets a month freeze. */}
       <PendingApprovalsPanel
         range={dateFrom || dateTo ? { from: dateFrom, to: dateTo } : undefined}
         title={`Everything waiting for approval${dateFrom ? ` from ${dateFrom}` : ''}${dateTo ? ` to ${dateTo}` : ''} — all kinds`}
         showEmpty
         everyKind
+        hideDrafts
       />
 
       <DataTable
