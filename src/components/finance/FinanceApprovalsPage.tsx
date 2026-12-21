@@ -234,17 +234,18 @@ export function FinanceApprovalsPage() {
         onClearAll={list.clearAll}
       />
 
-      {/* With a date chosen: EVERYTHING waiting on those dates, every kind —
-          drafts, partner transactions, salaries, advances, loan payments and branch income
-          too, not only the Income & Expense entries in the table below. This is
-          the same list the Monthly Ledger counts before it lets a month freeze. */}
-      {(dateFrom || dateTo) && (
-        <PendingApprovalsPanel
-          range={{ from: dateFrom, to: dateTo }}
-          title={`Everything waiting for approval${dateFrom ? ` from ${dateFrom}` : ''}${dateTo ? ` to ${dateTo}` : ''} — all kinds`}
-          showEmpty
-        />
-      )}
+      {/* EVERYTHING waiting for approval, every kind — drafts, partner
+          transactions, salaries, advances, loan payments and branch income too,
+          not only the Income & Expense entries in the table below. Every date
+          until a Date is chosen (owner, 2026-12-21: this page shows all pending
+          entries; the Daily Ledger no longer lists them). With a date it is the
+          same list the Monthly Ledger counts before it lets a month freeze. */}
+      <PendingApprovalsPanel
+        range={dateFrom || dateTo ? { from: dateFrom, to: dateTo } : undefined}
+        title={`Everything waiting for approval${dateFrom ? ` from ${dateFrom}` : ''}${dateTo ? ` to ${dateTo}` : ''} — all kinds`}
+        showEmpty
+        everyKind
+      />
 
       <DataTable
         columns={columns}

@@ -54,22 +54,25 @@ export function PendingApprovalsPanel({
   range,
   title = 'Pending approval — not in the ledger yet',
   showEmpty = false,
+  everyKind = false,
 }: {
   range?: { from?: string; to?: string };
   title?: string;
+  /** Every kind, branch income approvals included, even with no date (Pending Approvals). */
+  everyKind?: boolean;
   /** Say "nothing waiting" instead of rendering nothing. */
   showEmpty?: boolean;
 } = {}) {
   const { user } = useAuth();
   const canDelete = canManageMonthLedger(user?.role);
   const [deleting, setDeleting] = useState<FinancePendingApproval[] | null>(null);
-  const { data: items = [], isLoading } = useFinancePendingApprovals(range ?? {});
+  const { data: items = [], isLoading } = useFinancePendingApprovals(range ?? {}, { everyKind });
   if (isLoading) return null;
   const branchIncome = items.filter((i) => i.kind === 'branch_income');
   if (items.length === 0) {
     return showEmpty ? (
       <p className="rounded-lg border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
-        Nothing is waiting for approval on these dates — no Income &amp; Expense entry or draft, partner
+        Nothing is waiting for approval{range ? ' on these dates' : ''} — no Income &amp; Expense entry or draft, partner
         transaction, salary, advance, loan payment or branch income.
       </p>
     ) : null;
