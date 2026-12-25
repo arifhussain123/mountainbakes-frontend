@@ -4,11 +4,15 @@ import { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { createColumnHelper } from '@tanstack/react-table';
 import { toast } from 'sonner';
-import { BookOpen, Download, Package, SlidersHorizontal } from 'lucide-react';
+import { BookOpen, Download, Package, Printer, SlidersHorizontal } from 'lucide-react';
 import type { StoreAdjustInput, StoreAdjustment, StoreItem, StoreStockRow } from '@mb/shared';
-import { STORE_OPENING_REASON, STORE_RETURN_REASON, StoreAdjustInputSchema, needsReorder } from '@mb/shared';
+import { STORE_OPENING_REASON, STORE_RETURN_REASON, StoreAdjustInputSchema } from '@mb/shared';
 import { DataTable } from '@/components/shared/DataTable';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { BarButton, FloatingBar } from '@/components/shared/FloatingBar';
+import { PrintPortal } from '@/components/shared/PrintPortal';
+import { downloadCsv, toCsv } from '@/components/finance/dashboard/dashboard-model';
+import { useDocumentPrint } from '@/hooks/useDocumentPrint';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
@@ -17,24 +21,30 @@ import {
 import { cn } from '@/lib/utils';
 import { ROUTES } from '@/utils/routes';
 import {
-  Card, CardHead, DateRange, ErrorBlock, Field, FilterSelect, Pill, StorePage,
+  Card, CardHead, DateRange, ErrorBlock, Field, FilterSelect, Kpi, Pill, Segmented, StorePage,
   errorMessage, fd, inputCls, num, plural, presetRange, qty, rs, stockTone, titleCase, useStoreSession, type RangePreset,
 } from './parts';
+import { StoreItemPanel } from './StoreItemPanel';
+import { StoreStockPrintSheet } from './StoreStockPrintSheet';
+import { EXPORT_HEADERS, exportRow, stockTab, tabCounts, type StockTab } from './stock-model';
 
 /**
  * Store Stock Management (design: "Store Stock Management"). Per-item stock
  * over a date range — Available = Opening + Received + Returned − Issued ±
  * Adjustments — with what approved demand has already committed. Balances come
  * from stock transactions; the only way to change one here is an adjustment.
+ *
+ * Layout (2026-12-25): headline figures, status tabs, a short table, and the
+ * rest of an item in a side panel. Ticked rows are exported, printed or
+ * adjusted together; adjusting is still one saved adjustment per item.
  */
 
 const col = createColumnHelper<StoreStockRow>();
 const adjCol = createColumnHelper<StoreAdjustment>();
 
-// One shared definition (low OR out, both at/under the reorder level) so this
-// count can never disagree with the Dashboard again.
-const isLow = (r: Pick<StoreStockRow, 'status' | 'availableQty' | 'minStock'>) =>
-  needsReorder({ status: r.status, availableQty: r.availableQty, minStock: r.minStock });
+/** Figures that live in the side panel; the Columns menu can bring them back. */
+const HIDDEN_AT_FIRST = { returned: false, committed: false, activeBatches: false, lastReceived: false };
+const label = (r: StoreStockRow) => stockTone(r.status, r.availableQty, r.minStock).label;
 // Zero reads as a muted 0 everywhere, never a dash (§10 / problem 2).
 const signed = (v: number) => (v ? `${v > 0 ? '+' : '−'}${num(Math.abs(v))}` : '0');
 const figure = (v: number) => <span className={cn('tabular-nums', !v && 'text-muted-foreground')}>{num(v)}</span>;
@@ -46,10 +56,14 @@ export function StoreStockPage() {
 
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
-  const [lowOnly, setLowOnly] = useState(false);
+  const [tab, setTab] = useState<StockTab>('all');
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const [openId, setOpenId] = useState<string | null>(null);
   const [range, setRange] = useState<{ from: string; to: string; preset: RangePreset } | null>(null);
   const r = range ?? { ...(presetRange('month', today) ?? { from: '', to: '' }), preset: 'month' as RangePreset };
-  const [adjusting, setAdjusting] = useState<{ itemId: string } | null>(null);
+  const [adjusting, setAdjusting] = useState<string[] | null>(null);
+  const [printRows, setPrintRows] = useState<StoreStockRow[]>([]);
+  const { printing, print } = useDocumentPrint();
   const [exporting, setExporting] = useState(false);
 
   const stockQ = useStoreStock(token, r.from, r.to);
@@ -59,22 +73,56 @@ export function StoreStockPage() {
   const categories = (lookupsQ.data ?? []).filter((l) => l.kind === 'category' && l.isActive).map((l) => l.value);
 
   const all = useMemo(() => stockQ.data?.rows ?? [], [stockQ.data]);
-  const lowCount = all.filter(isLow).length;
+  const counts = useMemo(() => tabCounts(all), [all]);
+  const chosen = useMemo(() => all.filter((x) => picked.has(x.id)), [all, picked]);
+  const open = all.find((x) => x.id === openId) ?? null;
   const rows = useMemo(() => {
     const term = q.trim().toLowerCase();
     return all.filter((x) =>
       (!term || `${x.name} ${x.itemNo} ${x.itemCode}`.toLowerCase().includes(term)) &&
-      (!cat || x.category === cat) && (!lowOnly || isLow(x)));
-  }, [all, q, cat, lowOnly]);
+      (!cat || x.category === cat) && (tab === 'all' || stockTab(x) === tab));
+  }, [all, q, cat, tab]);
   const value = rows.reduce((a, x) => a + Number(x.stockValue || 0), 0);
 
+  const allPicked = rows.length > 0 && rows.every((x) => picked.has(x.id));
+  const pick = (ids: string[], on: boolean) => setPicked((prev) => {
+    const next = new Set(prev);
+    for (const id of ids) if (on) next.add(id); else next.delete(id);
+    return next;
+  });
+  const printThese = (list: StoreStockRow[]) => { setPrintRows(list); print(); };
+  const exportPicked = () => {
+    downloadCsv(`store-stock-${r.from}-to-${r.to}.csv`, toCsv(EXPORT_HEADERS, chosen.map((x) => exportRow(x, label(x)))));
+    toast.success(`${plural(chosen.length, 'item')} exported.`);
+  };
+
   const columns = useMemo(() => [
-    col.accessor('itemNo', { header: 'Item ID', meta: { mobile: 'subtitle' }, cell: (c) => <span className="whitespace-nowrap font-mono text-xs">{c.getValue()}</span> }),
-    col.accessor('name', {
-      header: 'Item Name',
-      meta: { mobile: 'title' },
-      cell: (c) => <span className={cn('font-semibold', c.row.original.status !== 'active' && 'opacity-60')}>{titleCase(c.getValue())}</span>,
+    col.display({
+      id: 'pick',
+      header: () => (
+        <input type="checkbox" aria-label="Select all items shown" className="h-4 w-4 align-middle accent-primary"
+          checked={allPicked} onChange={(e) => pick(rows.map((x) => x.id), e.target.checked)} />
+      ),
+      meta: { mobile: 'badge' },
+      cell: (c) => (
+        <input type="checkbox" aria-label={`Select ${c.row.original.name}`} className="h-4 w-4 align-middle accent-primary max-md:h-6 max-md:w-6"
+          checked={picked.has(c.row.original.id)} onChange={(e) => pick([c.row.original.id], e.target.checked)} />
+      ),
     }),
+    col.accessor('name', {
+      header: 'Item',
+      meta: { mobile: 'title' },
+      cell: (c) => (
+        <button
+          type="button"
+          onClick={() => setOpenId(c.row.original.id)}
+          className={cn('text-left font-semibold hover:text-primary hover:underline max-md:min-h-8', c.row.original.status !== 'active' && 'opacity-60')}
+        >
+          {titleCase(c.getValue())}
+        </button>
+      ),
+    }),
+    col.accessor('itemNo', { header: 'Item ID', meta: { mobile: 'subtitle' }, cell: (c) => <span className="whitespace-nowrap font-mono text-xs">{c.getValue()}</span> }),
     col.accessor('category', { header: 'Category', meta: { mobile: 'hidden' } }),
     col.accessor('opening', { header: 'Opening', meta: { align: 'center', mobile: 'figure' }, cell: (c) => figure(c.getValue()) }),
     col.accessor('received', {
@@ -88,7 +136,7 @@ export function StoreStockPage() {
     col.accessor('closing', {
       header: 'Available',
       meta: { align: 'center', mobile: 'figure' },
-      cell: (c) => <span className={cn('font-extrabold tabular-nums', isLow(c.row.original) && 'text-red-700 dark:text-red-400')}>{num(c.getValue())}</span>,
+      cell: (c) => <span className={cn('font-extrabold tabular-nums', ['low', 'out'].includes(stockTab(c.row.original)) && 'text-red-700 dark:text-red-400')}>{num(c.getValue())}</span>,
     }),
     col.accessor('committed', {
       header: 'Committed',
@@ -113,24 +161,7 @@ export function StoreStockPage() {
         return <Pill tone={t.tone}>{t.label}</Pill>;
       },
     }),
-    col.display({
-      id: 'actions',
-      header: '',
-      cell: (c) => (
-        <div className="flex flex-nowrap gap-1.5">
-          <Link
-            href={`${ROUTES.STORE_LEDGER}?item=${c.row.original.id}`}
-            className="inline-flex h-8 items-center rounded-lg border border-border px-2.5 text-[12.5px] font-semibold text-foreground hover:border-primary/50"
-          >
-            Ledger
-          </Link>
-          {canAdjust && (
-            <Button size="sm" variant="outline" onClick={() => setAdjusting({ itemId: c.row.original.id })}>Adjust</Button>
-          )}
-        </div>
-      ),
-    }),
-  ], [canAdjust]);
+  ], [rows, picked, allPicked]);
 
   const adjColumns = useMemo(() => [
     adjCol.accessor('businessDate', { header: 'Date', meta: { mobile: 'subtitle' }, cell: (c) => <span className="whitespace-nowrap">{fd(c.getValue())}</span> }),
@@ -191,7 +222,7 @@ export function StoreStockPage() {
       actions={
         <>
           {canAdjust && (
-            <Button onClick={() => setAdjusting({ itemId: '' })}><SlidersHorizontal className="mr-1.5 h-4 w-4" />Stock Adjustment</Button>
+            <Button onClick={() => setAdjusting([''])}><SlidersHorizontal className="mr-1.5 h-4 w-4" />Stock Adjustment</Button>
           )}
           <Button variant="outline" onClick={() => void exportX()} disabled={exporting || !r.from}>
             <Download className="mr-1.5 h-4 w-4" />{exporting ? 'Exporting…' : 'Export'}
@@ -199,17 +230,33 @@ export function StoreStockPage() {
         </>
       }
     >
+      {!stockQ.isError && (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Kpi label="Items in store" value={stockQ.data ? num(all.length) : '…'} />
+          <Kpi label="Stock value" value={stockQ.data ? rs(all.reduce((a, x) => a + Number(x.stockValue || 0), 0)) : '…'} sub="At cost" />
+          <Kpi label="Low or out" value={stockQ.data ? num(counts.low + counts.out) : '…'} sub="Need reordering" tone={counts.low + counts.out ? 'bad' : undefined} />
+          <Kpi label="Committed" value={stockQ.data ? plural(all.filter((x) => x.committed > 0).length, 'item') : '…'} sub="Approved, not yet issued" />
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center gap-2">
+        <Segmented<StockTab>
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: 'all', label: `All ${counts.all}` },
+            { value: 'ok', label: `In stock ${counts.ok}` },
+            { value: 'low', label: `Low ${counts.low}` },
+            { value: 'out', label: `Out of stock ${counts.out}` },
+            ...(counts.inactive ? [{ value: 'inactive' as const, label: `Inactive ${counts.inactive}` }] : []),
+          ]}
+        />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search item…" aria-label="Search" className={cn(inputCls(), 'sm:max-w-xs')} />
         <FilterSelect label="Category" value={cat} onChange={setCat}>
           <option value="">All categories</option>
           {categories.map((c) => <option key={c} value={c}>{c}</option>)}
         </FilterSelect>
         <DateRange today={today} from={r.from} to={r.to} preset={r.preset} onChange={setRange} />
-        <label className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-2.5 text-[13px]">
-          <input type="checkbox" checked={lowOnly} onChange={(e) => setLowOnly(e.target.checked)} className="h-4 w-4 accent-primary" />
-          Low or out ({lowCount})
-        </label>
       </div>
 
       {stockQ.isError ? (
@@ -223,8 +270,10 @@ export function StoreStockPage() {
             sortable
             dense
             toolbar={false}
-            stickyFirstColumn
             columnChooser
+            columnVisibility={HIDDEN_AT_FIRST}
+            onRowClick={(x) => setOpenId(x.id)}
+            isRowSelected={(x) => picked.has(x.id)}
             pageSize={50}
             empty={
               <EmptyState
@@ -272,12 +321,40 @@ export function StoreStockPage() {
 
       {adjusting && (
         <AdjustDialog
+          key={adjusting[0]}
           token={token}
           today={today}
-          initialItemId={adjusting.itemId}
+          initialItemId={adjusting[0]!}
+          left={adjusting.length - 1}
           canOpening={can('opening')}
+          onSaved={() => setAdjusting(adjusting.length > 1 ? adjusting.slice(1) : null)}
           onClose={() => setAdjusting(null)}
         />
+      )}
+
+      <StoreItemPanel
+        row={open}
+        token={token}
+        from={r.from}
+        to={r.to}
+        canAdjust={canAdjust}
+        onAdjust={(id) => { setOpenId(null); setAdjusting([id]); }}
+        onPrint={(x) => printThese([x])}
+        onClose={() => setOpenId(null)}
+      />
+
+      <PrintPortal active={printing}>
+        <StoreStockPrintSheet rows={printRows} from={r.from} to={r.to} storeCode={session.me.data?.store.storeCode ?? ''} />
+      </PrintPortal>
+
+      {chosen.length > 0 && (
+        <FloatingBar label={`${chosen.length} selected`} onClear={() => setPicked(new Set())} clearLabel="Clear selection">
+          <BarButton onClick={exportPicked}><Download className="h-4 w-4" />Export</BarButton>
+          <BarButton onClick={() => printThese(chosen)}><Printer className="h-4 w-4" />Print</BarButton>
+          {canAdjust && (
+            <BarButton onClick={() => setAdjusting(chosen.map((x) => x.id))}><SlidersHorizontal className="h-4 w-4" />Adjust</BarButton>
+          )}
+        </FloatingBar>
       )}
     </StorePage>
   );
@@ -287,11 +364,14 @@ export function StoreStockPage() {
 
 const SPECIAL_IN = new Set([STORE_RETURN_REASON, STORE_OPENING_REASON]);
 
-function AdjustDialog({ token, today, initialItemId, canOpening, onClose }: {
+function AdjustDialog({ token, today, initialItemId, left, canOpening, onSaved, onClose }: {
   token: string;
   today: string;
   initialItemId: string;
+  /** Ticked items still to come after this one; the page opens the next on save. */
+  left: number;
   canOpening: boolean;
+  onSaved: () => void;
   onClose: () => void;
 }) {
   const itemsQ = useStoreItems(token, true);
@@ -344,7 +424,7 @@ function AdjustDialog({ token, today, initialItemId, canOpening, onClose }: {
         last.current = null;
         const sign = adj.direction === 'out' ? '−' : '+';
         toast.success(`${adj.adjNo} saved. ${adj.itemName ?? it?.name ?? 'Item'} ${sign}${qty(adj.qty, adj.baseUnit ?? unit)}.`);
-        onClose();
+        onSaved();
       },
       onError: (err) => toast.error(errorMessage(err)),
     });
@@ -355,7 +435,7 @@ function AdjustDialog({ token, today, initialItemId, canOpening, onClose }: {
       <DialogContent className="md:max-w-[560px]">
         <DialogHeader>
           <DialogTitle>Stock Adjustment</DialogTitle>
-          <DialogDescription>Dated {fd(today)} · adjustment ID assigned on save</DialogDescription>
+          <DialogDescription>Dated {fd(today)} · adjustment ID assigned on save{left > 0 ? ` · ${plural(left, 'more item')} after this` : ''}</DialogDescription>
         </DialogHeader>
         {itemsQ.isError ? (
           <ErrorBlock error={itemsQ.error} onRetry={() => void itemsQ.refetch()} />
@@ -433,8 +513,8 @@ function AdjustDialog({ token, today, initialItemId, canOpening, onClose }: {
           </div>
         )}
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={adjustM.isPending}>Cancel</Button>
-          <Button onClick={save} disabled={adjustM.isPending || itemsQ.isLoading}>{adjustM.isPending ? 'Saving…' : 'Save Adjustment'}</Button>
+          <Button variant="outline" onClick={onClose} disabled={adjustM.isPending}>{left > 0 ? 'Stop' : 'Cancel'}</Button>
+          <Button onClick={save} disabled={adjustM.isPending || itemsQ.isLoading}>{adjustM.isPending ? 'Saving…' : left > 0 ? 'Save and next' : 'Save Adjustment'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
