@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { createColumnHelper } from '@tanstack/react-table';
 import { toast } from 'sonner';
-import { Download, Eye, LayoutGrid, List, Package, Pencil, Plus, Power, Tag, Trash2, Upload } from 'lucide-react';
+import { ClipboardList, Download, Eye, LayoutGrid, List, Package, Pencil, Plus, Power, Tag, Trash2, Upload } from 'lucide-react';
 import type { StoreBarcodeType, StoreItem, StoreItemInput, StoreLookup } from '@mb/shared';
 import { STORE_BARCODE_TYPES, StoreItemInputSchema } from '@mb/shared';
 import { DataTable } from '@/components/shared/DataTable';
@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { downloadStoreItems, useAddStoreItemBarcode, useAddStoreItemPackage, useBulkUpdateStoreItems, useDeleteStoreItem, useDeleteStoreItemBarcode, useDeleteStoreItemPackage, useRequestStorePrice, useSaveStoreItem, useSetStoreItemStatus, useStoreItemBarcodes, useStoreItemHistory, useStoreItemPackages, useStoreItems, useStoreLookups, useStoreSuppliers } from '@/lib/store';
+import { StoreItemDetailDialog } from './StoreItemDetailDialog';
 import { StoreItemImportDialog } from './StoreItemImportDialog';
 import { ROUTES } from '@/utils/routes';
 import {
@@ -52,7 +53,7 @@ const lookupValues = (rows: StoreLookup[] | undefined, kind: StoreLookup['kind']
 
 export function StoreItemsPage() {
   const session = useStoreSession();
-  const { token, can, role } = session;
+  const { token, can, role, today } = session;
   // The Store never gets the row actions, even with "Manage items" switched on.
   const showActions = role !== 'store_user';
   const itemsQ = useStoreItems(token, true);
@@ -67,6 +68,7 @@ export function StoreItemsPage() {
   const [status, setStatus] = useState('');
   const [editing, setEditing] = useState<{ id?: string } | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
+  const [detail, setDetail] = useState<StoreItem | null>(null);
   const [toggling, setToggling] = useState<StoreItem | null>(null);
   const [deleting, setDeleting] = useState<StoreItem | null>(null);
   const [importing, setImporting] = useState(false);
@@ -135,6 +137,16 @@ export function StoreItemsPage() {
     }),
     col.accessor('minStock', { header: 'Low-stock Level', meta: { align: 'center', mobile: 'figure' }, cell: (c) => <span className="tabular-nums">{qty(c.getValue(), c.row.original.baseUnit)}</span> }),
     col.accessor('availableQty', { header: 'In Store', meta: { align: 'center', mobile: 'figure' }, cell: (c) => <span className="tabular-nums">{qty(c.getValue(), c.row.original.baseUnit)}</span> }),
+    // Its own column, not a row action: the Store sees it too.
+    col.display({
+      id: 'detail',
+      header: 'Detail',
+      cell: (c) => (
+        <Button size="sm" variant="outline" aria-label={`Detail of ${c.row.original.name}`} onClick={() => setDetail(c.row.original)}>
+          <ClipboardList className="mr-1 h-3.5 w-3.5" />Detail
+        </Button>
+      ),
+    }),
     col.accessor('status', {
       header: 'Status',
       meta: { mobile: 'badge' },
@@ -263,7 +275,7 @@ export function StoreItemsPage() {
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {rows.map((i) => (
               <ItemCard key={i.id} item={i} canEdit={canEdit} showActions={showActions} selected={selected.has(i.id)}
-                onToggle={(on) => toggleOne(i.id, on)} onView={() => setViewing(i.id)} onEdit={() => setEditing({ id: i.id })} onToggleStatus={() => setToggling(i)} />
+                onToggle={(on) => toggleOne(i.id, on)} onDetail={() => setDetail(i)} onView={() => setViewing(i.id)} onEdit={() => setEditing({ id: i.id })} onToggleStatus={() => setToggling(i)} />
             ))}
           </div>
         )
@@ -299,6 +311,7 @@ export function StoreItemsPage() {
         />
       )}
       {viewing && <ItemViewDialog token={token} id={viewing} canEdit={canEdit} onClose={() => setViewing(null)} />}
+      {detail && <StoreItemDetailDialog token={token} item={detail} today={today} onClose={() => setDetail(null)} />}
       {importing && <StoreItemImportDialog token={token} onClose={() => setImporting(false)} />}
 
       {showBulkCat && (
@@ -494,12 +507,13 @@ function ItemFormDialog({ token, item, categories, baseUnits, purchaseUnits, onC
 }
 
 /** One item as a card for the grid view, with selection + quick actions. */
-function ItemCard({ item, canEdit, showActions, selected, onToggle, onView, onEdit, onToggleStatus }: {
+function ItemCard({ item, canEdit, showActions, selected, onToggle, onDetail, onView, onEdit, onToggleStatus }: {
   item: StoreItem;
   canEdit: boolean;
   showActions: boolean;
   selected: boolean;
   onToggle: (on: boolean) => void;
+  onDetail: () => void;
   onView: () => void;
   onEdit: () => void;
   onToggleStatus: () => void;
@@ -518,17 +532,20 @@ function ItemCard({ item, canEdit, showActions, selected, onToggle, onView, onEd
         <span>In store: <b className="tabular-nums text-foreground">{qty(item.availableQty, item.baseUnit)}</b></span>
         <Pill tone={item.status === 'active' ? 'green' : 'muted'}>{item.status === 'active' ? 'Active' : 'Inactive'}</Pill>
       </div>
-      {showActions && (
-        <div className="flex flex-wrap gap-1.5">
-          <Button size="sm" variant="outline" onClick={onView}><Eye className="mr-1 h-3.5 w-3.5" />View</Button>
-          {canEdit && <Button size="sm" variant="outline" onClick={onEdit}><Pencil className="mr-1 h-3.5 w-3.5" />Edit</Button>}
-          {canEdit && (
-            <Button size="sm" variant="outline" className={item.status === 'active' ? 'text-red-700' : 'text-emerald-700'} onClick={onToggleStatus}>
-              <Power className="mr-1 h-3.5 w-3.5" />{item.status === 'active' ? 'Deactivate' : 'Activate'}
-            </Button>
-          )}
-        </div>
-      )}
+      <div className="flex flex-wrap gap-1.5">
+        <Button size="sm" variant="outline" onClick={onDetail}><ClipboardList className="mr-1 h-3.5 w-3.5" />Detail</Button>
+        {showActions && (
+          <>
+            <Button size="sm" variant="outline" onClick={onView}><Eye className="mr-1 h-3.5 w-3.5" />View</Button>
+            {canEdit && <Button size="sm" variant="outline" onClick={onEdit}><Pencil className="mr-1 h-3.5 w-3.5" />Edit</Button>}
+            {canEdit && (
+              <Button size="sm" variant="outline" className={item.status === 'active' ? 'text-red-700' : 'text-emerald-700'} onClick={onToggleStatus}>
+                <Power className="mr-1 h-3.5 w-3.5" />{item.status === 'active' ? 'Deactivate' : 'Activate'}
+              </Button>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }
