@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import {
   useAdminStockRows,
   useBranches,
+  useBranchStockHistory,
   useDeleteAdminStock,
   useSaveAdminStock,
   type AdminStockRowEdit,
@@ -25,6 +26,10 @@ import { AddBranchStockModal } from './AddBranchStockModal';
 import { DeleteBranchStockDialog } from './DeleteBranchStockDialog';
 import { AllBranchesStockSummary } from './AllBranchesStockSummary';
 import { BranchStockHistoryCard } from '@/components/dashboard/BranchStockHistoryCard';
+import { BarButton, FloatingBar } from '@/components/shared/FloatingBar';
+import { Kpi, Segmented, rs } from '@/components/store/parts';
+import { BranchStockHistoryPanel } from './BranchStockHistoryPanel';
+import { BranchStockProductPanel } from './BranchStockProductPanel';
 
 /**
  * Admin → Branch Stock. Direct control over any branch's stock ledger.
@@ -55,10 +60,15 @@ import { BranchStockHistoryCard } from '@/components/dashboard/BranchStockHistor
  * Saving many rows is not atomic (the correction RPC is per-product), so a row
  * the server refuses is reported by name while the rest stay saved. And Delete
  * offers two genuinely different things — see DeleteBranchStockDialog.
+ *
+ * ─── Layout (2026-12-25) ─────────────────────────────────────────────────────
+ * Headline figures, tabs, the table with the branch's recent days beside it, and
+ * a bar pinned to the bottom while anything is unsaved. A product name opens a
+ * side panel over the SAME draft as its row; its Save sends that product only.
  */
 
 /** The figures held in a row draft. Balance is derived but editable — see above. */
-type FigureKey = 'opening' | 'newQty' | 'sold' | 'returned' | 'adjustment' | 'balance';
+export type FigureKey = 'opening' | 'newQty' | 'sold' | 'returned' | 'adjustment' | 'balance';
 
 /** The five ABSOLUTE targets actually sent. Balance is omitted on purpose. */
 const SENT_KEYS = ['opening', 'newQty', 'sold', 'returned', 'adjustment'] as const;
@@ -66,7 +76,7 @@ const SENT_KEYS = ['opening', 'newQty', 'sold', 'returned', 'adjustment'] as con
 /** Figures that are tallies and cannot go below zero. Adjustment is signed. */
 const COUNT_KEYS = ['opening', 'newQty', 'sold', 'returned', 'balance'] as const;
 
-type Draft = Record<FigureKey, string>;
+export type Draft = Record<FigureKey, string>;
 
 /**
  * The branch-picker value meaning "every branch at once".
@@ -82,7 +92,7 @@ type Draft = Record<FigureKey, string>;
  */
 const ALL_BRANCHES = 'all';
 
-const COLUMNS: { key: FigureKey; label: string; signed: boolean }[] = [
+export const COLUMNS: { key: FigureKey; label: string; signed: boolean }[] = [
   { key: 'opening', label: 'Opening', signed: false },
   { key: 'newQty', label: 'New', signed: false },
   { key: 'sold', label: 'Sold', signed: false },
@@ -106,7 +116,7 @@ function sanitize(raw: string, signed: boolean): string {
 }
 
 /** Blank reads as 0 — clearing a figure means setting it to nothing, i.e. zero. */
-function num(raw: string): number {
+export function num(raw: string): number {
   const n = parseInt(raw, 10);
   return Number.isFinite(n) ? n : 0;
 }
@@ -135,6 +145,9 @@ function reflow(draft: Draft, changed: FigureKey): Draft {
   return { ...draft, balance: String(base + num(draft.adjustment)) };
 }
 
+/** Which rows the table lists. */
+type RowTab = 'all' | 'in' | 'zero' | 'edited';
+
 /** True when the draft targets differ from what the server last reported. */
 function isDirty(draft: Draft, row: StockRow): boolean {
   return SENT_KEYS.some((k) => num(draft[k]) !== row[k]);
@@ -160,6 +173,8 @@ export function AdminBranchStockPage() {
   const [search, setSearch] = useState('');
   const [reason, setReason] = useState('');
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+  const [tab, setTab] = useState<RowTab>('all');
+  const [openId, setOpenId] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<StockRow | null>(null);
   // Shared by both history views, so switching between one branch and all of them
@@ -202,6 +217,11 @@ export function AdminBranchStockPage() {
 
   const branchName = branches.find((b) => b.id === branchId)?.name ?? '';
 
+  // Stock value comes from the history the page already loads; the day may fall
+  // outside its window, and then there is no figure to show.
+  const historyQ = useBranchStockHistory(token ?? '', { branchId, days: historyDays, enabled: editing });
+  const dayValue = editing ? historyQ.data?.rows.find((d) => d.date === date)?.balanceAmount : undefined;
+
   /** Drop every pending edit — used after a save and by Discard. */
   const resetDrafts = useCallback(() => setDrafts({}), []);
 
@@ -232,14 +252,6 @@ export function AdminBranchStockPage() {
     });
   }, []);
 
-  const visible = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return rows;
-    return rows.filter(
-      (r) => r.productName.toLowerCase().includes(q) || r.stockCode.toLowerCase().includes(q),
-    );
-  }, [rows, search]);
-
   // Dirty rows are computed across ALL rows, not just the visible ones: a search
   // typed after editing must not silently drop those edits from the save.
   const dirtyRows = useMemo(
@@ -247,19 +259,33 @@ export function AdminBranchStockPage() {
     [rows, drafts],
   );
 
-  const blocked = useMemo(
-    () => dirtyRows.filter((r) => rowError(drafts[r.productId]!) !== null),
-    [dirtyRows, drafts],
-  );
+  // In stock / at zero go by the SAVED balance, so a row does not jump out of the
+  // list while its figure is still being typed.
+  const visible = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return rows.filter(
+      (r) =>
+        (!q || r.productName.toLowerCase().includes(q) || r.stockCode.toLowerCase().includes(q)) &&
+        (tab === 'all' ||
+          (tab === 'in' && r.balance > 0) ||
+          (tab === 'zero' && r.balance <= 0) ||
+          (tab === 'edited' && dirtyRows.includes(r))),
+    );
+  }, [rows, search, tab, dirtyRows]);
 
-  async function onSave() {
-    if (!branchId || dirtyRows.length === 0) return;
+  const zeroCount = rows.filter((r) => r.balance <= 0).length;
+  const openRow = rows.find((r) => r.productId === openId) ?? null;
+
+  /** Save these edited rows: all of them from the bar, one from the side panel. */
+  async function saveRows(targets: StockRow[]) {
+    if (!branchId || targets.length === 0) return;
+    const blocked = targets.filter((r) => rowError(drafts[r.productId]!) !== null);
     if (blocked.length > 0) {
       toast.error(`${blocked[0]!.productName}: ${rowError(drafts[blocked[0]!.productId]!)}`);
       return;
     }
 
-    const payload: AdminStockRowEdit[] = dirtyRows.map((r) => {
+    const payload: AdminStockRowEdit[] = targets.map((r) => {
       const draft = drafts[r.productId]!;
       return {
         productId: r.productId,
@@ -295,7 +321,8 @@ export function AdminBranchStockPage() {
         }
         return next;
       });
-      setReason('');
+      // The reason still belongs to edits that are waiting.
+      if (accepted.size === dirtyRows.length) setReason('');
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : 'Failed to save stock');
     }
@@ -399,32 +426,45 @@ export function AdminBranchStockPage() {
         )}
       </div>
 
+      {editing && (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Kpi label="Pieces in stock" value={isPending ? '…' : rows.reduce((a, x) => a + x.balance, 0).toLocaleString()} />
+          <Kpi label="Stock value" value={historyQ.isPending ? '…' : dayValue === undefined ? '—' : rs(dayValue)} sub="At current prices" />
+          <Kpi label="Products" value={isPending ? '…' : rows.length.toLocaleString()} />
+          <Kpi label="Products at zero" value={isPending ? '…' : zeroCount.toLocaleString()} tone={zeroCount ? 'bad' : undefined} />
+        </div>
+      )}
+
       {/* ── Actions ────────────────────────────────────────────────────────── */}
       {/* Hidden rather than disabled under "All branches": a row of greyed-out
           buttons reads as "you lack permission", when the truth is that the view
           simply has no single branch to write to. */}
       {editing && (
       <div className="flex flex-wrap items-center gap-2">
+        <Segmented<RowTab>
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: 'all', label: `All ${rows.length}` },
+            { value: 'in', label: `In stock ${rows.length - zeroCount}` },
+            { value: 'zero', label: `At zero ${zeroCount}` },
+            { value: 'edited', label: `Edited ${dirtyRows.length}` },
+          ]}
+        />
         <Button onClick={() => setAddOpen(true)} disabled={!branchId || busy}>
           <Plus className="mr-1.5 h-4 w-4" /> Add Stock
-        </Button>
-        <Button onClick={onSave} disabled={dirtyRows.length === 0 || busy}>
-          <Save className="mr-1.5 h-4 w-4" />
-          {save.isPending ? 'Saving…' : `Save${dirtyRows.length ? ` (${dirtyRows.length})` : ''}`}
-        </Button>
-        <Button variant="outline" onClick={resetDrafts} disabled={dirtyRows.length === 0 || busy}>
-          Discard
         </Button>
         <Button variant="ghost" onClick={() => void manualRefresh()} disabled={!branchId || refreshing}>
           <RotateCcw className={cn('mr-1.5 h-4 w-4', refreshing && 'animate-spin')} /> Refresh
         </Button>
         <p className="ml-auto text-sm text-muted-foreground">
           {branchName ? `${branchName} · ${date}` : 'Choose a branch'}
-          {dirtyRows.length > 0 && ` · ${dirtyRows.length} unsaved`}
         </p>
       </div>
       )}
 
+      <div className={cn(editing && 'grid items-start gap-4 min-[1400px]:grid-cols-[minmax(0,1fr)_300px]')}>
+      <div className="min-w-0">
       {/* ── The ledger ─────────────────────────────────────────────────────── */}
       {branchId === ALL_BRANCHES ? (
         // Branch-wise: one row per branch over the window, with a company total.
@@ -438,7 +478,7 @@ export function AdminBranchStockPage() {
       ) : visible.length === 0 ? (
         <EmptyState
           title="No products found"
-          description={search ? 'Try a different search term.' : 'This branch has no active products.'}
+          description={tab === 'edited' ? 'You have not changed any figures.' : search || tab !== 'all' ? 'Try a different search or tab.' : 'This branch has no active products.'}
         />
       ) : (
         <>
@@ -467,7 +507,7 @@ export function AdminBranchStockPage() {
                       className={cn('border-t', dirty && 'bg-amber-50/60 dark:bg-amber-500/5', error && 'bg-destructive/10')}
                     >
                       <td className="px-3 py-1.5">
-                        <div className="font-medium">{row.productName}</div>
+                        <button type="button" onClick={() => setOpenId(row.productId)} className="text-left font-semibold hover:text-primary hover:underline">{row.productName}</button>
                         <div className="font-mono text-xs text-muted-foreground">{row.stockCode}</div>
                         {error && <div className="text-xs text-destructive">{error}</div>}
                       </td>
@@ -532,7 +572,7 @@ export function AdminBranchStockPage() {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate font-medium">{row.productName}</p>
+                      <button type="button" onClick={() => setOpenId(row.productId)} className="block max-w-full truncate text-left font-semibold hover:text-primary">{row.productName}</button>
                       <p className="font-mono text-xs text-muted-foreground">{row.stockCode}</p>
                     </div>
                     <div className="flex shrink-0 gap-1">
@@ -571,14 +611,20 @@ export function AdminBranchStockPage() {
         </>
       )}
 
-      {/* Day-by-day ledger for the selected branch — the activity behind the
-          figures in the table above. The SAME component the Branch Dashboard
-          renders, pointed at the branch chosen here: one implementation, so the
-          admin and the branch manager cannot be shown different histories of the
-          same days. */}
+      </div>
+      {/* The branch's recent days: beside the table when there is room, else the
+          full day-by-day card (the one the Branch Dashboard shows) below it. */}
       {editing && (
-        <BranchStockHistoryCard days={historyDays} onDaysChange={setHistoryDays} branchId={branchId} />
+        <>
+          <div className="hidden min-[1400px]:block">
+            <BranchStockHistoryPanel days={historyDays} onDaysChange={setHistoryDays} branchId={branchId} />
+          </div>
+          <div className="min-w-0 min-[1400px]:hidden">
+            <BranchStockHistoryCard days={historyDays} onDaysChange={setHistoryDays} branchId={branchId} />
+          </div>
+        </>
       )}
+      </div>
 
       <AddBranchStockModal
         open={addOpen}
@@ -597,6 +643,33 @@ export function AdminBranchStockPage() {
         onOpenChange={(open) => { if (!open) setDeleteTarget(null); }}
         onConfirm={onDelete}
       />
+
+      <BranchStockProductPanel
+        row={openRow}
+        draft={openRow ? draftFor(openRow) : null}
+        dirty={!!openRow && isDirty(draftFor(openRow), openRow)}
+        error={openRow ? rowError(draftFor(openRow)) : null}
+        branchName={branchName}
+        date={date}
+        reason={reason}
+        busy={busy}
+        saving={save.isPending}
+        onReason={setReason}
+        onField={setField}
+        onSave={(row) => void saveRows([row])}
+        onUndo={(row) => revertRow(row.productId)}
+        onDelete={(row) => { setOpenId(null); setDeleteTarget(row); }}
+        onClose={() => setOpenId(null)}
+      />
+
+      {editing && dirtyRows.length > 0 && (
+        <FloatingBar label={`${dirtyRows.length} ${dirtyRows.length === 1 ? 'product' : 'products'} edited`}>
+          <BarButton onClick={resetDrafts} disabled={busy}><RotateCcw className="h-4 w-4" />Discard</BarButton>
+          <BarButton main onClick={() => void saveRows(dirtyRows)} disabled={busy}>
+            <Save className="h-4 w-4" />{save.isPending ? 'Saving…' : 'Save'}
+          </BarButton>
+        </FloatingBar>
+      )}
     </div>
   );
 }

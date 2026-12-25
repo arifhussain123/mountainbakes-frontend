@@ -34,14 +34,14 @@ import type { BranchStockHistoryRow } from '@mb/shared';
  */
 
 /** Window lengths offered. Kept short — this is a dashboard card, not a report. */
-const RANGES = [
+export const RANGES = [
   { value: '7', label: 'Last 7 days' },
   { value: '14', label: 'Last 14 days' },
   { value: '30', label: 'Last 30 days' },
 ];
 
 /** Signed net of returns and corrections — see the header note. */
-function otherQty(r: BranchStockHistoryRow) {
+export function otherQty(r: BranchStockHistoryRow) {
   return r.adjustmentQty - r.returnedQty;
 }
 function otherAmount(r: BranchStockHistoryRow) {
@@ -55,7 +55,7 @@ function otherAmount(r: BranchStockHistoryRow) {
  */
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-function formatDay(date: string): string {
+export function formatDay(date: string): string {
   const [y, m, d] = date.split('-').map(Number);
   if (!y || !m || !d) return date;
   const weekday = DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];

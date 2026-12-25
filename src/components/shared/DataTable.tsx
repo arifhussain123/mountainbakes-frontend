@@ -154,6 +154,14 @@ interface DataTableProps<TData> {
    * `columnVisibility`); when off, `columnVisibility` stays controlled as before.
    */
   columnChooser?: boolean;
+  /**
+   * Open a row's detail by clicking anywhere on it in the wide table. A click on
+   * a control inside the row keeps its own meaning. Pointer convenience only:
+   * the page must also put a real button in a cell, for the keyboard and phones.
+   */
+  onRowClick?: (row: TData) => void;
+  /** Tint the rows this returns true for (ticked rows). */
+  isRowSelected?: (row: TData) => boolean;
 }
 
 export function DataTable<TData>({
@@ -176,6 +184,8 @@ export function DataTable<TData>({
   dense = false,
   stickyFirstColumn = false,
   columnChooser = false,
+  onRowClick,
+  isRowSelected,
 }: DataTableProps<TData>) {
   const [localFilter, setLocalFilter] = useState('');
   const [localSorting, setLocalSorting] = useState<SortingState>([]);
@@ -362,7 +372,14 @@ export function DataTable<TData>({
               </TableRow>
             ) : (
               table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} className="hover:bg-muted/30 transition-colors">
+                <TableRow
+                  key={row.id}
+                  data-state={isRowSelected?.(row.original) ? 'selected' : undefined}
+                  className={cn('hover:bg-muted/30 transition-colors', onRowClick && 'cursor-pointer')}
+                  onClick={onRowClick ? (e) => {
+                    if (!(e.target as HTMLElement).closest('button, a, input, label, select')) onRowClick(row.original);
+                  } : undefined}
+                >
                   {row.getVisibleCells().map((cell, i) => (
                     <TableCell key={cell.id} className={cn(alignClass(cell.column.columnDef.meta?.align), i === 0 && stickyCell)}>
                       <CellContent cell={cell} />

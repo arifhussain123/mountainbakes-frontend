@@ -374,7 +374,7 @@ export function DateRange({ today, from, to, preset, onChange, presets = true }:
   };
   const input = 'h-9 rounded-lg border border-border bg-card px-2 text-[13px] tabular-nums';
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
       {presets && (
         <Segmented<RangePreset>
           value={preset}
