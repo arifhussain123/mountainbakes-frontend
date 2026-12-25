@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -8,7 +9,7 @@ import { useSettings } from '@/hooks/useSettings';
 import { useAppStore } from '@/stores/useAppStore';
 import { cn } from '@/lib/utils';
 import { ChevronLeft, ChevronRight, LogOut } from '@/utils/icons';
-import { getNavItems, isNavItemActive } from '@/utils/sidebar';
+import { getNavItems, isNavGroupActive, isNavItemActive, type NavItem } from '@/utils/sidebar';
 import { COMPANY_NAME } from '@/utils/constants';
 import { IMAGES } from '@/utils/images';
 import { Button } from '@/components/ui/button';
@@ -147,25 +148,9 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
       <nav className={cn('flex-1 overflow-y-auto', drawer ? 'py-2' : 'px-3 py-4')}>
         <div className={drawer ? 'divide-y divide-sidebar-border' : 'space-y-1'}>
           {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = isNavItemActive(pathname, item.href);
-            return (
-              <Link key={item.href} href={item.href} onClick={onNavigate} className="block">
-                <div
-                  className={cn(
-                    'flex items-center gap-3 text-sm font-medium transition-colors',
-                    drawer ? 'px-6 py-3' : 'rounded-lg px-3 py-2.5',
-                    isActive
-                      ? 'rg-nav-active bg-primary text-white'
-                      : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
-                  )}
-                >
-                  <Icon className="h-4 w-4 flex-shrink-0" />
-                  <span className={drawer ? 'min-w-0 flex-1 truncate' : undefined}>{item.label}</span>
-                  {drawer && <ChevronRight aria-hidden className="h-4 w-4 flex-shrink-0 opacity-60" />}
-                </div>
-              </Link>
-            );
+            return item.children?.length
+              ? <NavGroup key={item.label} item={item} pathname={pathname} drawer={drawer} onNavigate={onNavigate} />
+              : <NavLink key={item.href} item={item} pathname={pathname} drawer={drawer} onNavigate={onNavigate} />;
           })}
         </div>
       </nav>
@@ -185,5 +170,67 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
         </button>
       </div>
     </>
+  );
+}
+
+interface NavRowProps {
+  item: NavItem;
+  pathname: string;
+  drawer: boolean;
+  onNavigate?: () => void;
+}
+
+const rowClass = (drawer: boolean, active: boolean, nested: boolean) =>
+  cn(
+    'flex w-full items-center gap-3 text-left text-sm font-medium transition-colors',
+    drawer ? 'px-6 py-3' : 'rounded-lg px-3 py-2.5',
+    nested && (drawer ? 'pl-12' : 'py-2 pl-9'),
+    active
+      ? 'rg-nav-active bg-primary text-white'
+      : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
+  );
+
+function NavLink({ item, pathname, drawer, onNavigate, nested = false }: NavRowProps & { nested?: boolean }) {
+  const Icon = item.icon;
+  const active = isNavItemActive(pathname, item.href);
+  return (
+    <Link href={item.href} onClick={onNavigate} aria-current={active ? 'page' : undefined} className="block">
+      <div className={rowClass(drawer, active, nested)}>
+        <Icon className="h-4 w-4 flex-shrink-0" />
+        <span className={drawer ? 'min-w-0 flex-1 truncate' : undefined}>{item.label}</span>
+        {drawer && <ChevronRight aria-hidden className="h-4 w-4 flex-shrink-0 opacity-60" />}
+      </div>
+    </Link>
+  );
+}
+
+/**
+ * A heading that opens its pages underneath it. It starts open on one of those
+ * pages; after a tap, the person's choice wins.
+ */
+function NavGroup({ item, pathname, drawer, onNavigate }: NavRowProps) {
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const listId = useId();
+  const Icon = item.icon;
+  const open = choice ?? isNavGroupActive(pathname, item);
+  const box = useRef<HTMLDivElement>(null);
+  // The menu is long and starts at the top on every page, so an open sub-list
+  // would otherwise sit below the fold.
+  useEffect(() => {
+    if (open) box.current?.scrollIntoView({ block: 'nearest' });
+  }, [open]);
+  return (
+    <div ref={box}>
+      <button type="button" aria-expanded={open} aria-controls={listId} onClick={() => setChoice(!open)} className={rowClass(drawer, false, false)}>
+        <Icon className="h-4 w-4 flex-shrink-0" />
+        <span className="min-w-0 flex-1 truncate">{item.label}</span>
+        <ChevronRight aria-hidden className={cn('h-4 w-4 flex-shrink-0 opacity-60 transition-transform', open && 'rotate-90')} />
+      </button>
+      <div id={listId} hidden={!open} className={drawer ? 'divide-y divide-sidebar-border border-t border-sidebar-border' : 'mt-1 space-y-1'}>
+        {item.children?.map((c) => (
+          <NavLink key={c.href} item={c} pathname={pathname} drawer={drawer} onNavigate={onNavigate} nested />
+        ))}
+      </div>
+    </div>
   );
 }
