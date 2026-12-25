@@ -3,23 +3,26 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { createColumnHelper } from '@tanstack/react-table';
-import { Boxes, Package } from 'lucide-react';
+import { ArrowLeft, Boxes } from 'lucide-react';
 import type { StoreBatch, StoreMovementType, StorePriceState } from '@mb/shared';
 import { STORE_MOVEMENT_LABELS } from '@mb/shared';
 import { DataTable } from '@/components/shared/DataTable';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useStoreItemHistory, useStoreItemLedger, useStoreItems } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import { ROUTES } from '@/utils/routes';
 import { canOpenStorePage } from '@/utils/storeAccess';
+import { StoreLedgerAllItems } from './StoreLedgerAllItems';
 import {
   Card, DateRange, ErrorBlock, FilterSelect, LINE_LABEL, LINE_TONE, Pill, StorePage,
   addDays, fd, fdt, num, presetRange, qty, rate, rs, stockTone, useStoreSession, type RangePreset, type Tone,
 } from './parts';
 
 /**
- * Stock Ledger (design: "Store Stock Ledger"). One item: every movement with a
+ * Stock Ledger (design: "Store Stock Ledger"). Opens on every item with its
+ * in, out and balance; picking one shows that item: every movement with a
  * running balance, the batches FIFO will issue from, and the item's change,
  * price and demand history. The item travels in the address bar (`?item=`),
  * read from window.location — the app is a static export, so there is no
@@ -79,12 +82,17 @@ export function StoreLedgerPage() {
   const itemsQ = useStoreItems(token, true);
   const items = useMemo(() => itemsQ.data ?? [], [itemsQ.data]);
   const [param, setParam] = useItemParam();
-  const it = items.find((i) => i.id === param) ?? items[0] ?? null;
+  const it = items.find((i) => i.id === param) ?? null;
 
   const [tab, setTab] = useState<Tab>('moves');
   const [type, setType] = useState<'' | StoreMovementType>('');
   const [range, setRange] = useState<{ from: string; to: string; preset: RangePreset } | null>(null);
   const r = range ?? { ...(presetRange('month', today) ?? { from: '', to: '' }), preset: 'month' as RangePreset };
+
+  const openItem = useCallback((id: string) => {
+    setParam(id);
+    document.querySelector('main')?.scrollTo(0, 0);
+  }, [setParam]);
 
   const ledgerQ = useStoreItemLedger(token, it?.id ?? null, r.from, r.to);
   const historyQ = useStoreItemHistory(token, it?.id ?? null);
@@ -103,7 +111,7 @@ export function StoreLedgerPage() {
       onChange={setParam}
       className="h-10 w-full sm:w-80"
     >
-      {!items.length && <option value="">{itemsQ.isLoading ? 'Loading items…' : 'No items'}</option>}
+      <option value="">{itemsQ.isLoading ? 'Loading items…' : 'All items'}</option>
       {items.map((i) => (
         <option key={i.id} value={i.id}>{i.name} · {i.itemNo}{i.status === 'active' ? '' : ' (inactive)'}</option>
       ))}
@@ -111,7 +119,7 @@ export function StoreLedgerPage() {
   );
 
   return (
-    <StorePage session={session} subtitle="Every movement of one item, with a running balance." needs="view" actions={picker}>
+    <StorePage session={session} subtitle={it ? 'Every movement of one item, with a running balance.' : 'Every item: what came in, what went out and the balance.'} needs="view" actions={picker}>
       {itemsQ.isError ? (
         <ErrorBlock error={itemsQ.error} onRetry={() => void itemsQ.refetch()} />
       ) : itemsQ.isLoading ? (
@@ -120,9 +128,12 @@ export function StoreLedgerPage() {
           <Skeleton className="h-64 w-full rounded-2xl" />
         </div>
       ) : !it ? (
-        <EmptyState icon={Package} title="No dry items yet" description="Add items in Store Items, then receive stock. Their movements show here." />
+        <StoreLedgerAllItems token={token} today={today} range={r} onRange={setRange} onOpen={openItem} />
       ) : (
         <>
+          <Button variant="outline" size="sm" className="self-start" onClick={() => setParam('')}>
+            <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />All items
+          </Button>
           {/* ── Item header ─────────────────────────────────────────── */}
           <Card className="flex flex-col gap-3 px-4 py-3.5">
             <div className="flex flex-wrap items-start justify-between gap-2">
