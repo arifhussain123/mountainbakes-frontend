@@ -63,7 +63,7 @@ function useHeld<T>(data: T | undefined, scope: string): T | undefined {
 
 function TabBar({ value, onChange, counts }: { value: TabKey; onChange: (v: TabKey) => void; counts: Record<TabKey, number> | null }) {
   return (
-    <div role="tablist" className="flex gap-0.5 overflow-x-auto overflow-y-hidden border-b border-border">
+    <div role="tablist" className="flex gap-2 overflow-x-auto overflow-y-hidden">
       {TABS.map((t) => {
         const on = t.key === value;
         return (
@@ -74,13 +74,13 @@ function TabBar({ value, onChange, counts }: { value: TabKey; onChange: (v: TabK
             aria-selected={on}
             onClick={() => onChange(t.key)}
             className={cn(
-              'flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 text-sm transition-colors',
-              on ? 'font-bold text-foreground shadow-[inset_0_-3px_0_var(--primary)]' : 'font-medium text-muted-foreground hover:text-foreground',
+              'flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-bold transition-colors',
+              on ? 'border-foreground bg-foreground text-background' : 'border-border bg-card text-foreground hover:border-primary/50',
             )}
           >
             {t.label}
             {counts ? (
-              <span className={cn('min-w-5 rounded-full px-1.5 py-px text-center text-xs font-bold tabular-nums', on ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground')}>
+              <span className={cn('min-w-5 rounded-full px-1.5 py-px text-center text-xs font-bold tabular-nums', on ? 'bg-background/20 text-background' : 'bg-muted text-muted-foreground')}>
                 {counts[t.key]}
               </span>
             ) : null}
@@ -240,7 +240,7 @@ export function StoreApprovalPage() {
 function Figure({ k, v, className }: { k: string; v: string; className?: string }) {
   return (
     <div className="min-w-0 text-right">
-      <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{k}</div>
+      <div className="text-[13px] font-semibold text-muted-foreground">{k}</div>
       <div className={cn('whitespace-nowrap text-sm tabular-nums', className)}>{v}</div>
     </div>
   );

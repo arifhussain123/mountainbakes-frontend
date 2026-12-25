@@ -1,12 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { createColumnHelper } from '@tanstack/react-table';
 import { toast } from 'sonner';
-import { ClipboardList, Download, Eye, LayoutGrid, List, Package, Pencil, Plus, Power, Tag, Trash2, Upload } from 'lucide-react';
+import { ClipboardList, Download, Eye, List, Package, Pencil, Plus, Power, Search, Table2, Tag, Trash2, Upload } from 'lucide-react';
 import type { StoreBarcodeType, StoreItem, StoreItemInput, StoreLookup } from '@mb/shared';
-import { STORE_BARCODE_TYPES, StoreItemInputSchema } from '@mb/shared';
+import { STORE_BARCODE_TYPES, StoreItemInputSchema, storeStockStatus } from '@mb/shared';
 import { DataTable } from '@/components/shared/DataTable';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Button } from '@/components/ui/button';
@@ -14,18 +14,40 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { downloadStoreItems, useAddStoreItemBarcode, useAddStoreItemPackage, useBulkUpdateStoreItems, useDeleteStoreItem, useDeleteStoreItemBarcode, useDeleteStoreItemPackage, useRequestStorePrice, useSaveStoreItem, useSetStoreItemStatus, useStoreItemBarcodes, useStoreItemHistory, useStoreItemPackages, useStoreItems, useStoreLookups, useStoreSuppliers } from '@/lib/store';
-import { StoreItemDetailDialog } from './StoreItemDetailDialog';
+import { cn } from '@/lib/utils';
+import { StoreItemDetailDialog, StoreItemDetailPanel } from './StoreItemDetail';
 import { StoreItemImportDialog } from './StoreItemImportDialog';
 import { ROUTES } from '@/utils/routes';
 import {
-  ConfirmDialog, ErrorBlock, Fact, Field, FilterSelect, Pill, StorePage, errorMessage, fdt, inputCls, num, qty, titleCase, useStoreSession,
+  ConfirmDialog, ErrorBlock, Fact, Field, FilterSelect, Pill, Segmented, StorePage, errorMessage, fdt, inputCls, num, qty, stockTone, titleCase, useStoreSession,
 } from './parts';
 
 /**
- * Store Items Maintenance (design: "Store Items Maintenance"). The master list
- * of dry items. Prices are set in Price Control and quantities move in Store
- * Stock, so neither is edited here.
+ * Store Items (Figma: "3 · Store Items with Detail" / "6 · Phone Item Detail").
+ * A simple list with each item's stock; tapping one opens its total, usage and
+ * balance beside the list (over it on a small screen). The table view keeps
+ * every column and the bulk changes. Prices are set in Price Control and
+ * quantities move in Store Stock, so neither is edited here.
  */
+
+/** Room for the detail beside the list. */
+const WIDE = '(min-width: 1180px)';
+const subscribeWide = (cb: () => void) => {
+  const m = window.matchMedia(WIDE);
+  m.addEventListener('change', cb);
+  return () => m.removeEventListener('change', cb);
+};
+const useWide = () => useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE).matches, () => false);
+
+type StockFilter = 'all' | 'low' | 'out' | 'ok' | 'inactive';
+const stockOf = (i: StoreItem) => storeStockStatus({ status: i.status, availableQty: i.availableQty, minStock: i.minStock });
+
+/** How full the store is: against the item's max level, or four times its low level. */
+function level(i: StoreItem): number {
+  const full = i.maxLevel > 0 ? i.maxLevel : i.minStock * 4;
+  if (i.availableQty <= 0) return 0;
+  return full > 0 ? Math.min(1, i.availableQty / full) : 1;
+}
 
 const col = createColumnHelper<StoreItem>();
 
@@ -65,10 +87,12 @@ export function StoreItemsPage() {
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
   const [unit, setUnit] = useState('');
-  const [status, setStatus] = useState('');
+  const [stock, setStock] = useState<StockFilter>('all');
   const [editing, setEditing] = useState<{ id?: string } | null>(null);
   const [viewing, setViewing] = useState<string | null>(null);
-  const [detail, setDetail] = useState<StoreItem | null>(null);
+  /** undefined: nothing tapped yet, so a wide screen shows the first item; null: closed. */
+  const [detailId, setDetailId] = useState<string | null | undefined>(undefined);
+  const wide = useWide();
   const [toggling, setToggling] = useState<StoreItem | null>(null);
   const [deleting, setDeleting] = useState<StoreItem | null>(null);
   const [importing, setImporting] = useState(false);
@@ -80,7 +104,7 @@ export function StoreItemsPage() {
   const canEdit = can('items.edit');
   const canReceive = can('receive');
 
-  const [view, setView] = useState<'list' | 'grid'>('list');
+  const [view, setView] = useState<'list' | 'table'>('list');
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [showBulkCat, setShowBulkCat] = useState(false);
   const [bulkCatTo, setBulkCatTo] = useState('');
@@ -97,13 +121,59 @@ export function StoreItemsPage() {
     });
   };
 
+  // The Dashboard's search arrives as ?q= (a static export has no server query).
+  useEffect(() => {
+    const read = () => setQ(new URLSearchParams(window.location.search).get('q') ?? '');
+    read();
+  }, []);
+
   const all = useMemo(() => itemsQ.data ?? [], [itemsQ.data]);
+  const counts = useMemo(() => {
+    const n: Record<StockFilter, number> = { all: all.length, ok: 0, low: 0, out: 0, inactive: 0 };
+    for (const i of all) n[stockOf(i)] += 1;
+    return n;
+  }, [all]);
   const rows = useMemo(() => {
     const term = q.trim().toLowerCase();
     return all.filter((i) =>
       (!term || `${i.name} ${i.itemCode} ${i.itemNo}`.toLowerCase().includes(term)) &&
-      (!cat || i.category === cat) && (!unit || i.baseUnit === unit) && (!status || i.status === status));
-  }, [all, q, cat, unit, status]);
+      (!cat || i.category === cat) && (!unit || i.baseUnit === unit) && (stock === 'all' || stockOf(i) === stock));
+  }, [all, q, cat, unit, stock]);
+
+  const beside = view === 'list' && wide;
+  const detail = detailId === undefined ? (beside ? rows[0] ?? null : null) : all.find((i) => i.id === detailId) ?? null;
+
+
+  const rowActions = (i: StoreItem) => (
+    <div className="flex flex-wrap gap-1.5">
+      <Button size="sm" variant="outline" onClick={() => setViewing(i.id)}><Eye className="mr-1 h-3.5 w-3.5" />View</Button>
+      {canReceive && i.status === 'active' && i.unitPrice == null && (
+        <Button
+          size="sm"
+          variant="outline"
+          className="text-amber-700 dark:text-amber-400"
+          disabled={requestPriceM.isPending}
+          onClick={() => requestPriceM.mutate({ itemId: i.id }, {
+            onSuccess: () => toast.success(`Price requested for ${i.name} — Finance will set it.`),
+            onError: (e) => toast.error(errorMessage(e)),
+          })}
+        >
+          <Tag className="mr-1 h-3.5 w-3.5" />Request price
+        </Button>
+      )}
+      {canEdit && (
+        <>
+          <Button size="sm" variant="outline" onClick={() => setEditing({ id: i.id })}><Pencil className="mr-1 h-3.5 w-3.5" />Edit</Button>
+          <Button size="sm" variant="outline" className={i.status === 'active' ? 'text-red-700' : 'text-emerald-700'} onClick={() => setToggling(i)}>
+            <Power className="mr-1 h-3.5 w-3.5" />{i.status === 'active' ? 'Deactivate' : 'Activate'}
+          </Button>
+        </>
+      )}
+      {can('items.delete') && (
+        <Button size="sm" variant="ghost" className="text-red-700" aria-label={`Delete ${i.name}`} onClick={() => setDeleting(i)}><Trash2 className="h-3.5 w-3.5" /></Button>
+      )}
+    </div>
+  );
 
   const columns = useMemo(() => [
     ...(canEdit ? [col.display({
@@ -142,7 +212,7 @@ export function StoreItemsPage() {
       id: 'detail',
       header: 'Detail',
       cell: (c) => (
-        <Button size="sm" variant="outline" aria-label={`Detail of ${c.row.original.name}`} onClick={() => setDetail(c.row.original)}>
+        <Button size="sm" variant="outline" aria-label={`Detail of ${c.row.original.name}`} onClick={() => setDetailId(c.row.original.id)}>
           <ClipboardList className="mr-1 h-3.5 w-3.5" />Detail
         </Button>
       ),
@@ -155,39 +225,7 @@ export function StoreItemsPage() {
     ...(showActions ? [col.display({
       id: 'actions',
       header: 'Actions',
-      cell: (c) => {
-        const i = c.row.original;
-        return (
-          <div className="flex flex-wrap gap-1.5">
-            <Button size="sm" variant="outline" onClick={() => setViewing(i.id)}><Eye className="mr-1 h-3.5 w-3.5" />View</Button>
-            {canReceive && i.status === 'active' && i.unitPrice == null && (
-              <Button
-                size="sm"
-                variant="outline"
-                className="text-amber-700 dark:text-amber-400"
-                disabled={requestPriceM.isPending}
-                onClick={() => requestPriceM.mutate({ itemId: i.id }, {
-                  onSuccess: () => toast.success(`Price requested for ${i.name} — Finance will set it.`),
-                  onError: (e) => toast.error(errorMessage(e)),
-                })}
-              >
-                <Tag className="mr-1 h-3.5 w-3.5" />Request price
-              </Button>
-            )}
-            {canEdit && (
-              <>
-                <Button size="sm" variant="outline" onClick={() => setEditing({ id: i.id })}><Pencil className="mr-1 h-3.5 w-3.5" />Edit</Button>
-                <Button size="sm" variant="outline" className={i.status === 'active' ? 'text-red-700' : 'text-emerald-700'} onClick={() => setToggling(i)}>
-                  <Power className="mr-1 h-3.5 w-3.5" />{i.status === 'active' ? 'Deactivate' : 'Activate'}
-                </Button>
-              </>
-            )}
-            {can('items.delete') && (
-              <Button size="sm" variant="ghost" className="text-red-700" aria-label={`Delete ${i.name}`} onClick={() => setDeleting(i)}><Trash2 className="h-3.5 w-3.5" /></Button>
-            )}
-          </div>
-        );
-      },
+      cell: (c) => rowActions(c.row.original),
     })] : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [canEdit, canReceive, showActions, session.me.data, selected, rows]);
@@ -206,7 +244,7 @@ export function StoreItemsPage() {
   return (
     <StorePage
       session={session}
-      subtitle="Master list of dry items. Prices are set in Price Control and quantities in Store Stock."
+      subtitle="Tap an item to see its total, usage and balance."
       needs="view"
       actions={
         <>
@@ -229,26 +267,31 @@ export function StoreItemsPage() {
         </>
       }
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search item, code or ID…" aria-label="Search" className={inputCls() + ' max-w-xs'} />
-        <FilterSelect label="Category" value={cat} onChange={setCat}>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="relative min-w-0 flex-[1_1_260px] max-sm:basis-full">
+          <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by item name or code" aria-label="Search" className={cn(inputCls(), 'store:pl-12')} />
+        </div>
+        <FilterSelect label="Category" value={cat} onChange={setCat} className="max-sm:flex-1">
           <option value="">All categories</option>
           {categories.map((c) => <option key={c} value={c}>{c}</option>)}
         </FilterSelect>
-        <FilterSelect label="Unit" value={unit} onChange={setUnit}>
+        <FilterSelect label="Unit" value={unit} onChange={setUnit} className="max-sm:flex-1">
           <option value="">All units</option>
           {baseUnits.map((c) => <option key={c} value={c}>{c}</option>)}
         </FilterSelect>
-        <FilterSelect label="Status" value={status} onChange={setStatus}>
-          <option value="">All statuses</option>
-          <option value="active">Active</option>
-          <option value="inactive">Inactive</option>
-        </FilterSelect>
-        <div className="ml-auto flex items-center gap-1">
-          <Button size="sm" variant={view === 'list' ? 'default' : 'outline'} onClick={() => setView('list')} aria-label="List view"><List className="h-4 w-4" /></Button>
-          <Button size="sm" variant={view === 'grid' ? 'default' : 'outline'} onClick={() => setView('grid')} aria-label="Grid view"><LayoutGrid className="h-4 w-4" /></Button>
-          <span className="ml-2 text-[13px] text-muted-foreground">{rows.length} of {all.length} items</span>
-        </div>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <Segmented<StockFilter> value={stock} onChange={setStock} options={[
+          { value: 'all', label: `All ${counts.all}` },
+          { value: 'low', label: `Low ${counts.low}` },
+          { value: 'out', label: `Out ${counts.out}` },
+          { value: 'ok', label: `In stock ${counts.ok}` },
+          ...(counts.inactive ? [{ value: 'inactive' as const, label: `Inactive ${counts.inactive}` }] : []),
+        ]} />
+        <Button variant="outline" className="max-md:hidden" onClick={() => setView(view === 'list' ? 'table' : 'list')}>
+          {view === 'list' ? <><Table2 className="mr-1.5 h-4 w-4" />Show as table</> : <><List className="mr-1.5 h-4 w-4" />Show as list</>}
+        </Button>
       </div>
 
       {canEdit && selected.size > 0 && (
@@ -263,22 +306,29 @@ export function StoreItemsPage() {
 
       {itemsQ.isError ? (
         <ErrorBlock error={itemsQ.error} onRetry={() => void itemsQ.refetch()} />
-      ) : view === 'grid' ? (
-        rows.length === 0 ? (
-          <EmptyState
-            icon={Package}
-            title={all.length ? 'No items match these filters' : 'No dry items yet'}
-            description={all.length ? 'Clear a filter to see more.' : 'Add the first dry item the store keeps.'}
-            action={!all.length && canEdit ? <Button size="sm" onClick={() => setEditing({})}><Plus className="mr-1.5 h-4 w-4" />New Item</Button> : undefined}
-          />
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {rows.map((i) => (
-              <ItemCard key={i.id} item={i} canEdit={canEdit} showActions={showActions} selected={selected.has(i.id)}
-                onToggle={(on) => toggleOne(i.id, on)} onDetail={() => setDetail(i)} onView={() => setViewing(i.id)} onEdit={() => setEditing({ id: i.id })} onToggleStatus={() => setToggling(i)} />
-            ))}
-          </div>
-        )
+      ) : view === 'list' ? (
+        <div className={cn('grid items-start gap-5', beside && detail ? 'grid-cols-[minmax(0,1fr)_minmax(0,460px)] min-[1500px]:grid-cols-[minmax(0,1fr)_560px]' : 'grid-cols-[minmax(0,1fr)]')}>
+          {itemsQ.isLoading ? (
+            <Skeleton className="h-96 rounded-2xl" />
+          ) : rows.length === 0 ? (
+            <EmptyState
+              icon={Package}
+              title={all.length ? 'No items match these filters' : 'No dry items yet'}
+              description={all.length ? 'Clear a filter to see more.' : 'Add the first dry item the store keeps.'}
+              action={!all.length && canEdit ? <Button onClick={() => setEditing({})}><Plus className="mr-1.5 h-4 w-4" />New Item</Button> : undefined}
+            />
+          ) : (
+            <ul className="mb-card rounded-2xl border border-border bg-card p-2">
+              {rows.map((i) => <ItemRow key={i.id} item={i} on={beside && detail?.id === i.id} onOpen={() => setDetailId(i.id)} />)}
+            </ul>
+          )}
+          {beside && detail && (
+            <div className="sticky top-4">
+              <StoreItemDetailPanel key={detail.id} token={token} item={detail} today={today} canReceive={canReceive}
+                actions={showActions ? rowActions(detail) : undefined} onClose={() => setDetailId(null)} />
+            </div>
+          )}
+        </div>
       ) : (
         <DataTable
           columns={columns}
@@ -311,7 +361,10 @@ export function StoreItemsPage() {
         />
       )}
       {viewing && <ItemViewDialog token={token} id={viewing} canEdit={canEdit} onClose={() => setViewing(null)} />}
-      {detail && <StoreItemDetailDialog token={token} item={detail} today={today} onClose={() => setDetail(null)} />}
+      {detail && !beside && (
+        <StoreItemDetailDialog token={token} item={detail} today={today} canReceive={canReceive}
+          actions={showActions && view === 'list' ? <div onClick={() => setDetailId(null)}>{rowActions(detail)}</div> : undefined} onClose={() => setDetailId(null)} />
+      )}
       {importing && <StoreItemImportDialog token={token} onClose={() => setImporting(false)} />}
 
       {showBulkCat && (
@@ -506,47 +559,31 @@ function ItemFormDialog({ token, item, categories, baseUnits, purchaseUnits, onC
   );
 }
 
-/** One item as a card for the grid view, with selection + quick actions. */
-function ItemCard({ item, canEdit, showActions, selected, onToggle, onDetail, onView, onEdit, onToggleStatus }: {
-  item: StoreItem;
-  canEdit: boolean;
-  showActions: boolean;
-  selected: boolean;
-  onToggle: (on: boolean) => void;
-  onDetail: () => void;
-  onView: () => void;
-  onEdit: () => void;
-  onToggleStatus: () => void;
-}) {
+const SHORT = { ok: 'In stock', low: 'Low', out: 'Out', inactive: 'Inactive' } as const;
+
+/** One item in the list: name, what is in store and how full that is, and its status. */
+function ItemRow({ item, on, onOpen }: { item: StoreItem; on: boolean; onOpen: () => void }) {
+  const t = stockTone(item.status, item.availableQty, item.minStock);
+  const bar = t.tone === 'green' ? 'bg-[#1c7449]' : t.tone === 'amber' ? 'bg-[#f8b92b]' : t.tone === 'red' ? 'bg-primary' : 'bg-muted-foreground';
   return (
-    <div className={`flex flex-col gap-2 rounded-xl border border-border bg-card p-3 ${selected ? 'ring-2 ring-primary' : ''}`}>
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <div className="truncate font-semibold">{titleCase(item.name)}</div>
-          <div className="font-mono text-xs text-muted-foreground">{item.itemNo} · {item.itemCode}</div>
-        </div>
-        {canEdit && <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-primary" checked={selected} onChange={(e) => onToggle(e.target.checked)} aria-label={`Select ${item.name}`} />}
-      </div>
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <Pill tone="muted">{item.category}</Pill>
-        <span>In store: <b className="tabular-nums text-foreground">{qty(item.availableQty, item.baseUnit)}</b></span>
-        <Pill tone={item.status === 'active' ? 'green' : 'muted'}>{item.status === 'active' ? 'Active' : 'Inactive'}</Pill>
-      </div>
-      <div className="flex flex-wrap gap-1.5">
-        <Button size="sm" variant="outline" onClick={onDetail}><ClipboardList className="mr-1 h-3.5 w-3.5" />Detail</Button>
-        {showActions && (
-          <>
-            <Button size="sm" variant="outline" onClick={onView}><Eye className="mr-1 h-3.5 w-3.5" />View</Button>
-            {canEdit && <Button size="sm" variant="outline" onClick={onEdit}><Pencil className="mr-1 h-3.5 w-3.5" />Edit</Button>}
-            {canEdit && (
-              <Button size="sm" variant="outline" className={item.status === 'active' ? 'text-red-700' : 'text-emerald-700'} onClick={onToggleStatus}>
-                <Power className="mr-1 h-3.5 w-3.5" />{item.status === 'active' ? 'Deactivate' : 'Activate'}
-              </Button>
-            )}
-          </>
-        )}
-      </div>
-    </div>
+    <li className="border-b border-border last:border-b-0">
+      <button type="button" onClick={onOpen} aria-pressed={on} aria-label={`Detail of ${item.name}`}
+        className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors sm:gap-4 sm:px-4', on ? 'bg-accent' : 'hover:bg-muted')}>
+        <span className="min-w-0 flex-1">
+          <b className="block truncate text-base">{titleCase(item.name)}</b>
+          <span className="block truncate text-[13px] text-muted-foreground">
+            {item.category}, {item.purchaseUnit} of {num(item.conversionQty)} {item.baseUnit}
+          </span>
+        </span>
+        <span className="w-[92px] shrink-0 sm:w-[120px]">
+          <b className="block text-base tabular-nums">{qty(item.availableQty, item.baseUnit)}</b>
+          <span aria-hidden className="mt-1 block h-1.5 overflow-hidden rounded-full bg-border">
+            <span className={cn('block h-full rounded-full', bar)} style={{ width: `${Math.round(level(item) * 100)}%` }} />
+          </span>
+        </span>
+        <span className="w-[82px] shrink-0 sm:w-[92px]"><Pill tone={t.tone}>{SHORT[stockOf(item)]}</Pill></span>
+      </button>
+    </li>
   );
 }
 
@@ -574,7 +611,7 @@ function ItemBarcodes({ token, item, canEdit }: { token: string; item: StoreItem
   const codes = bcQ.data ?? [];
   return (
     <div>
-      <div className="mb-1.5 text-[13px] font-bold uppercase tracking-wide text-muted-foreground">Barcodes</div>
+      <div className="mb-1.5 text-[13px] font-bold text-muted-foreground">Barcodes</div>
       {bcQ.isLoading ? (
         <Skeleton className="h-10 w-full" />
       ) : (
@@ -631,7 +668,7 @@ function ItemPackages({ token, item, canEdit }: { token: string; item: StoreItem
   const pkgs = pkgsQ.data ?? [];
   return (
     <div>
-      <div className="mb-1.5 text-[13px] font-bold uppercase tracking-wide text-muted-foreground">Purchase packages</div>
+      <div className="mb-1.5 text-[13px] font-bold text-muted-foreground">Purchase packages</div>
       {pkgsQ.isLoading ? (
         <Skeleton className="h-10 w-full" />
       ) : (
@@ -703,7 +740,7 @@ function ItemViewDialog({ token, id, canEdit, onClose }: { token: string; id: st
             <ItemPackages token={token} item={i} canEdit={canEdit} />
             <ItemBarcodes token={token} item={i} canEdit={canEdit} />
             <div>
-              <div className="mb-1.5 text-[13px] font-bold uppercase tracking-wide text-muted-foreground">Item history</div>
+              <div className="mb-1.5 text-[13px] font-bold text-muted-foreground">Item history</div>
               {events.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No changes recorded.</p>
               ) : (

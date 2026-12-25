@@ -3,26 +3,26 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { createColumnHelper } from '@tanstack/react-table';
-import { ClipboardCheck, Plus, TrendingDown } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ArrowRight, BarChart3, Boxes, PackageCheck, PackagePlus, ScrollText, Search, TrendingDown, type LucideIcon } from 'lucide-react';
 import type { StoreDashboard, StoreStockRow } from '@mb/shared';
 import { DataTable } from '@/components/shared/DataTable';
 import { EmptyState } from '@/components/shared/EmptyState';
-import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useStoreDashboard, useStoreStock } from '@/lib/store';
+import { useStoreDashboard, useStoreReceipts, useStoreStock } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import { ROUTES } from '@/utils/routes';
 import { canOpenStorePage } from '@/utils/storeAccess';
 import {
-  Card, DateRange, DemandStatusPill, ErrorBlock, FilterSelect, Kpi, Segmented, StorePage,
-  fd, num, plural, presetRange, qty, rs, titleCase, useStoreSession, type RangePreset,
+  Card, DateRange, ErrorBlock, FilterSelect, Pill, Segmented, StorePage,
+  fd, linkBtn, num, plural, presetRange, qty, rs, titleCase, useStoreSession, type RangePreset, type Tone,
 } from './parts';
 
 /**
- * Store Dashboard (design: "Store Dashboard"). Today's figures, what needs the
- * Store's attention (low stock, demand waiting), and a range section with
- * stock movement, consumption by item and item-wise balance. Values are batch
- * cost — what the stock actually cost — and never reach Finance.
+ * Store Dashboard (Figma: "1 · Dashboard" / "4 · Phone Home"). The day's main
+ * jobs as large buttons, what needs attention, today's figures and the latest
+ * receipts; below them a range section with stock movement, consumption by item
+ * and item-wise balance. Values are batch cost and never reach Finance.
  */
 
 type Tab = 'move' | 'cons' | 'bal';
@@ -135,105 +135,54 @@ export function StoreDashboardPage() {
     balCol.accessor('stockValue', { header: 'Value', meta: { align: 'center', mobile: 'figure' }, cell: (c) => <span className="whitespace-nowrap tabular-nums">{rs(c.getValue())}</span> }),
   ], []);
 
-  const actions = (
-    <>
-      {can('receive') && (
-        <Link href={ROUTES.STORE_RECEIVING} className={buttonVariants()}>
-          <Plus className="mr-1.5 h-4 w-4" />Receive Stock
-        </Link>
-      )}
-      {can('demand.review') && (
-        <Link href={ROUTES.STORE_APPROVAL} className={buttonVariants({ variant: 'outline' })}>
-          <ClipboardCheck className="mr-1.5 h-4 w-4" />Review demand
-        </Link>
-      )}
-    </>
-  );
-
   const rangeText = r.from === r.to ? fd(r.from) : `${fd(r.from)} – ${fd(r.to)}`;
+
+  const jobs: Job[] = [
+    ...(can('receive') ? [{ icon: PackagePlus, title: 'Receive stock', sub: 'A delivery has arrived', href: ROUTES.STORE_RECEIVING }] : []),
+    ...(can('demand.review') ? [{
+      icon: PackageCheck, title: 'Approve & issue', href: ROUTES.STORE_APPROVAL,
+      sub: d ? (d.pending.demands ? `${plural(d.pending.demands, 'demand')} waiting` : 'No demand is waiting') : 'Production demand',
+    }] : []),
+    { icon: Boxes, title: 'Check stock', sub: 'See what is in the store', href: ROUTES.STORE_STOCK },
+    { icon: ScrollText, title: 'Stock ledger', sub: 'What came in and went out', href: ROUTES.STORE_LEDGER },
+    { icon: BarChart3, title: 'Reports', sub: 'Print or download', href: ROUTES.STORE_REPORTS },
+  ].slice(0, 3);
 
   return (
     <StorePage
       session={session}
-      subtitle={<>Business date {fd(today)}</>}
+      title="What do you want to do?"
+      subtitle={longDate(today)}
       needs="reports"
-      actions={can('receive') || can('demand.review') ? actions : null}
+      actions={<ItemSearch />}
     >
-      {/* ── KPI tiles ─────────────────────────────────────────────────── */}
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+        {jobs.map((j, i) => <JobTile key={j.href} job={j} main={i === 0} />)}
+        <JobTile className="md:hidden" job={{ icon: Search, title: 'Find an item', sub: 'Name or code', href: ROUTES.STORE_ITEMS }} />
+      </div>
+
       {todayQ.isError ? (
         <ErrorBlock error={todayQ.error} onRetry={() => void todayQ.refetch()} />
-      ) : !d ? (
-        <div className="grid grid-cols-2 gap-3 min-[1100px]:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-[92px] rounded-2xl" />)}
-        </div>
       ) : (
-        <KpiGrid
-          d={d}
-          rejected={rangeQ.data?.rejected}
-          rangeText={rangeText}
-          open={open}
-        />
-      )}
-
-      {/* ── Attention cards ───────────────────────────────────────────── */}
-      {d && (
-        <div className="grid gap-3 min-[900px]:grid-cols-2">
-          <Card className="flex flex-col gap-2 px-4 py-3.5">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[15px] font-bold">Low stock</span>
-              {open(ROUTES.STORE_STOCK) && <Link href={ROUTES.STORE_STOCK} className="text-[13px] font-semibold text-primary hover:underline">Open stock</Link>}
-            </div>
-            {[...d.outOfStock, ...d.low].map((x) => (
-              <Link
-                key={x.id}
-                href={ledgerHref(x.id)}
-                className="flex items-center justify-between gap-2.5 rounded-xl bg-red-50 px-3 py-2.5 text-foreground transition-colors hover:bg-red-100 dark:bg-red-500/10 dark:hover:bg-red-500/15"
-              >
-                <span className="min-w-0">
-                  <b className="block truncate text-sm">{titleCase(x.name)}</b>
-                  <span className="text-xs text-muted-foreground">{x.itemNo} · reorder at {qty(x.minStock, x.baseUnit)}</span>
-                </span>
-                <span className="whitespace-nowrap text-sm font-extrabold tabular-nums text-red-700 dark:text-red-400">
-                  {x.availableQty <= 0 ? 'Out of stock' : qty(x.availableQty, x.baseUnit)}
-                </span>
-              </Link>
-            ))}
-            {!d.outOfStock.length && !d.low.length && (
-              <span className="text-[13.5px] text-muted-foreground">All active items are above their reorder level.</span>
-            )}
-          </Card>
-          <Card className="flex flex-col gap-2 px-4 py-3.5">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[15px] font-bold">Production demand waiting for Store</span>
-              {open(ROUTES.STORE_APPROVAL) && <Link href={ROUTES.STORE_APPROVAL} className="shrink-0 text-[13px] font-semibold text-primary hover:underline">Open queue</Link>}
-            </div>
-            {d.waiting.map((w) => {
-              const body = (
-                <>
-                  <span className="min-w-0">
-                    <b className="block font-mono text-sm font-medium">{w.demandNo}</b>
-                    <span className="text-xs text-muted-foreground">{plural(w.lines, 'item')} · needed by {fd(w.requiredDate)}</span>
-                  </span>
-                  <DemandStatusPill status={w.status} />
-                </>
-              );
-              const cls = 'flex items-center justify-between gap-2.5 rounded-xl border border-border px-3 py-2.5 text-foreground';
-              return open(ROUTES.STORE_APPROVAL) ? (
-                <Link key={w.id} href={ROUTES.STORE_APPROVAL} className={cn(cls, 'transition-colors hover:border-primary/50')}>{body}</Link>
-              ) : (
-                <div key={w.id} className={cls}>{body}</div>
-              );
-            })}
-            {!d.waiting.length && (
-              <span className="text-[13.5px] text-muted-foreground">Nothing waiting. All demand has been decided and issued.</span>
-            )}
-          </Card>
+        <div className="grid items-start gap-4 min-[1100px]:grid-cols-[minmax(0,1fr)_340px] min-[1100px]:gap-5">
+          {d ? <Attention d={d} today={today} open={open} canReceive={can('receive')} /> : <Skeleton className="h-80 rounded-2xl" />}
+          <div className="grid gap-4 min-[700px]:grid-cols-2 min-[1100px]:grid-cols-1 min-[1100px]:gap-5">
+            {d ? <Today d={d} /> : <Skeleton className="h-52 rounded-2xl" />}
+            <LatestReceipts token={token} href={can('receive') ? ROUTES.STORE_RECEIVING : undefined} />
+          </div>
         </div>
       )}
 
       {/* ── Range section ─────────────────────────────────────────────── */}
       <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-border px-3.5 py-3">
+        <div className="px-5 pt-5">
+          <h2 className="text-xl font-bold">Stock over time</h2>
+          <p className="text-sm text-muted-foreground">
+            {rangeText}
+            {rangeQ.data ? ` · ${rangeQ.data.rejected.lines ? `${plural(rangeQ.data.rejected.lines, 'demand line')} rejected` : 'no demand rejected'}` : ''}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-border px-5 py-4">
           <Segmented<Tab>
             value={tab}
             onChange={setTab}
@@ -257,7 +206,7 @@ export function StoreDashboardPage() {
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Search item…"
                 aria-label="Search item"
-                className="h-9 w-full min-w-0 rounded-lg border border-border bg-card px-2.5 text-[13.5px] text-foreground sm:w-[180px]"
+                className="h-11 w-full min-w-0 rounded-xl border border-border bg-card px-3.5 text-sm text-foreground sm:w-[180px]"
               />
             )}
           </div>
@@ -311,73 +260,168 @@ export function StoreDashboardPage() {
   );
 }
 
-function KpiGrid({ d, rejected, rangeText, open }: {
-  d: StoreDashboard;
-  rejected: StoreDashboard['rejected'] | undefined;
-  rangeText: string;
-  open: (href: string) => string | undefined;
-}) {
-  const remaining = d.stockValue - d.committedValue;
-  const names = (xs: Array<{ name: string }>, none: string) => (xs.length ? xs.map((x) => x.name).join(', ') : none);
+/** Friday, 25 December 2026 */
+function longDate(d: string): string {
+  if (!d) return '';
+  return new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
+/** Search that opens Store Items already filtered. */
+function ItemSearch() {
+  const router = useRouter();
+  const [q, setQ] = useState('');
   return (
-    <div className="grid grid-cols-2 gap-3 min-[1100px]:grid-cols-4">
-      <Kpi label="Total Store Items" value={String(d.itemsActive)} sub={`${d.itemsInactive} inactive`} href={open(ROUTES.STORE_ITEMS)} />
-      <Kpi
-        hero
-        label="Total Available Stock"
-        value={rs(d.stockValue)}
-        sub={`${plural(d.itemsInStock, 'item')} at cost · ${rs(remaining)} free after approved demand`}
-        href={open(ROUTES.STORE_STOCK)}
-      />
-      <Kpi
-        label="Today's Received Stock"
-        value={rs(d.receivedToday.amount)}
-        sub={`${plural(d.receivedToday.receipts, 'receipt')} · ${plural(d.receivedToday.lines, 'line')}`}
-        tone="good"
-        href={open(ROUTES.STORE_RECEIVING)}
-      />
-      <Kpi label="Today's Issued Stock" value={rs(d.issuedToday.value)} sub={`${plural(d.issuedToday.lines, 'line')} to Production`} href={open(ROUTES.STORE_APPROVAL)} />
-      <Kpi
-        label="Pending Production Demand"
-        value={plural(d.pending.lines, 'line')}
-        sub={`${plural(d.pending.demands, 'demand')} waiting for review`}
-        tone={d.pending.lines ? 'warn' : undefined}
-        href={open(ROUTES.STORE_APPROVAL)}
-      />
-      <Kpi
-        label="Approved Demand"
-        value={plural(d.approved.lines, 'line')}
-        sub={`${plural(d.approved.demands, 'demand')} ready to issue`}
-        tone="info"
-        href={open(ROUTES.STORE_APPROVAL)}
-      />
-      <Kpi
-        label="Rejected Demand"
-        value={rejected ? plural(rejected.lines, 'line') : '…'}
-        sub={rejected ? `${plural(rejected.demands, 'demand')} · ${rangeText}` : rangeText}
-        href={open(ROUTES.STORE_APPROVAL)}
-      />
-      <Kpi
-        label="Low Stock (not out)"
-        value={String(d.low.length)}
-        // "Low" here is low-but-not-zero; out-of-stock has its own card. Never
-        // claim everything is fine while items are out.
-        sub={d.low.length
-          ? names(d.low, '')
-          : d.outOfStock.length
-            ? `${d.outOfStock.length} out of stock →`
-            : 'All above reorder level'}
-        tone={d.low.length ? 'bad' : undefined}
-        href={open(ROUTES.STORE_STOCK)}
-      />
-      <Kpi
-        label="Out of Stock Items"
-        value={String(d.outOfStock.length)}
-        sub={names(d.outOfStock, 'Every active item has stock')}
-        tone={d.outOfStock.length ? 'bad' : undefined}
-        href={open(ROUTES.STORE_STOCK)}
-      />
-    </div>
+    <form
+      role="search"
+      className="relative hidden w-[340px] max-w-full md:block"
+      onSubmit={(e) => { e.preventDefault(); router.push(`${ROUTES.STORE_ITEMS}${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`); }}
+    >
+      <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+      <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find an item by name or code" aria-label="Find an item"
+        className="h-12 w-full rounded-xl border border-border bg-card pl-12 pr-4 text-[15px] text-foreground" />
+    </form>
+  );
+}
+
+interface Job { icon: LucideIcon; title: string; sub: string; href: string }
+
+function JobTile({ job, main, className }: { job: Job; main?: boolean; className?: string }) {
+  const Icon = job.icon;
+  return (
+    <Link
+      href={job.href}
+      className={cn(
+        'flex h-32 min-w-0 flex-col justify-between rounded-[18px] border p-4 transition-colors md:h-40 md:p-5',
+        main ? 'border-primary bg-primary text-primary-foreground hover:bg-primary/90' : 'border-border bg-card text-foreground hover:border-primary/50',
+        className,
+      )}
+    >
+      <span className="flex items-start justify-between">
+        <Icon aria-hidden className={cn('size-7 md:size-8', !main && 'text-primary')} />
+        <ArrowRight aria-hidden className={cn('hidden size-5 md:block', !main && 'text-muted-foreground')} />
+      </span>
+      <span className="min-w-0">
+        <b className="block truncate text-[17px] leading-tight md:text-xl">{job.title}</b>
+        <span className={cn('mt-0.5 block truncate text-[13px] md:text-sm', main ? 'opacity-90' : 'text-muted-foreground')}>{job.sub}</span>
+      </span>
+    </Link>
+  );
+}
+
+/** Rows shown before "Show all". */
+const FEW = 5;
+
+/** One list of what is waiting: demand first, then finished and low items. */
+function Attention({ d, today, open, canReceive }: {
+  d: StoreDashboard;
+  today: string;
+  open: (href: string) => string | undefined;
+  canReceive: boolean;
+}) {
+  const [all, setAll] = useState(false);
+  const approval = open(ROUTES.STORE_APPROVAL);
+  const oldest = d.waiting.filter((w) => w.status === 'pending_review').map((w) => w.requiredDate).sort()[0];
+  const itemLink = (id: string) => (canReceive
+    ? { href: `${ROUTES.STORE_RECEIVING}?item=${id}`, action: 'Receive' }
+    : { href: ledgerHref(id), action: 'Open' });
+
+  const rows: Array<{ key: string; tone: Tone; tag: string; title: string; sub: string; href?: string; action: string }> = [
+    ...(d.pending.demands ? [{
+      key: 'pending', tone: 'amber' as const, tag: 'Waiting', title: `${plural(d.pending.demands, 'demand')} from Production`,
+      sub: oldest ? (oldest < today ? `Oldest one was needed by ${fd(oldest)}` : `First one is needed by ${fd(oldest)}`) : `${plural(d.pending.lines, 'line')} to decide`,
+      href: approval, action: 'Review',
+    }] : []),
+    ...(d.approved.demands ? [{
+      key: 'approved', tone: 'blue' as const, tag: 'Ready', title: `${plural(d.approved.demands, 'demand')} ready to issue`,
+      sub: `${plural(d.approved.lines, 'approved line')}, ${rs(d.committedValue)}`, href: approval, action: 'Issue',
+    }] : []),
+    ...d.outOfStock.map((x) => ({
+      key: x.id, tone: 'red' as const, tag: 'Out', title: `${titleCase(x.name)} has finished`, sub: `The low level is ${qty(x.minStock, x.baseUnit)}`, ...itemLink(x.id),
+    })),
+    ...d.low.map((x) => ({
+      key: x.id, tone: 'amber' as const, tag: 'Low', title: `${titleCase(x.name)} is running low`,
+      sub: `${qty(x.availableQty, x.baseUnit)} left. The low level is ${qty(x.minStock, x.baseUnit)}`, ...itemLink(x.id),
+    })),
+  ];
+  const shown = all ? rows : rows.slice(0, FEW);
+
+  return (
+    <Card className="p-5">
+      <h2 className="text-xl font-bold">Needs your attention</h2>
+      {rows.length === 0 && <p className="pt-3 text-[15px] text-muted-foreground">Nothing is waiting, and no item is low.</p>}
+      <ul className="divide-y divide-border">
+        {shown.map((x) => (
+          <li key={x.key} className="flex items-center gap-3 py-3.5 sm:gap-4">
+            <span className="w-[74px] shrink-0 sm:w-[84px]"><Pill tone={x.tone}>{x.tag}</Pill></span>
+            <span className="min-w-0 flex-1">
+              <b className="block text-base leading-snug">{x.title}</b>
+              <span className="block text-sm text-muted-foreground">{x.sub}</span>
+            </span>
+            {x.href && <Link href={x.href} aria-label={`${x.action}: ${x.title}`} className={linkBtn('outline', 'shrink-0 max-sm:px-3')}>{x.action}</Link>}
+          </li>
+        ))}
+      </ul>
+      {rows.length > FEW && (
+        <button type="button" onClick={() => setAll(!all)} className="min-h-11 text-[15px] font-bold text-primary hover:underline">
+          {all ? 'Show fewer' : `Show all ${rows.length}`}
+        </button>
+      )}
+    </Card>
+  );
+}
+
+function Today({ d }: { d: StoreDashboard }) {
+  const facts: Array<[string, string]> = [
+    ['Received', rs(d.receivedToday.amount)],
+    ['Issued to Production', rs(d.issuedToday.value)],
+    ['Stock value now', rs(d.stockValue)],
+    ['Free after approved demand', rs(d.stockValue - d.committedValue)],
+    ['Items in store', `${d.itemsInStock} of ${d.itemsActive}`],
+  ];
+  return (
+    <Card className="p-5">
+      <h2 className="text-xl font-bold">Today</h2>
+      <dl className="divide-y divide-border">
+        {facts.map(([k, v]) => (
+          <div key={k} className="flex items-baseline justify-between gap-3 py-3 last:pb-0">
+            <dt className="text-[15px] text-muted-foreground">{k}</dt>
+            <dd className="whitespace-nowrap text-[17px] font-bold tabular-nums">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </Card>
+  );
+}
+
+function LatestReceipts({ token, href }: { token: string; href?: string }) {
+  const q = useStoreReceipts(token, { limit: 3 });
+  const rows = q.data?.rows ?? [];
+  return (
+    <Card className="p-5">
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 className="text-xl font-bold">Latest receipts</h2>
+        {href && <Link href={href} className="text-sm font-bold text-primary hover:underline">Open</Link>}
+      </div>
+      {q.isError ? (
+        <p className="pt-3 text-sm text-muted-foreground">Could not load the receipts.</p>
+      ) : q.isLoading ? (
+        <Skeleton className="mt-3 h-24" />
+      ) : rows.length === 0 ? (
+        <p className="pt-3 text-[15px] text-muted-foreground">No receipts yet.</p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {rows.map((r) => (
+            <li key={r.id} className="flex items-center justify-between gap-3 py-3 last:pb-0">
+              <span className="min-w-0">
+                <b className="block truncate text-[15px]">{r.supplierName}</b>
+                <span className="text-[13px] text-muted-foreground">{plural(r.lines.length, 'item')}, {fd(r.receiptDate)}</span>
+              </span>
+              <b className="whitespace-nowrap text-[15px] tabular-nums">{rs(r.totalAmount)}</b>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }
 
@@ -391,7 +435,7 @@ function MovementTable({ rows, period }: { rows: StoreDashboard['movement'] | un
   }
   const max = Math.max(1, ...rows.map((m) => Math.max(m.received, m.issued)));
   const tot = rows.reduce((a, m) => ({ rec: a.rec + m.received, iss: a.iss + m.issued, adj: a.adj + m.adjusted }), { rec: 0, iss: 0, adj: 0 });
-  const th = 'px-3.5 py-2.5 text-[11.5px] font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap';
+  const th = 'px-3.5 py-2.5 text-[13px] font-semibold text-muted-foreground whitespace-nowrap';
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[640px] border-collapse text-[13.5px]">
@@ -418,7 +462,7 @@ function MovementTable({ rows, period }: { rows: StoreDashboard['movement'] | un
             </tr>
           )}
           <tr className="border-t-2 border-border bg-muted/50">
-            <td className="px-3.5 py-2.5 text-[11.5px] font-bold uppercase tracking-wider text-muted-foreground">Total</td>
+            <td className="px-3.5 py-2.5 text-[13px] font-bold text-muted-foreground">Total</td>
             <td className="px-3.5 py-2.5 font-extrabold tabular-nums">{rs(tot.rec)}</td>
             <td className="px-3.5 py-2.5 font-extrabold tabular-nums">{rs(tot.iss)}</td>
             <td className="px-3.5 py-2.5 text-center font-extrabold tabular-nums">{signedRs(tot.adj)}</td>

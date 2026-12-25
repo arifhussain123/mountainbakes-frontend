@@ -58,10 +58,30 @@ export type NavItem = {
   children?: NavItem[];
   /** Any path starting with this keeps the sub-list open, listed there or not. */
   childPrefix?: string;
+  /** Heading this item sits under; shown once, above the first item that names it. */
+  section?: string;
+  /** A shorter label for the phone's bottom bar. */
+  short?: string;
 };
 
-/** Dry Items Store keeper. Ordered the way a day runs: receive, review demand, issue, check stock. */
+const DAILY = 'Daily work';
+const RECORDS = 'Records';
+
+/** Dry Items Store keeper: the day's work first, then the records. */
 export const STORE_NAV: NavItem[] = [
+  { label: 'Dashboard',           href: ROUTES.STORE_DASHBOARD, icon: LayoutDashboard, section: DAILY, short: 'Home' },
+  { label: 'New Stock Receiving', href: ROUTES.STORE_RECEIVING, icon: PackagePlus,     section: DAILY, short: 'Receive' },
+  { label: 'Approval & Issue',    href: ROUTES.STORE_APPROVAL,  icon: PackageCheck,    section: DAILY, short: 'Approve' },
+  { label: 'Store Stock',         href: ROUTES.STORE_STOCK,     icon: Boxes,           section: DAILY, short: 'Stock' },
+  { label: 'Store Items',         href: ROUTES.STORE_ITEMS,     icon: Package,         section: RECORDS },
+  { label: 'Price Control',       href: ROUTES.STORE_PRICES,    icon: Tag,             section: RECORDS },
+  { label: 'Stock Ledger',        href: ROUTES.STORE_LEDGER,    icon: ScrollText,      section: RECORDS },
+  { label: 'Reports',             href: ROUTES.STORE_REPORTS,   icon: BarChart3,       section: RECORDS },
+  { label: 'Queries',             href: ROUTES.STORE_QUERIES,   icon: Headset,         section: RECORDS },
+];
+
+/** Every Store page, in the order the owner listed them for the drawer's sub-list (2026-12-25). */
+const STORE_PAGES: NavItem[] = [
   { label: 'Dashboard',           href: ROUTES.STORE_DASHBOARD, icon: LayoutDashboard },
   { label: 'Store Items',         href: ROUTES.STORE_ITEMS,     icon: Package },
   { label: 'Price Control',       href: ROUTES.STORE_PRICES,    icon: Tag },
@@ -71,14 +91,12 @@ export const STORE_NAV: NavItem[] = [
   { label: 'Stock Ledger',        href: ROUTES.STORE_LEDGER,    icon: ScrollText },
   { label: 'Reports',             href: ROUTES.STORE_REPORTS,   icon: BarChart3 },
   { label: 'Queries',             href: ROUTES.STORE_QUERIES,   icon: Headset },
+  { label: 'Accounts',            href: ROUTES.STORE_ACCOUNTS,  icon: Users },
+  { label: 'Settings',            href: ROUTES.STORE_SETTINGS,  icon: Settings },
 ];
 
-/** Every Store page, in the order the drawer's sub-list shows them. */
-const STORE_PAGES: NavItem[] = [
-  ...STORE_NAV,
-  { label: 'Accounts', href: ROUTES.STORE_ACCOUNTS, icon: Users },
-  { label: 'Settings', href: ROUTES.STORE_SETTINGS, icon: Settings },
-];
+/** Is this one of the Dry Items Store's pages? (Production's demand page is not.) */
+export const isStorePath = (pathname: string): boolean => normalizePath(pathname).startsWith('/store-');
 
 /** "Dry Items Store" for a role that has other work too: only the pages it may open. */
 const storeGroup = (role: UserRole): NavItem => ({

@@ -78,7 +78,7 @@ function TabBar<T extends string>({ value, onChange, tabs }: {
   tabs: Array<{ value: T; label: string; count?: number }>;
 }) {
   return (
-    <div role="tablist" className="flex gap-0.5 overflow-x-auto overflow-y-hidden border-b border-border">
+    <div role="tablist" className="flex gap-2 overflow-x-auto overflow-y-hidden">
       {tabs.map((t) => {
         const on = t.value === value;
         return (
@@ -89,13 +89,13 @@ function TabBar<T extends string>({ value, onChange, tabs }: {
             aria-selected={on}
             onClick={() => onChange(t.value)}
             className={cn(
-              'flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 text-sm transition-colors',
-              on ? 'font-bold text-foreground shadow-[inset_0_-3px_0_var(--primary)]' : 'font-medium text-muted-foreground hover:text-foreground',
+              'flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-bold transition-colors',
+              on ? 'border-foreground bg-foreground text-background' : 'border-border bg-card text-foreground hover:border-primary/50',
             )}
           >
             {t.label}
             {t.count !== undefined ? (
-              <span className={cn('min-w-5 rounded-full px-1.5 py-px text-center text-xs font-bold tabular-nums', on ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground')}>
+              <span className={cn('min-w-5 rounded-full px-1.5 py-px text-center text-xs font-bold tabular-nums', on ? 'bg-background/20 text-background' : 'bg-muted text-muted-foreground')}>
                 {t.count}
               </span>
             ) : null}
@@ -154,7 +154,7 @@ export function StoreQueriesPage() {
             onChange={(e) => { setSearch(e.target.value); setPages(1); }}
             placeholder={isAdmin ? 'Search query ID, subject or name…' : 'Search query ID or subject…'}
             aria-label="Search queries"
-            className={cn(inputCls(), 'pl-9')}
+            className={cn(inputCls(), 'pl-9 store:pl-10')}
           />
         </div>
         {isAdmin && (
@@ -189,7 +189,7 @@ export function StoreQueriesPage() {
         />
       ) : (
         <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
-          <div className="hidden grid-cols-[110px_minmax(0,1fr)_150px_160px_100px_110px] gap-3 border-b border-border bg-muted/40 px-4 py-2 text-[11.5px] font-semibold uppercase tracking-wide text-muted-foreground lg:grid">
+          <div className="hidden grid-cols-[110px_minmax(0,1fr)_150px_160px_100px_110px] gap-3 border-b border-border bg-muted/40 px-4 py-2 text-[13px] font-semibold text-muted-foreground lg:grid">
             <span>Query ID</span><span>Subject</span><span>Related</span><span>Raised by</span><span>Date</span><span>Status</span>
           </div>
           <ul>

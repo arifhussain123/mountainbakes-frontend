@@ -213,7 +213,7 @@ export function StoreLedgerPage() {
 function Stat({ k, v, className }: { k: string; v: string; className?: string }) {
   return (
     <div className="min-w-0 rounded-xl bg-muted/50 px-3 py-2.5">
-      <div className="text-[11.5px] font-semibold uppercase tracking-wide text-muted-foreground">{k}</div>
+      <div className="text-[13px] font-semibold text-muted-foreground">{k}</div>
       <div className={cn('truncate text-lg font-extrabold tabular-nums', className)} title={v}>{v}</div>
     </div>
   );
@@ -232,7 +232,7 @@ function Movements({ ledgerQ, unit, today, range, onRange, type, onType }: {
 }) {
   const L = ledgerQ.data;
   const shown = (L?.rows ?? []).filter((x) => !type || x.type === type);
-  const th = 'px-3 py-2.5 text-[11.5px] font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap';
+  const th = 'px-3 py-2.5 text-[13px] font-semibold text-muted-foreground whitespace-nowrap';
   const td = 'px-3 py-2.5';
   return (
     <div className="flex flex-col gap-2.5">
@@ -273,7 +273,7 @@ function Movements({ ledgerQ, unit, today, range, onRange, type, onType }: {
               ) : (
                 <>
                   <tr className="bg-muted/50">
-                    <td colSpan={6} className={cn(td, 'text-[11.5px] font-semibold uppercase tracking-wider text-muted-foreground')}>
+                    <td colSpan={6} className={cn(td, 'text-[13px] font-semibold text-muted-foreground')}>
                       Opening balance on {fd(range.from)}
                     </td>
                     <td className={cn(td, 'whitespace-nowrap text-center font-bold tabular-nums')}>{qty(L.opening, unit)}</td>
@@ -297,7 +297,7 @@ function Movements({ ledgerQ, unit, today, range, onRange, type, onType }: {
                     </tr>
                   )}
                   <tr className="border-t-2 border-border bg-muted/50">
-                    <td colSpan={4} className={cn(td, 'text-[11.5px] font-bold uppercase tracking-wider text-muted-foreground')}>
+                    <td colSpan={4} className={cn(td, 'text-[13px] font-bold text-muted-foreground')}>
                       Closing balance on {fd(range.to)}
                     </td>
                     <td className={cn(td, 'whitespace-nowrap text-center font-bold tabular-nums text-emerald-700 dark:text-emerald-400')}>{qty(L.totalIn, unit)}</td>
@@ -362,7 +362,7 @@ function Batches({ batches, loading, unit, today }: { batches: StoreBatch[] | un
       header: 'Received qty',
       meta: { align: 'center', mobile: 'figure' },
       cell: (c) => <span className="whitespace-nowrap tabular-nums">{num(c.getValue())}</span>,
-      footer: () => <span className="text-[11.5px] font-bold uppercase tracking-wider text-muted-foreground">Total</span>,
+      footer: () => <span className="text-[13px] font-bold text-muted-foreground">Total</span>,
     }),
     bCol.accessor('remainingQty', {
       header: 'Remaining',
@@ -460,7 +460,7 @@ function History({ h, unit, canOpenApproval }: {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] border-collapse text-[13px]">
               <thead>
-                <tr className="text-[11.5px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <tr className="text-[13px] font-semibold text-muted-foreground">
                   <th className="px-2.5 py-2 text-left">Demand</th>
                   <th className="px-2.5 py-2 text-left">Date</th>
                   <th className="px-2.5 py-2 text-center">Requested</th>

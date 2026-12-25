@@ -38,13 +38,16 @@ export function BottomNav() {
 
   const primary = getPrimaryNavItems(user.role);
 
+  // The Store keeper has a plain bar: no raised circle, no rounded top.
+  const flat = user.role === 'store_user';
+
   // Any screen not on the bar counts as "inside More", so the More tab stays lit
   // rather than leaving no tab active at all.
   const moreActive = !primary.some((item) => isNavItemActive(pathname, item.href));
 
   return (
     <nav
-      className="no-print md:hidden fixed bottom-0 inset-x-0 z-40 rounded-t-[30px] bg-card px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-6px_24px_rgba(60,40,30,0.08)] dark:border-t dark:shadow-[0_-6px_24px_rgba(0,0,0,0.35)]"
+      className="mb-bottom-nav no-print md:hidden fixed bottom-0 inset-x-0 z-40 rounded-t-[30px] bg-card px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-6px_24px_rgba(60,40,30,0.08)] dark:border-t dark:shadow-[0_-6px_24px_rgba(0,0,0,0.35)] nav-store:rounded-none nav-store:border-t nav-store:border-border nav-store:shadow-none"
       aria-label="Primary"
     >
       <div className="flex items-stretch">
@@ -52,7 +55,8 @@ export function BottomNav() {
           <NavTab
             key={item.href}
             icon={item.icon}
-            label={item.label}
+            label={item.short ?? item.label}
+            flat={flat}
             active={isNavItemActive(pathname, item.href)}
             href={item.href}
           />
@@ -61,6 +65,7 @@ export function BottomNav() {
         <NavTab
           icon={MoreHorizontal}
           label="More"
+          flat={flat}
           active={moreActive}
           onClick={() => setSidebarOpen(true)}
           ariaLabel="More navigation"
@@ -76,6 +81,7 @@ function NavTab({
   icon: Icon,
   label,
   active,
+  flat,
   href,
   onClick,
   ariaLabel,
@@ -84,6 +90,7 @@ function NavTab({
   icon: ElementType;
   label: string;
   active: boolean;
+  flat: boolean;
   href?: string;
   onClick?: () => void;
   ariaLabel?: string;
@@ -91,7 +98,9 @@ function NavTab({
 }) {
   const className = cn(
     'flex min-w-0 flex-1 basis-0 flex-col items-center justify-start px-0.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset rounded-2xl',
-    active
+    flat
+      ? cn('gap-1.5 pt-3 text-xs font-bold', active ? 'text-primary' : 'text-muted-foreground')
+      : active
       ? 'gap-2 text-[13.5px] font-bold text-primary'
       : 'gap-[7px] pt-3.5 text-[13px] font-medium text-[#7A685C] dark:text-muted-foreground'
   );
@@ -100,12 +109,12 @@ function NavTab({
       <span
         className={cn(
           'flex flex-shrink-0 items-center justify-center',
-          active
+          active && !flat
             ? '-mt-[30px] size-[68px] rounded-full border-[5px] border-card bg-primary bg-[image:var(--mb-primary-grad)] text-primary-foreground shadow-[0_10px_20px_color-mix(in_oklab,var(--primary)_35%,transparent)]'
             : 'size-[26px]'
         )}
       >
-        <Icon className={active ? 'size-7' : 'size-[23px]'} strokeWidth={1.9} />
+        <Icon className={active && !flat ? 'size-7' : 'size-[23px]'} strokeWidth={1.9} />
       </span>
       <span className="max-w-full truncate leading-none">{label}</span>
     </>

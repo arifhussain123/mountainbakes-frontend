@@ -183,7 +183,7 @@ function PoCreateDialog({ token, onClose }: { token: string; onClose: () => void
 
         <div className="mt-1 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[13px] font-bold uppercase tracking-wide text-muted-foreground">Lines</span>
+            <span className="text-[13px] font-bold text-muted-foreground">Lines</span>
             <Button size="sm" variant="outline" onClick={addLine}><Plus className="mr-1 h-3.5 w-3.5" />Add line</Button>
           </div>
           {lines.map((l, idx) => {
@@ -279,7 +279,7 @@ function PoDetailDialog({ token, id, canWrite, onClose }: { token: string; id: s
             </div>
 
             <div className="divide-y overflow-hidden rounded-lg border">
-              <div className="grid grid-cols-[2fr_1fr_1fr_1fr] gap-2 bg-muted/40 px-3 py-2 text-[11.5px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <div className="grid grid-cols-[2fr_1fr_1fr_1fr] gap-2 bg-muted/40 px-3 py-2 text-[13px] font-semibold text-muted-foreground">
                 <span>Item</span><span className="text-right">Qty</span><span className="text-right">Price</span><span className="text-right">Total</span>
               </div>
               {(po.lines ?? []).map((l) => (

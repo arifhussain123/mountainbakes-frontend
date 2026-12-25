@@ -1,4 +1,5 @@
 import { Sidebar } from '@/components/layout/Sidebar';
+import { StoreTheme } from '@/components/layout/StoreTheme';
 import { Topbar } from '@/components/layout/Topbar';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { RealtimeBridge } from '@/components/layout/RealtimeBridge';
@@ -41,6 +42,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           {/* `mb-canvas`: on a phone in light mode, the redesign's lavender
               canvas with its two faint glows (globals.css). Nothing at md+. */}
           <div className="mb-canvas flex h-screen overflow-hidden bg-background supports-[height:100dvh]:h-dvh">
+            <StoreTheme />
             <RealtimeBridge />
             <LoginHistoryBridge />
             <PushNotifications />
