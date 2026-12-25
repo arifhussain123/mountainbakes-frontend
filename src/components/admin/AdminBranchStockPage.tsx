@@ -382,8 +382,8 @@ export function AdminBranchStockPage() {
         <div className="space-y-1">
           <Label htmlFor="stock-date">Business date</Label>
           {/* Past dates are editable too — a correction is filed against the day it
-              belongs to. An Opening edit lands on the day BEFORE this one, and the
-              API refuses it if that day has been formally closed. */}
+              belongs to. An Opening edit lands on the day BEFORE this one, even
+              if that day has been closed: Admin can correct any day. */}
           <Input
             id="stock-date"
             type="date"
