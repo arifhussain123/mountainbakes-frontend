@@ -1,10 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { AlertTriangle, Lock, RotateCw } from 'lucide-react';
-import type { StoreAction, StoreDemandStatus, StoreFeatureKey, StoreMe } from '@mb/shared';
+import type { StoreAction, StoreDemandStatus, StoreMe } from '@mb/shared';
 import { STORE_DEMAND_STATUS_LABELS, STORE_STOCK_STATUS_LABEL, STORE_STOCK_STATUS_TONE, storeStockStatus } from '@mb/shared';
 import { useAuth } from '@/hooks/useAuth';
 import { useStoreMe } from '@/lib/store';
@@ -12,8 +11,6 @@ import { ApiError } from '@/lib/api/client';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import { ROUTES, normalizePath } from '@/utils/routes';
-import { canOpenStorePage } from '@/utils/storeAccess';
 
 export { ConfirmDialog } from '@/components/purchasing/parts';
 
@@ -143,64 +140,8 @@ export function stockTone(status: string, available: number, minStock: number): 
 
 // ── Layout pieces ────────────────────────────────────────────────────────────
 
-const STORE_TABS: Array<[string, string]> = [
-  [ROUTES.STORE_DASHBOARD, 'Dashboard'],
-  [ROUTES.STORE_ITEMS, 'Store Items'],
-  [ROUTES.STORE_PRICES, 'Price Control'],
-  [ROUTES.STORE_RECEIVING, 'New Stock Receiving'],
-  [ROUTES.STORE_SUPPLIERS, 'Suppliers'],
-  [ROUTES.STORE_PURCHASE_ORDERS, 'Purchase Orders'],
-  [ROUTES.STORE_STOCK, 'Store Stock'],
-  [ROUTES.STORE_APPROVAL, 'Approval & Issue'],
-  [ROUTES.STORE_LEDGER, 'Stock Ledger'],
-  [ROUTES.STORE_REPORTS, 'Reports'],
-  [ROUTES.STORE_QUERIES, 'Queries'],
-  [ROUTES.STORE_ACCOUNTS, 'Accounts'],
-  [ROUTES.STORE_SETTINGS, 'Settings'],
-];
-
-/** Tabs that only appear when their store feature flag is on (Phase 2+). */
-const TAB_FEATURE: Record<string, StoreFeatureKey> = {
-  [ROUTES.STORE_SUPPLIERS]: 'suppliers',
-  [ROUTES.STORE_PURCHASE_ORDERS]: 'purchase_orders',
-};
-
 /**
- * The Store's own page tabs (the design's pill row). A Store keeper has them
- * in the sidebar, so on a wide screen they are hidden for that role; Admin and
- * Finance reach the Store from one sidebar entry and move inside it here.
- */
-export function StoreTabs({ role, features }: { role: string; features?: Record<string, boolean> }) {
-  const path = normalizePath(usePathname() ?? '');
-  const tabs = STORE_TABS.filter(([href]) => {
-    if (!canOpenStorePage(role, href)) return false;
-    const flag = TAB_FEATURE[href];
-    return !flag || Boolean(features?.[flag]);
-  });
-  return (
-    <nav aria-label="Dry Items Store" className={cn('-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1', role === 'store_user' && 'lg:hidden')}>
-      {tabs.map(([href, label]) => {
-        const on = path === href;
-        return (
-          <Link
-            key={href}
-            href={href}
-            aria-current={on ? 'page' : undefined}
-            className={cn(
-              'flex h-9 shrink-0 items-center whitespace-nowrap rounded-full border px-3 text-[13px] transition-colors',
-              on ? 'border-secondary bg-secondary font-semibold text-secondary-foreground' : 'border-border bg-card text-foreground hover:border-primary/50',
-            )}
-          >
-            {label}
-          </Link>
-        );
-      })}
-    </nav>
-  );
-}
-
-/**
- * Store page frame: the Store tabs, a subtitle with the store id, the page's
+ * Store page frame: a subtitle with the store id, the page's
  * actions on the right, and a loading / no-access state while /me resolves.
  */
 export function StorePage({
@@ -217,10 +158,9 @@ export function StorePage({
   needs?: StoreAction;
   children: ReactNode;
 }) {
-  const { me, role } = session;
+  const { me } = session;
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <StoreTabs role={role} features={me.data?.features} />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <p className="min-w-0 text-sm text-muted-foreground">
           {me.data ? <span className="font-medium text-foreground">{me.data.store.storeCode}</span> : null}
