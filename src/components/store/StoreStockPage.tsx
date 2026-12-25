@@ -286,7 +286,7 @@ export function StoreStockPage() {
           />
           {!stockQ.isLoading && (
             <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl bg-muted/60 px-4 py-2.5 text-sm">
-              <span className="text-[12px] font-bold uppercase tracking-wider text-muted-foreground">{plural(rows.length, 'item')} · stock value at cost</span>
+              <span className="text-[12px] font-bold text-muted-foreground">{plural(rows.length, 'item')} · stock value at cost</span>
               <span className="font-extrabold tabular-nums">{rs(value)}</span>
             </div>
           )}

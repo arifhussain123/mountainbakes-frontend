@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { AlertTriangle, Lock, RotateCw } from 'lucide-react';
 import type { StoreAction, StoreDemandStatus, StoreMe } from '@mb/shared';
@@ -8,7 +9,8 @@ import { STORE_DEMAND_STATUS_LABELS, STORE_STOCK_STATUS_LABEL, STORE_STOCK_STATU
 import { useAuth } from '@/hooks/useAuth';
 import { useStoreMe } from '@/lib/store';
 import { ApiError } from '@/lib/api/client';
-import { Button } from '@/components/ui/button';
+import { getPageTitle } from '@/utils/pageTitles';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
@@ -106,7 +108,7 @@ const TONES: Record<Tone, string> = {
 
 export function Pill({ tone, children, className }: { tone: Tone; children: ReactNode; className?: string }) {
   return (
-    <span className={cn('inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold', TONES[tone], className)}>
+    <span className={cn('inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold store:px-3 store:py-1 store:text-[13px] store:font-bold', TONES[tone], className)}>
       {children}
     </span>
   );
@@ -140,18 +142,25 @@ export function stockTone(status: string, available: number, minStock: number): 
 
 // ── Layout pieces ────────────────────────────────────────────────────────────
 
+/** A link that looks like a button, at the Store's button size. */
+export const linkBtn = (variant: 'default' | 'outline' = 'default', className?: string) =>
+  cn(buttonVariants({ variant }), 'h-11 rounded-xl px-4 font-semibold max-md:rounded-xl', variant === 'outline' && 'bg-card text-foreground max-md:shadow-none', className);
+
 /**
- * Store page frame: a subtitle with the store id, the page's
+ * Store page frame: the page's heading and one line about it, the page's
  * actions on the right, and a loading / no-access state while /me resolves.
  */
 export function StorePage({
   session,
+  title,
   subtitle,
   actions,
   needs = 'view',
   children,
 }: {
   session: StoreSession;
+  /** The page's heading; its name in the menu when left out. */
+  title?: string;
   subtitle: ReactNode;
   actions?: ReactNode;
   /** The action this page is for; without it the page says so instead of 403-ing every call. */
@@ -159,14 +168,14 @@ export function StorePage({
   children: ReactNode;
 }) {
   const { me } = session;
+  const name = getPageTitle(usePathname());
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-4 store:gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <p className="min-w-0 text-sm text-muted-foreground">
-          {me.data ? <span className="font-medium text-foreground">{me.data.store.storeCode}</span> : null}
-          {me.data ? ' · ' : null}
-          {subtitle}
-        </p>
+        <div className="min-w-0">
+          <h1 className="store-title text-2xl font-extrabold leading-tight tracking-tight sm:text-[28px]">{title ?? name}</h1>
+          <p className="mt-1 max-w-[75ch] text-[15px] text-muted-foreground">{subtitle}</p>
+        </div>
         {actions && me.data?.can[needs] ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
       </div>
       {me.isLoading ? (
@@ -217,8 +226,8 @@ export function Card({ className, children }: { className?: string; children: Re
 export function CardHead({ title, right, className }: { title: ReactNode; right?: ReactNode; className?: string }) {
   return (
     // Phone (light): a plain H3 heading on the card, no rule (mb-head).
-    <div className={cn('mb-head flex items-center justify-between gap-3 border-b border-border px-4 py-3', className)}>
-      <span className="mb-head-title text-[13px] font-bold uppercase tracking-wide text-muted-foreground">{title}</span>
+    <div className={cn('mb-head flex items-center justify-between gap-3 border-b border-border px-4 py-3 store:border-b-0 store:px-5 store:pb-1 store:pt-5', className)}>
+      <span className="mb-head-title text-[13px] font-bold uppercase tracking-wide text-muted-foreground store:text-xl store:normal-case store:tracking-normal store:text-foreground">{title}</span>
       {right}
     </div>
   );
@@ -233,7 +242,7 @@ export function Kpi({ label, value, sub, tone, href, hero }: {
   const color = tone === 'good' ? 'text-emerald-700 dark:text-emerald-400' : tone === 'warn' ? 'text-amber-700 dark:text-amber-400' : tone === 'bad' ? 'text-red-700 dark:text-red-400' : tone === 'info' ? 'text-blue-800 dark:text-blue-300' : 'text-foreground';
   const body = (
     <>
-      <span className="text-[11.5px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</span>
+      <span className="text-[11.5px] font-semibold uppercase tracking-wider text-muted-foreground store:text-sm store:normal-case store:tracking-normal">{label}</span>
       <span className={cn('truncate text-lg font-extrabold tabular-nums tracking-tight sm:text-[23px]', color)}>{value}</span>
       {sub ? <span className="text-[12.5px] leading-snug text-muted-foreground">{sub}</span> : null}
     </>
@@ -255,7 +264,7 @@ export function Segmented<T extends string>({ value, options, onChange, classNam
   className?: string;
 }) {
   return (
-    <div role="tablist" className={cn('inline-flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-muted p-0.5 max-md:rounded-2xl max-md:p-1', className)}>
+    <div role="tablist" className={cn('inline-flex max-w-full gap-0.5 overflow-x-auto rounded-lg bg-muted p-0.5 max-md:rounded-2xl max-md:p-1 store:gap-2 store:rounded-none store:bg-transparent store:p-0', className)}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -264,8 +273,10 @@ export function Segmented<T extends string>({ value, options, onChange, classNam
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'h-8 shrink-0 whitespace-nowrap rounded-md px-3 text-[13px] font-medium transition-colors',
-            value === o.value ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+            'h-8 shrink-0 whitespace-nowrap rounded-md px-3 text-[13px] font-medium transition-colors store:h-10 store:rounded-full store:border store:px-4 store:text-sm store:font-bold',
+            value === o.value
+              ? 'bg-card text-foreground shadow-sm store:border-foreground store:bg-foreground store:text-background store:shadow-none'
+              : 'text-muted-foreground hover:text-foreground store:border-border store:bg-card store:text-foreground',
           )}
         >
           {o.label}
@@ -279,7 +290,7 @@ export function Segmented<T extends string>({ value, options, onChange, classNam
 export function Fact({ k, v, className }: { k: string; v: ReactNode; className?: string }) {
   return (
     <div className={cn('min-w-0', className)}>
-      <div className="text-[11.5px] font-semibold uppercase tracking-wide text-muted-foreground">{k}</div>
+      <div className="text-[11.5px] font-semibold uppercase tracking-wide text-muted-foreground store:text-[13px] store:normal-case store:tracking-normal">{k}</div>
       <div className="truncate text-sm font-medium tabular-nums">{v}</div>
     </div>
   );
@@ -312,7 +323,7 @@ export function DateRange({ today, from, to, preset, onChange, presets = true }:
     const r = presetRange(p, today);
     onChange(r ? { ...r, preset: p } : { from, to, preset: 'custom' });
   };
-  const input = 'h-9 rounded-lg border border-border bg-card px-2 text-[13px] tabular-nums';
+  const input = 'h-9 rounded-lg border border-border bg-card px-2 text-[13px] tabular-nums store:h-11 store:rounded-xl store:text-sm';
   return (
     <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
       {presets && (
@@ -352,7 +363,7 @@ export function FilterSelect({ value, onChange, children, label, className }: {
       aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className={cn('h-9 min-w-0 rounded-lg border border-border bg-card px-2 text-[13px] text-foreground', className)}
+      className={cn('h-9 min-w-0 rounded-lg border border-border bg-card px-2 text-[13px] text-foreground store:h-11 store:rounded-xl store:px-3 store:text-sm store:font-semibold', className)}
     >
       {children}
     </select>
@@ -371,7 +382,7 @@ export function Field({ label, required, optional, hint, error, children, classN
 }) {
   return (
     <label className={cn('flex min-w-0 flex-col gap-1', className)}>
-      <span className="text-[12.5px] font-semibold text-foreground">
+      <span className="text-[12.5px] font-semibold text-foreground store:text-sm">
         {label}
         {required ? <span className="text-red-600"> *</span> : null}
         {optional ? <span className="font-normal text-muted-foreground"> (optional)</span> : null}
@@ -383,7 +394,7 @@ export function Field({ label, required, optional, hint, error, children, classN
 }
 
 export const inputCls = (bad?: boolean) =>
-  cn('h-10 w-full min-w-0 rounded-lg border bg-card px-3 text-sm text-foreground md:h-9', bad ? 'border-red-600' : 'border-border');
+  cn('h-10 w-full min-w-0 rounded-lg border bg-card px-3 text-sm text-foreground md:h-9 store:h-12 store:rounded-xl store:px-3.5 store:text-base', bad ? 'border-red-600' : 'border-border');
 
 /** Read the Store keeper's StoreMe, typed. */
 export type { StoreMe };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getNavItems, isNavGroupActive } from './sidebar';
+import { getNavItems, isNavGroupActive, isStorePath } from './sidebar';
 
 const group = (role: Parameters<typeof getNavItems>[0]) => getNavItems(role).find((i) => i.label === 'Dry Items Store');
 const labels = (role: Parameters<typeof getNavItems>[0]) => group(role)?.children?.map((c) => c.label);
@@ -17,6 +17,16 @@ describe('Dry Items Store sub-list', () => {
   it('gives the Store keeper the pages directly, without Accounts and Settings', () => {
     expect(group('store_user')).toBeUndefined();
     expect(getNavItems('store_user').map((i) => i.label)).not.toContain('Accounts');
+  });
+  it('puts the keeper\'s daily work first, then the records, with every page once', () => {
+    const nav = getNavItems('store_user');
+    expect(nav.filter((i) => i.section === 'Daily work').map((i) => i.label)).toEqual(['Dashboard', 'New Stock Receiving', 'Approval & Issue', 'Store Stock']);
+    expect(nav.slice(4).every((i) => i.section === 'Records')).toBe(true);
+    expect(new Set(nav.map((i) => i.href)).size).toBe(9);
+  });
+  it('knows a Store page from Production\'s demand page', () => {
+    expect(isStorePath('/store-items/')).toBe(true);
+    expect(isStorePath('/production-dry-demand')).toBe(false);
   });
   it('is open on a Store page and closed elsewhere', () => {
     const g = group('super_admin')!;

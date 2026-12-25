@@ -1,7 +1,11 @@
-import { afterEach, describe, expect, test } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { Attachment, ProductionReturn } from '@mb/shared';
 import { ReturnPhoto } from '../ReturnPhoto';
+
+// The photo viewer reads the signed-in user.
+vi.mock('@/providers/AuthProvider', () => ({ useAuth: () => ({ token: 't', user: { id: 'u', role: 'production_user' } }) }));
 
 /**
  * The photo shown with a return, wherever a return is listed: each line its own
@@ -24,15 +28,18 @@ const row = (o: Partial<ProductionReturn> = {}) =>
     ...o,
   }) as ProductionReturn;
 
+const show = (ui: React.ReactElement) =>
+  render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
+
 describe('ReturnPhoto', () => {
   test("a per-line photo is named for its product, with no shared-photo note", () => {
-    render(<ReturnPhoto row={row()} />);
+    show(<ReturnPhoto row={row()} />);
     expect(screen.getByRole('img', { name: 'Photo of returned Classic Brownie' })).toBeTruthy();
     expect(screen.queryByText('One photo for all items (older return)')).toBeNull();
   });
 
   test('a legacy return says its one photo covers every item, beside the thumbnail and in the viewer', () => {
-    render(<ReturnPhoto row={row({ legacySinglePhoto: true })} size="sm" />);
+    show(<ReturnPhoto row={row({ legacySinglePhoto: true })} size="sm" />);
     expect(screen.getAllByText('One photo for all items (older return)')).toHaveLength(1);
 
     fireEvent.click(screen.getByRole('button', { name: /view photo of the whole return/i }));
@@ -40,7 +47,7 @@ describe('ReturnPhoto', () => {
   });
 
   test('no photo renders a dash', () => {
-    render(<ReturnPhoto row={row({ photo: null })} />);
+    show(<ReturnPhoto row={row({ photo: null })} />);
     expect(screen.getByText('—')).toBeTruthy();
   });
 });

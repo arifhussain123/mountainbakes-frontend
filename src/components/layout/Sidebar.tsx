@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -10,6 +10,8 @@ import { useAppStore } from '@/stores/useAppStore';
 import { cn } from '@/lib/utils';
 import { ChevronLeft, ChevronRight, LogOut } from '@/utils/icons';
 import { getNavItems, isNavGroupActive, isNavItemActive, type NavItem } from '@/utils/sidebar';
+import { ROUTES } from '@/utils/routes';
+import { useStoreDemandCounts } from '@/lib/store';
 import { COMPANY_NAME } from '@/utils/constants';
 import { IMAGES } from '@/utils/images';
 import { Button } from '@/components/ui/button';
@@ -81,7 +83,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
       {/* Brand */}
-      <div className="flex items-center gap-3 border-b border-sidebar-border px-6 py-7">
+      <div className="flex items-center gap-3 border-b border-sidebar-border px-6 py-7 nav-store:border-b-0 nav-store:px-5 nav-store:pb-2 nav-store:pt-6 nav-store:[&_.mb-logo]:size-12">
         {settingsPending ? (
           // Settings haven't resolved yet — hold a neutral, same-sized
           // placeholder rather than committing to the generic fallback logo,
@@ -119,7 +121,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
           <p className="truncate text-sm font-bold leading-tight text-sidebar-foreground">
             {settings?.companyName || COMPANY_NAME}
           </p>
-          <p className="text-xs capitalize opacity-60">{user.role.replace('_', ' ')}</p>
+          <p className="text-xs capitalize opacity-60">{user.role === 'store_user' ? 'Dry Items Store' : user.role.replace('_', ' ')}</p>
         </div>
 
         {/* Drawer-only: collapse the sheet. Sheet also closes on backdrop tap and
@@ -147,10 +149,16 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
       {/* Navigation */}
       <nav className={cn('flex-1 overflow-y-auto', drawer ? 'py-2' : 'px-3 py-4')}>
         <div className={drawer ? 'divide-y divide-sidebar-border' : 'space-y-1'}>
-          {navItems.map((item) => {
-            return item.children?.length
-              ? <NavGroup key={item.label} item={item} pathname={pathname} drawer={drawer} onNavigate={onNavigate} />
-              : <NavLink key={item.href} item={item} pathname={pathname} drawer={drawer} onNavigate={onNavigate} />;
+          {navItems.map((item, i) => {
+            const heading = item.section && item.section !== navItems[i - 1]?.section ? item.section : null;
+            return (
+              <Fragment key={item.children?.length ? item.label : item.href}>
+                {heading && <p className={cn('text-[13px] font-semibold opacity-70', drawer ? 'px-6 pb-2 pt-4' : 'px-3 pb-1.5 pt-4 first:pt-0')}>{heading}</p>}
+                {item.children?.length
+                  ? <NavGroup item={item} pathname={pathname} drawer={drawer} onNavigate={onNavigate} />
+                  : <NavLink item={item} pathname={pathname} drawer={drawer} onNavigate={onNavigate} />}
+              </Fragment>
+            );
           })}
         </div>
       </nav>
@@ -197,10 +205,29 @@ function NavLink({ item, pathname, drawer, onNavigate, nested = false }: NavRowP
     <Link href={item.href} onClick={onNavigate} aria-current={active ? 'page' : undefined} className="block">
       <div className={rowClass(drawer, active, nested)}>
         <Icon className="h-4 w-4 flex-shrink-0" />
-        <span className={drawer ? 'min-w-0 flex-1 truncate' : undefined}>{item.label}</span>
+        <span className={drawer ? 'min-w-0 flex-1 truncate' : 'nav-store:min-w-0 nav-store:flex-1 nav-store:truncate'}>{item.label}</span>
+        {item.href === ROUTES.STORE_APPROVAL && <StoreWaiting />}
         {drawer && <ChevronRight aria-hidden className="h-4 w-4 flex-shrink-0 opacity-60" />}
       </div>
     </Link>
+  );
+}
+
+/** The waiting count, for the Store keeper only. */
+function StoreWaiting() {
+  const { user } = useAuth();
+  return user?.role === 'store_user' ? <WaitingDemand /> : null;
+}
+
+/** How many Production demands wait for the Store's decision. Nothing at zero. */
+function WaitingDemand() {
+  const { token } = useAuth();
+  const n = useStoreDemandCounts(token ?? '').data?.pending_review ?? 0;
+  if (!n) return null;
+  return (
+    <span className="flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-[#b8102c] px-1.5 text-xs font-bold tabular-nums text-white">
+      {n}<span className="sr-only"> waiting</span>
+    </span>
   );
 }
 
