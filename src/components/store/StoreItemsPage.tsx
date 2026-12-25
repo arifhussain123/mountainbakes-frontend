@@ -52,7 +52,9 @@ const lookupValues = (rows: StoreLookup[] | undefined, kind: StoreLookup['kind']
 
 export function StoreItemsPage() {
   const session = useStoreSession();
-  const { token, can } = session;
+  const { token, can, role } = session;
+  // The Store never gets the row actions, even with "Manage items" switched on.
+  const showActions = role !== 'store_user';
   const itemsQ = useStoreItems(token, true);
   const lookupsQ = useStoreLookups(token);
   const categories = lookupValues(lookupsQ.data, 'category');
@@ -138,7 +140,7 @@ export function StoreItemsPage() {
       meta: { mobile: 'badge' },
       cell: (c) => <Pill tone={c.getValue() === 'active' ? 'green' : 'muted'}>{c.getValue() === 'active' ? 'Active' : 'Inactive'}</Pill>,
     }),
-    col.display({
+    ...(showActions ? [col.display({
       id: 'actions',
       header: 'Actions',
       cell: (c) => {
@@ -174,9 +176,9 @@ export function StoreItemsPage() {
           </div>
         );
       },
-    }),
+    })] : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  ], [canEdit, canReceive, session.me.data, selected, rows]);
+  ], [canEdit, canReceive, showActions, session.me.data, selected, rows]);
 
   async function handleDownload() {
     setDownloading(true);
@@ -260,7 +262,7 @@ export function StoreItemsPage() {
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {rows.map((i) => (
-              <ItemCard key={i.id} item={i} canEdit={canEdit} selected={selected.has(i.id)}
+              <ItemCard key={i.id} item={i} canEdit={canEdit} showActions={showActions} selected={selected.has(i.id)}
                 onToggle={(on) => toggleOne(i.id, on)} onView={() => setViewing(i.id)} onEdit={() => setEditing({ id: i.id })} onToggleStatus={() => setToggling(i)} />
             ))}
           </div>
@@ -492,9 +494,10 @@ function ItemFormDialog({ token, item, categories, baseUnits, purchaseUnits, onC
 }
 
 /** One item as a card for the grid view, with selection + quick actions. */
-function ItemCard({ item, canEdit, selected, onToggle, onView, onEdit, onToggleStatus }: {
+function ItemCard({ item, canEdit, showActions, selected, onToggle, onView, onEdit, onToggleStatus }: {
   item: StoreItem;
   canEdit: boolean;
+  showActions: boolean;
   selected: boolean;
   onToggle: (on: boolean) => void;
   onView: () => void;
@@ -515,15 +518,17 @@ function ItemCard({ item, canEdit, selected, onToggle, onView, onEdit, onToggleS
         <span>In store: <b className="tabular-nums text-foreground">{qty(item.availableQty, item.baseUnit)}</b></span>
         <Pill tone={item.status === 'active' ? 'green' : 'muted'}>{item.status === 'active' ? 'Active' : 'Inactive'}</Pill>
       </div>
-      <div className="flex flex-wrap gap-1.5">
-        <Button size="sm" variant="outline" onClick={onView}><Eye className="mr-1 h-3.5 w-3.5" />View</Button>
-        {canEdit && <Button size="sm" variant="outline" onClick={onEdit}><Pencil className="mr-1 h-3.5 w-3.5" />Edit</Button>}
-        {canEdit && (
-          <Button size="sm" variant="outline" className={item.status === 'active' ? 'text-red-700' : 'text-emerald-700'} onClick={onToggleStatus}>
-            <Power className="mr-1 h-3.5 w-3.5" />{item.status === 'active' ? 'Deactivate' : 'Activate'}
-          </Button>
-        )}
-      </div>
+      {showActions && (
+        <div className="flex flex-wrap gap-1.5">
+          <Button size="sm" variant="outline" onClick={onView}><Eye className="mr-1 h-3.5 w-3.5" />View</Button>
+          {canEdit && <Button size="sm" variant="outline" onClick={onEdit}><Pencil className="mr-1 h-3.5 w-3.5" />Edit</Button>}
+          {canEdit && (
+            <Button size="sm" variant="outline" className={item.status === 'active' ? 'text-red-700' : 'text-emerald-700'} onClick={onToggleStatus}>
+              <Power className="mr-1 h-3.5 w-3.5" />{item.status === 'active' ? 'Deactivate' : 'Activate'}
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

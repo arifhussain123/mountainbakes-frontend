@@ -56,8 +56,10 @@ interface PriceForm {
 
 export function StorePricesPage() {
   const session = useStoreSession();
-  const { token, can, today } = session;
+  const { token, can, today, role } = session;
   const canEdit = can('prices.edit');
+  // The Store never gets the Actions column, even with "Set prices" switched on.
+  const showActions = role !== 'store_user';
 
   const [q, setQ] = useState('');
   const [show, setShow] = useState<'current' | 'all'>('current');
@@ -113,7 +115,7 @@ export function StorePricesPage() {
         meta: { mobile: 'badge' },
         cell: (c) => <Pill tone={STATE[c.getValue()].tone} className={cn(!isLive(c.row.original) && 'opacity-60')}>{STATE[c.getValue()].label}</Pill>,
       }),
-      col.display({
+      ...(showActions ? [col.display({
         id: 'actions',
         header: 'Actions',
         cell: (c) => {
@@ -130,9 +132,9 @@ export function StorePricesPage() {
             </div>
           );
         },
-      }),
+      })] : []),
     ];
-  }, [canEdit, today]);
+  }, [canEdit, showActions, today]);
 
   const openNew = () => setEditing({ itemId: '', pkg: '', pkgQty: '', price: '', effective: today });
 
