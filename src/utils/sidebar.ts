@@ -48,12 +48,46 @@ import {
 } from 'lucide-react';
 import type { UserRole } from '@mb/shared';
 import { ROUTES, normalizePath } from './routes';
+import { canOpenStorePage } from './storeAccess';
 
 export type NavItem = {
   label: string;
   href: string;
   icon: React.ElementType;
+  /** Pages listed under this one; the drawer shows it as an opening sub-list. */
+  children?: NavItem[];
+  /** Any path starting with this keeps the sub-list open, listed there or not. */
+  childPrefix?: string;
 };
+
+/** Dry Items Store keeper. Ordered the way a day runs: receive, review demand, issue, check stock. */
+export const STORE_NAV: NavItem[] = [
+  { label: 'Dashboard',           href: ROUTES.STORE_DASHBOARD, icon: LayoutDashboard },
+  { label: 'Store Items',         href: ROUTES.STORE_ITEMS,     icon: Package },
+  { label: 'Price Control',       href: ROUTES.STORE_PRICES,    icon: Tag },
+  { label: 'New Stock Receiving', href: ROUTES.STORE_RECEIVING, icon: PackagePlus },
+  { label: 'Store Stock',         href: ROUTES.STORE_STOCK,     icon: Boxes },
+  { label: 'Approval & Issue',    href: ROUTES.STORE_APPROVAL,  icon: PackageCheck },
+  { label: 'Stock Ledger',        href: ROUTES.STORE_LEDGER,    icon: ScrollText },
+  { label: 'Reports',             href: ROUTES.STORE_REPORTS,   icon: BarChart3 },
+  { label: 'Queries',             href: ROUTES.STORE_QUERIES,   icon: Headset },
+];
+
+/** Every Store page, in the order the drawer's sub-list shows them. */
+const STORE_PAGES: NavItem[] = [
+  ...STORE_NAV,
+  { label: 'Accounts', href: ROUTES.STORE_ACCOUNTS, icon: Users },
+  { label: 'Settings', href: ROUTES.STORE_SETTINGS, icon: Settings },
+];
+
+/** "Dry Items Store" for a role that has other work too: only the pages it may open. */
+const storeGroup = (role: UserRole): NavItem => ({
+  label: 'Dry Items Store',
+  href: ROUTES.STORE_DASHBOARD,
+  icon: Warehouse,
+  childPrefix: '/store-',
+  children: STORE_PAGES.filter((p) => canOpenStorePage(role, p.href)),
+});
 
 export const ADMIN_NAV: NavItem[] = [
   { label: 'Dashboard',       href: ROUTES.DASHBOARD,        icon: LayoutDashboard },
@@ -86,8 +120,7 @@ export const ADMIN_NAV: NavItem[] = [
   // Beside Security rather than under Settings: it is an operations check
   // ("do we have last night's backup?"), not a preference.
   { label: 'Database Backup', href: ROUTES.DATABASE_BACKUP,  icon: DatabaseBackup },
-  // The whole Dry Items Store opens from here; its pages carry their own tabs.
-  { label: 'Dry Items Store', href: ROUTES.STORE_DASHBOARD,  icon: Warehouse },
+  storeGroup('super_admin'),
   { label: 'Settings',        href: ROUTES.SETTINGS,         icon: Settings },
 ];
 
@@ -138,7 +171,7 @@ export const FINANCE_NAV: NavItem[] = [
   { label: 'Audit Trail',      href: ROUTES.FINANCE_AUDIT,             icon: ShieldCheck },
   { label: 'Help Desk',        href: ROUTES.FINANCE_HELP_DESK,         icon: Headset },
   // Read-only, apart from Price Control for Finance Admin / Manager (storeCan).
-  { label: 'Dry Items Store',  href: ROUTES.STORE_DASHBOARD,           icon: Warehouse },
+  storeGroup('finance_admin'),
   { label: 'Settings',         href: ROUTES.FINANCE_SETTINGS,          icon: Settings },
 ];
 
@@ -179,19 +212,6 @@ export const PRODUCTION_NAV: NavItem[] = [
   { label: 'Events',            href: ROUTES.PRODUCTION_EVENTS,        icon: CalendarDays },
   { label: 'Reports',           href: ROUTES.PRODUCTION_REPORTS,       icon: BarChart3 },
   { label: 'Help Desk',         href: ROUTES.PRODUCTION_HELP_DESK,     icon: Headset },
-];
-
-/** Dry Items Store keeper. Ordered the way a day runs: receive, review demand, issue, check stock. */
-export const STORE_NAV: NavItem[] = [
-  { label: 'Dashboard',           href: ROUTES.STORE_DASHBOARD, icon: LayoutDashboard },
-  { label: 'Store Items',         href: ROUTES.STORE_ITEMS,     icon: Package },
-  { label: 'Price Control',       href: ROUTES.STORE_PRICES,    icon: Tag },
-  { label: 'New Stock Receiving', href: ROUTES.STORE_RECEIVING, icon: PackagePlus },
-  { label: 'Store Stock',         href: ROUTES.STORE_STOCK,     icon: Boxes },
-  { label: 'Approval & Issue',    href: ROUTES.STORE_APPROVAL,  icon: PackageCheck },
-  { label: 'Stock Ledger',        href: ROUTES.STORE_LEDGER,    icon: ScrollText },
-  { label: 'Reports',             href: ROUTES.STORE_REPORTS,   icon: BarChart3 },
-  { label: 'Queries',             href: ROUTES.STORE_QUERIES,   icon: Headset },
 ];
 
 export const NAV_MAP: Record<UserRole, NavItem[]> = {
@@ -265,6 +285,12 @@ export function isNavItemActive(pathname: string, href: string): boolean {
   if (path === href) return true;
   if (href.endsWith('-dashboard') || href === ROUTES.DASHBOARD) return false;
   return path.startsWith(href);
+}
+
+/** Is the current page one of this item's sub-pages? */
+export function isNavGroupActive(pathname: string, item: NavItem): boolean {
+  if (item.childPrefix && normalizePath(pathname).startsWith(item.childPrefix)) return true;
+  return (item.children ?? []).some((c) => isNavItemActive(pathname, c.href));
 }
 
 /** The bottom-nav tabs for a role, resolved against NAV_MAP and in PRIMARY_NAV order. */
