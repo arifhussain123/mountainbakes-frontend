@@ -1519,8 +1519,8 @@ const STOCK_FIELDS = [
  * what it should read. The server sizes a compensating movement per figure, so the
  * branch's Stock page reflects the correction immediately.
  *
- * Opening is read-only: it is the previous day's closing, and correcting it would
- * mean rewriting a day that has already been closed.
+ * Opening is the previous day's closing, so its correction is recorded on that
+ * day. Admin may do this even when that day has been closed.
  *
  * Balance follows the other three automatically, so the row always adds up. Typing
  * a Balance overrides that, and the leftover difference is booked as an adjustment

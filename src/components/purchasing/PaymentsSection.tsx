@@ -6,7 +6,6 @@ import {
   PaymentInputSchema,
   SUPPLIER_PAYMENT_METHODS,
   businessDateStr,
-  karachiDateStr,
   type PurchaseDemandDetail,
   type SupplierPaymentMethod,
 } from '@mb/shared';
@@ -209,7 +208,8 @@ function PaymentDialog({ token, demand, open, onOpenChange }: { token: string; d
   // existed (400); saying so on the field saves the round trip. Over-paying
   // the bill or a credit is the server's call alone (409) — it knows the
   // pending payments and credit this screen may not have refetched yet.
-  const earliest = karachiDateStr(new Date(demand.createdAt));
+  // Business days on both ends: a demand raised at 00:30 belongs to the day before.
+  const earliest = businessDateStr(new Date(demand.createdAt));
   const latest = businessDateStr();
   const dateErr = f.paidOn && (f.paidOn > latest ? 'A payment cannot be dated in the future' : f.paidOn < earliest ? `The demand was raised on ${formatDate(earliest)}` : null);
   const errors = parsed.success ? {} : issuesByPath(parsed.error.issues);
