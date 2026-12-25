@@ -226,6 +226,12 @@ export function useStoreSuppliers(token: string, includeInactive = false) {
   });
 }
 
+/** Save a new supplier by name from the receiving form. */
+export function useAddStoreSupplier(token: string) {
+  return useStoreMutation((name: string) =>
+    apiCall<Pick<StoreSupplier, 'id' | 'name' | 'supplierCode'>>(`${BASE}/suppliers`, send('POST', { name }), token));
+}
+
 /** Create or edit a supplier in the shared master (behind the `suppliers` flag). */
 export function useSaveStoreSupplier(token: string) {
   return useStoreMutation((v: { id?: string; input: StoreSupplierInput }) =>
