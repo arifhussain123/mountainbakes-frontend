@@ -5,18 +5,20 @@ import Link from 'next/link';
 import { createColumnHelper } from '@tanstack/react-table';
 import { toast } from 'sonner';
 import { CheckCircle2, Eye, PackageOpen, Plus, Trash2 } from 'lucide-react';
-import type { StoreItem, StorePrice, StoreReceipt, StoreReceiptInput } from '@mb/shared';
+import type { Attachment, StoreItem, StorePrice, StoreReceipt, StoreReceiptInput } from '@mb/shared';
 import { StoreReceiptInputSchema } from '@mb/shared';
 import { ApiError } from '@/lib/api/client';
+import { AttachmentGallery } from '@/components/shared/AttachmentGallery';
 import { DataTable } from '@/components/shared/DataTable';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { PhotoCapture } from '@/components/shared/PhotoCapture';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import {
-  newSubmissionKey, useReceiveStock, useStoreItems, useStorePrices, useStoreReceipt, useStoreReceipts, useStoreSuppliers,
+  newSubmissionKey, useAddStoreSupplier, useReceiveStock, useStoreItems, useStorePrices, useStoreReceipt, useStoreReceipts, useStoreSuppliers,
 } from '@/lib/store';
 import { ROUTES } from '@/utils/routes';
 import {
@@ -26,17 +28,20 @@ import {
 /**
  * New Stock Receiving (design: "New Stock Receiving"). One delivery from one
  * supplier, any number of items. Prices come from Price Control on the
- * receiving date; each line becomes its own costed batch.
+ * receiving date and can be changed on the line: a changed price is saved on
+ * this receipt only. Each line becomes its own costed batch.
  */
 
-const OTHER = '__other__';
+/** The dropdown choice that opens the new-supplier box; never a supplier id. */
+const NEW = '__new__';
 
 interface Line {
   key: string;
   itemId: string;
   priceId: string;
   pkgs: string;
-  override: string;
+  /** The price typed for this receipt; null while Price Control's applies. */
+  override: string | null;
   reason: string;
   batch: string;
   expiry: string;
@@ -45,16 +50,17 @@ interface Line {
 interface Form {
   /** null: not touched yet, so the business date applies. */
   date: string | null;
-  vendor: string; // supplier id, OTHER, or ''
-  otherName: string;
+  vendor: string; // supplier id, NEW, or ''
+  newName: string;
   invoiceNo: string;
   remarks: string;
+  photos: Attachment[];
   lines: Line[];
 }
 
 let lineSeq = 0;
-const newLine = (): Line => ({ key: `l${++lineSeq}`, itemId: '', priceId: '', pkgs: '', override: '', reason: '', batch: '', expiry: '' });
-const emptyForm = (): Form => ({ date: null, vendor: '', otherName: '', invoiceNo: '', remarks: '', lines: [newLine()] });
+const newLine = (): Line => ({ key: `l${++lineSeq}`, itemId: '', priceId: '', pkgs: '', override: null, reason: '', batch: '', expiry: '' });
+const emptyForm = (): Form => ({ date: null, vendor: '', newName: '', invoiceNo: '', remarks: '', photos: [], lines: [newLine()] });
 
 /**
  * The prices an item can be received at on `day`: the API's rule
@@ -70,7 +76,7 @@ function activePricesOn(prices: StorePrice[], itemId: string, day: string): Stor
     .sort((a, b) => a.packageName.localeCompare(b.packageName) || a.packageQty - b.packageQty);
 }
 
-type LineErr = Partial<Record<'item' | 'price' | 'pkgs' | 'override' | 'reason' | 'expiry', string>>;
+type LineErr = Partial<Record<'item' | 'price' | 'pkgs' | 'override' | 'expiry', string>>;
 
 const duplicateOf = (err: unknown): string | null => {
   if (!(err instanceof ApiError) || err.status !== 409) return null;
@@ -91,6 +97,9 @@ export function StoreReceivingPage() {
   const suppliersQ = useStoreSuppliers(token);
   const recentQ = useStoreReceipts(token, { limit: 8 });
   const receiveM = useReceiveStock(token);
+  const addSupplierM = useAddStoreSupplier(token);
+  /** Saved from this page; shown until the refetched list has them. */
+  const [added, setAdded] = useState<{ id: string; name: string }[]>([]);
 
   const [f, setF] = useState<Form>(emptyForm);
   const [tried, setTried] = useState(false);
@@ -103,7 +112,11 @@ export function StoreReceivingPage() {
   const items = useMemo(() => (itemsQ.data ?? []).filter((i) => i.status === 'active'), [itemsQ.data]);
   const itemById = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
   const prices = useMemo(() => pricesQ.data ?? [], [pricesQ.data]);
-  const suppliers = useMemo(() => suppliersQ.data ?? [], [suppliersQ.data]);
+  const suppliers = useMemo(() => {
+    const list: { id: string; name: string }[] = suppliersQ.data ?? [];
+    const extra = added.filter((a) => !list.some((s) => s.id === a.id));
+    return extra.length ? [...list, ...extra].sort((a, b) => a.name.localeCompare(b.name)) : list;
+  }, [suppliersQ.data, added]);
 
   const date = f.date ?? today;
 
@@ -115,8 +128,11 @@ export function StoreReceivingPage() {
     const P = ps.find((p) => p.id === l.priceId) ?? null;
     const pkgs = Number(l.pkgs);
     const ok = l.pkgs !== '' && Number.isInteger(pkgs) && pkgs >= 1;
-    const ovr = canOverride && l.override !== '' ? Number(l.override) : null;
-    const ppp = ovr != null && ovr > 0 ? ovr : P ? P.price : 0;
+    const typed = canOverride && P && l.override !== null ? Number(l.override) : null;
+    const badPrice = typed != null && !(typed > 0);
+    // Typing the Price Control price back in is not a change.
+    const ovr = typed != null && !badPrice && typed !== Number(P!.price) ? typed : null;
+    const ppp = badPrice ? 0 : ovr ?? (P ? Number(P.price) : 0);
     const received = P && ok ? pkgs * P.packageQty : 0;
     const amount = P && ok ? pkgs * ppp : 0;
     const e: LineErr = {};
@@ -124,9 +140,7 @@ export function StoreReceivingPage() {
     else if (!ps.length) e.item = 'No active price. Ask Finance to set one in Price Control.';
     if (it && ps.length && !P) e.price = 'Select the package delivered.';
     if (!ok) e.pkgs = 'Whole number, 1 or more.';
-    if (ovr != null && !(ovr > 0)) e.override = 'Enter a price above 0.';
-    if (ovr != null && !l.reason.trim()) e.reason = 'Give a reason for the override.';
-    if (l.reason.trim() && ovr == null && canOverride) e.override = 'Enter the override price, or clear the reason.';
+    if (badPrice) e.override = 'Enter a price above 0.';
     if (l.expiry && l.expiry <= (date || today)) e.expiry = 'Must be after the receiving date.';
     let dupLine = false;
     if (P) { const k = `${l.itemId}|${l.priceId}`; if (seen.has(k)) dupLine = true; seen.add(k); }
@@ -135,7 +149,7 @@ export function StoreReceivingPage() {
 
   const head: { date?: string; vendor?: string } = {};
   if (!f.vendor) head.vendor = 'Select the supplier.';
-  else if (f.vendor === OTHER && !f.otherName.trim()) head.vendor = 'Type the supplier name.';
+  else if (f.vendor === NEW) head.vendor = 'Save the new supplier name first.';
   if (!date) head.date = 'Select the date.';
   else if (today && date > today) head.date = "Can't be in the future.";
   else if (store?.openingDate && date < store.openingDate) head.date = 'Before the store went live.';
@@ -153,7 +167,7 @@ export function StoreReceivingPage() {
     setF((x) => ({ ...x, lines: x.lines.map((l) => (l.key === key ? { ...l, ...patch } : l)) }));
   const pickItem = (key: string, itemId: string) => {
     const ps = itemId ? activePricesOn(prices, itemId, date || today) : [];
-    setLine(key, { itemId, priceId: ps.length === 1 ? ps[0].id : '' });
+    setLine(key, { itemId, priceId: ps.length === 1 ? ps[0].id : '', override: null, reason: '' });
   };
   const clear = () => {
     setF(emptyForm());
@@ -163,23 +177,37 @@ export function StoreReceivingPage() {
     keyRef.current = null;
   };
 
+  const saveSupplier = () => {
+    const name = f.newName.trim();
+    if (!name || addSupplierM.isPending) return;
+    addSupplierM.mutate(name, {
+      onSuccess: (s) => {
+        setAdded((x) => [...x.filter((a) => a.id !== s.id), { id: s.id, name: s.name }]);
+        setF((x) => ({ ...x, vendor: s.id, newName: '' }));
+        toast.success(`${s.name} saved to the supplier list.`);
+      },
+      onError: (e) => toast.error(errorMessage(e)),
+    });
+  };
+
   const save = () => {
     if (receiveM.isPending) return;
     if (Object.keys(head).length || anyLine || dupLine || (dup && !confirmDup)) { setTried(true); return; }
     const known = suppliers.find((s) => s.id === f.vendor);
     const input: StoreReceiptInput = {
       receiptDate: date,
-      supplierId: f.vendor !== OTHER ? f.vendor : null,
-      supplierName: f.vendor === OTHER ? f.otherName.trim() : known?.name ?? null,
+      supplierId: f.vendor,
+      supplierName: known?.name ?? null,
       invoiceNo: f.invoiceNo.trim() || null,
       remarks: f.remarks.trim() || null,
+      attachmentIds: f.photos.map((p) => p.id),
       ...(dup && confirmDup ? { confirmDuplicate: true } : {}),
       lines: lines.map((x) => ({
         itemId: x.l.itemId,
         priceId: x.l.priceId,
         packages: x.pkgs,
         overridePrice: x.ovr != null ? x.ovr : null,
-        overrideReason: x.ovr != null ? x.l.reason.trim() : null,
+        overrideReason: x.ovr != null ? x.l.reason.trim() || null : null,
         batchNo: x.l.batch.trim() || null,
         expiryDate: x.l.expiry || null,
       })),
@@ -219,6 +247,18 @@ export function StoreReceivingPage() {
       meta: { mobileFull: true },
       cell: (c) => <span className="text-muted-foreground">{c.getValue()}</span>,
     }),
+    col.display({
+      id: 'picture',
+      header: 'Picture',
+      meta: { mobileFull: true },
+      cell: (c) => {
+        const r = c.row.original;
+        return (
+          <AttachmentGallery attachments={r.attachments} size="md" title="Receipt picture" emptyText="—"
+            details={<p className="text-sm"><b className="font-mono">{r.receiptNo}</b> · {r.supplierName} · {fd(r.receiptDate)}</p>} />
+        );
+      },
+    }),
     col.accessor('totalAmount', { header: 'Amount', meta: { align: 'center', mobile: 'figure' }, cell: (c) => <span className="whitespace-nowrap font-bold tabular-nums">{rs(c.getValue())}</span> }),
     col.accessor((r) => r.receivedByName ?? '—', { id: 'by', header: 'Received By', cell: (c) => <span className="whitespace-nowrap text-muted-foreground">{c.getValue()}</span> }),
     col.display({
@@ -237,7 +277,7 @@ export function StoreReceivingPage() {
   return (
     <StorePage
       session={session}
-      subtitle="Record dry items delivered to the store. Prices come from Price Control and are saved with the receipt."
+      subtitle="Record dry items delivered to the store. Prices start from Price Control; a price you change is saved on this receipt only."
       needs="receive"
     >
       {last && (
@@ -274,16 +314,23 @@ export function StoreReceivingPage() {
                 onChange={(e) => { setF((x) => ({ ...x, date: e.target.value })); setDup(null); setConfirmDup(false); }} />
             </Field>
             <Field label="Supplier / Vendor" required error={vendorErr}
-              hint={suppliersQ.isError ? 'Could not load the supplier list. Choose Other and type the name.' : undefined}>
-              <select className={inputCls(!!vendorErr && f.vendor !== OTHER)} value={f.vendor}
+              hint={suppliersQ.isError ? 'Could not load the supplier list. Reload the page to try again.' : undefined}>
+              <select className={inputCls(!!vendorErr && f.vendor !== NEW)} value={f.vendor}
                 onChange={(e) => { const v = e.target.value; setF((x) => ({ ...x, vendor: v })); setDup(null); setConfirmDup(false); }}>
                 <option value="">{suppliersQ.isLoading ? 'Loading suppliers…' : 'Select supplier'}</option>
                 {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-                <option value={OTHER}>Other (type name)</option>
+                <option value={NEW}>+ Add new supplier</option>
               </select>
-              {f.vendor === OTHER && (
-                <input className={cn(inputCls(!!vendorErr), 'mt-1.5')} value={f.otherName} maxLength={120} placeholder="Supplier name" autoFocus
-                  onChange={(e) => { const v = e.target.value; setF((x) => ({ ...x, otherName: v })); setDup(null); setConfirmDup(false); }} />
+              {f.vendor === NEW && (
+                <div className="mt-1.5 flex gap-1.5">
+                  <input className={inputCls(!!vendorErr)} value={f.newName} maxLength={120} placeholder="New supplier name" aria-label="New supplier name" autoFocus
+                    disabled={addSupplierM.isPending}
+                    onChange={(e) => { const v = e.target.value; setF((x) => ({ ...x, newName: v })); }}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveSupplier(); } }} />
+                  <Button type="button" className="h-10 md:h-9" onClick={saveSupplier} disabled={!f.newName.trim() || addSupplierM.isPending}>
+                    {addSupplierM.isPending ? 'Saving…' : 'Save'}
+                  </Button>
+                </div>
               )}
             </Field>
             <Field label="Invoice Number" optional>
@@ -295,6 +342,11 @@ export function StoreReceivingPage() {
             </div>
           </div>
 
+          {f.vendor && f.vendor !== NEW && (
+            <PhotoCapture entity="store_receipt" label="Picture of the bill or delivery (optional)" captureLabel="Take picture"
+              value={f.photos} onChange={(photos) => setF((x) => ({ ...x, photos }))} disabled={receiveM.isPending} />
+          )}
+
           <div className="flex flex-col gap-2.5">
             {lines.map((x, i) => {
               const { l, it, ps, P } = x;
@@ -302,7 +354,7 @@ export function StoreReceivingPage() {
               const bad = tried && (Object.keys(x.e).length > 0 || x.dupLine);
               const err = (k: keyof LineErr) => (tried ? x.e[k] ?? null : null);
               const noPrice = !!it && !ps.length;
-              const overridden = x.ovr != null && x.ovr > 0;
+              const overridden = x.ovr != null;
               return (
                 <div key={l.key} className={cn('flex min-w-0 flex-col gap-2.5 rounded-xl border p-3',
                   bad ? 'border-red-300 bg-red-50/40 dark:border-red-500/40 dark:bg-red-500/5' : 'border-border bg-card')}>
@@ -329,7 +381,7 @@ export function StoreReceivingPage() {
                     </label>
                     <Field label="Purchase Package" required error={err('price')}>
                       <select className={inputCls(!!err('price'))} value={l.priceId} disabled={!it || noPrice}
-                        onChange={(e) => setLine(l.key, { priceId: e.target.value })}>
+                        onChange={(e) => setLine(l.key, { priceId: e.target.value, override: null, reason: '' })}>
                         <option value="">{it ? (ps.length ? 'Select package' : 'No active price') : 'Select item first'}</option>
                         {ps.map((p) => <option key={p.id} value={p.id}>{p.packageName} of {num(p.packageQty)} {u}</option>)}
                       </select>
@@ -343,13 +395,19 @@ export function StoreReceivingPage() {
                       <div className={cn(roBox, 'text-[15px] font-bold tabular-nums text-foreground')}>{x.received ? qty(x.received, u) : '—'}</div>
                       <span className="text-xs text-muted-foreground">{P && x.ok ? `${x.pkgs} × ${num(P.packageQty)} ${u}` : 'Packages × package quantity'}</span>
                     </div>
-                    <div className="flex min-w-0 flex-col gap-1">
-                      <span className="text-[12.5px] font-semibold">Price per Package</span>
-                      <div className={cn(roBox, 'tabular-nums text-foreground', overridden && 'line-through decoration-red-600/70')}>{P ? rs(P.price) : '—'}</div>
-                      <span className={cn('text-xs', overridden ? 'font-semibold text-amber-700 dark:text-amber-400' : 'text-muted-foreground')}>
-                        {P ? (overridden ? `Overridden to ${rs(x.ovr)}` : `${P.priceNo} · from ${fd(P.effectiveFrom)}`) : 'From Price Control'}
+                    <label className="flex min-w-0 flex-col gap-1">
+                      <span className="text-[12.5px] font-semibold">Price per Package (Rs.)</span>
+                      <input inputMode="decimal" className={cn(inputCls(!!err('override')), 'text-[15px] font-semibold tabular-nums')}
+                        disabled={!P || !canOverride} placeholder={P ? '0' : '—'} value={P ? l.override ?? String(P.price) : ''}
+                        onChange={(e) => {
+                          const v = e.target.value.replace(/,/g, '');
+                          if (/^\d*\.?\d{0,2}$/.test(v)) setLine(l.key, { override: v });
+                        }} />
+                      <span className={cn('text-xs', err('override') ? 'font-semibold text-red-700 dark:text-red-400'
+                        : overridden ? 'font-semibold text-amber-700 dark:text-amber-400' : 'text-muted-foreground')}>
+                        {err('override') ?? (P ? (overridden ? `This receipt only · Price Control ${rs(P.price)}` : `${P.priceNo} · from ${fd(P.effectiveFrom)}`) : 'From Price Control')}
                       </span>
-                    </div>
+                    </label>
                     <div className="flex min-w-0 flex-col gap-1">
                       <span className="text-[12.5px] font-semibold">Total Purchase Amount</span>
                       <div className={cn(roBox, 'text-[15px] font-extrabold tabular-nums text-foreground')}>{x.amount ? rs(x.amount) : '—'}</div>
@@ -362,21 +420,11 @@ export function StoreReceivingPage() {
                         onChange={(e) => setLine(l.key, { expiry: e.target.value })} />
                     </Field>
                   </div>
-                  {canOverride && (
-                    <div className="grid gap-2.5 rounded-lg border border-dashed border-amber-300 bg-amber-50 p-2.5 [grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))] dark:border-amber-500/40 dark:bg-amber-500/10">
-                      <label className="flex min-w-0 flex-col gap-1">
-                        <span className="text-[12.5px] font-semibold text-amber-800 dark:text-amber-300">Override price per package (Admin)</span>
-                        <input inputMode="decimal" className={cn(inputCls(!!err('override')), 'tabular-nums')} value={l.override} placeholder="Leave empty to use Price Control"
-                          onChange={(e) => setLine(l.key, { override: e.target.value.replace(/[^\d.]/g, '') })} />
-                        {err('override') && <span className="text-xs font-semibold text-red-700 dark:text-red-400">{err('override')}</span>}
-                      </label>
-                      <label className="flex min-w-0 flex-col gap-1">
-                        <span className="text-[12.5px] font-semibold text-amber-800 dark:text-amber-300">Reason for override</span>
-                        <input className={inputCls(!!err('reason'))} value={l.reason} maxLength={200} placeholder="e.g. Supplier discount on invoice"
-                          onChange={(e) => setLine(l.key, { reason: e.target.value })} />
-                        {err('reason') && <span className="text-xs font-semibold text-red-700 dark:text-red-400">{err('reason')}</span>}
-                      </label>
-                    </div>
+                  {overridden && (
+                    <Field label="Reason for price change" optional>
+                      <input className={inputCls()} value={l.reason} maxLength={200} placeholder="e.g. New rate on the supplier's bill"
+                        onChange={(e) => setLine(l.key, { reason: e.target.value })} />
+                    </Field>
                   )}
                 </div>
               );
@@ -500,6 +548,7 @@ function ReceiptDialog({ token, id, storeCode, onClose }: { token: string; id: s
                 </tbody>
               </table>
             </div>
+            <AttachmentGallery attachments={r.attachments} title="Receipt picture" />
             {r.remarks ? <span className="text-[13px] text-muted-foreground">Remarks: {r.remarks}</span> : null}
           </div>
         )}
