@@ -32,33 +32,35 @@ export function SalePhoneTable({ order, currency, showAmount, onView }: SalePhon
     <PhoneTable
       label={`Sale ${order.orderNumber}`}
       onOpen={onView}
+      header={
+        <>
+          <div className="min-w-0">
+            <p className="text-[15px] leading-5 font-semibold [overflow-wrap:anywhere]">{customer}</p>
+            <p className={PHONE_SMALL}>
+              {[order.orderNumber, order.createdAt && karachiTimeStr(new Date(order.createdAt)), order.customerPhone].filter(Boolean).join(' · ')}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onView}
+            aria-label={`View sale ${order.orderNumber}`}
+            className="-my-1 flex min-h-11 shrink-0 items-center gap-1 rounded px-1.5 text-[13px] font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <Eye className="size-4" aria-hidden /> View
+          </button>
+        </>
+      }
       columns={[
-        { label: 'Customer / Sale ID', width: 88 },
-        { label: 'Products', width: 88 },
+        { label: 'Products', width: 78 },
         { label: 'Quantity', width: 56, right: true },
-        ...(showAmount ? [{ label: 'Amount', width: 68, right: true }] : []),
-        { label: 'Payment Method', width: 84 },
-        { label: 'Comment', width: 130 },
+        ...(showAmount ? [{ label: 'Amount', width: 58, right: true }] : []),
+        { label: 'Payment Method', width: 73 },
+        // Without a comment all five columns fit a 360px phone.
+        { label: 'Comment', width: order.notes?.trim() ? 130 : 60 },
       ]}
     >
       {lines.map((item, i) => (
         <tr key={i}>
-          {i === 0 && (
-            <td rowSpan={span} className={PHONE_CELL}>
-              <span className="block font-semibold">{customer}</span>
-              <span className={PHONE_SMALL}>{order.orderNumber}</span>
-              {order.createdAt && <span className={PHONE_SMALL}>{karachiTimeStr(new Date(order.createdAt))}</span>}
-              {order.customerPhone && <span className={PHONE_SMALL}>{order.customerPhone}</span>}
-              <button
-                type="button"
-                onClick={onView}
-                aria-label={`View sale ${order.orderNumber}`}
-                className="-mx-1.5 -mb-2.5 flex min-h-11 items-center gap-1 rounded px-1.5 text-[12px] font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              >
-                <Eye className="size-3.5" aria-hidden /> View
-              </button>
-            </td>
-          )}
           <td className={cn(PHONE_CELL, i > 0 && 'pt-0', i < last && 'pb-1.5')}>
             {item?.productName ?? '—'}
             {i === last && order.items.length > MAX_ITEMS && (
