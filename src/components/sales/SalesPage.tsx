@@ -38,6 +38,7 @@ import { useCachedLogo } from '@/lib/print/logoCache';
 import { useDocumentPrint } from '@/hooks/useDocumentPrint';
 import { cn } from '@/lib/utils';
 import { SaleForm } from './SaleForm';
+import { SalePhoneTable } from './SalePhoneTable';
 import { GeofenceGate } from '@/components/geofence/GeofenceGate';
 import { InvoiceView, type InvoiceData } from './InvoiceView';
 import { PrintPortal } from '@/components/shared/PrintPortal';
@@ -459,11 +460,10 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
   }, [date, setPage]);
 
   const columns = [
-    col.accessor('orderNumber', { header: 'ID', meta: { mobile: 'subtitle' }, cell: (i) => <span className="font-mono text-xs text-muted-foreground">{i.getValue()}</span> }),
+    col.accessor('orderNumber', { header: 'ID', cell: (i) => <span className="font-mono text-xs text-muted-foreground">{i.getValue()}</span> }),
     col.accessor('createdAt', { header: 'Time', cell: (i) => <span className="text-sm">{i.getValue() ? karachiTimeStr(new Date(i.getValue())) : ''}</span> }),
     col.accessor('customerName', {
       header: 'Customer',
-      meta: { mobile: 'title' },
       cell: (i) => (
         <div>
           <p className="font-medium">{i.getValue()}</p>
@@ -482,7 +482,6 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
       header: 'Products',
       // A client-side join of item names, not a registered/sortable field.
       enableSorting: false,
-      meta: { mobileFull: true },
       cell: (i) => {
         const names = i.getValue();
         return (
@@ -508,8 +507,6 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
     // sale looks the way it does — leaving either to the View dialog hides it.
     col.accessor('notes', {
       header: 'Comment',
-      // Never squeeze a comment into half a card row.
-      meta: { mobileFull: true },
       cell: (i) => {
         const isUnpaidSale = i.row.original.paymentMethod === UNPAID_PAYMENT_METHOD;
         return (
@@ -687,6 +684,9 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
         resource="sales"
         list={list}
         columns={columns}
+        mobileCard={(row) => (
+          <SalePhoneTable order={row.original} currency={cur} showAmount={!isProduction} onView={() => setViewOrder(row.original)} />
+        )}
         fixedFilters={[
           { key: 'status', op: 'eq', value: 'delivered' },
           { key: 'businessDate', op: 'eq', value: date },

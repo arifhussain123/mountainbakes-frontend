@@ -22,7 +22,7 @@ import { KeyFigures, Panel, SectionError, Segmented, type KeyFigure } from './br
 import { Ring } from './branch-v2/charts';
 import { SalesSection } from './branch-v2/SalesSection';
 import { StockSection } from './branch-v2/StockSection';
-import { LatestNotes, RecentOrders } from './branch-v2/SidePanels';
+import { LatestNotes } from './branch-v2/SidePanels';
 import { PERIODS, PERIOD_LABEL, dayLabel, pctText, share, type DashboardPeriod } from './branch-v2/model';
 import { readSettings, withSpan, type GraphSettings } from './branch-v2/graph-model';
 
@@ -44,7 +44,7 @@ import { readSettings, withSpan, type GraphSettings } from './branch-v2/graph-mo
  *   /api/data/expenses/aggregate  expenses by day and category
  *   /api/stock/history            today's stock statement, seven-day table
  *
- * and the product balances, newest orders and notifications in their panels.
+ * and the product balances and notifications in their panels.
  *
  * The period and the graph's "Show" setting are one choice, so the graphs and
  * the key figures always speak of the same days. Stock is always today: what is
@@ -173,12 +173,9 @@ export function BranchDashboard() {
 
       <SalesSection token={token} today={today} now={now} settings={graph} onSettings={changeGraph} money={money} />
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <RecentOrders money={money} />
-        <div className="flex min-w-0 flex-col gap-4">
-          {ordersPanel}
-          <LatestNotes />
-        </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {ordersPanel}
+        <LatestNotes />
       </div>
 
       <StockSection token={token} branchId={branchId} today={today} money={money} />
@@ -267,7 +264,20 @@ function OrdersPanel({
   ];
 
   return (
-    <Panel title="Orders" note={note} className={cn('transition-opacity', stale && 'opacity-60')}>
+    <Panel
+      title="Orders"
+      note={note}
+      className={cn('transition-opacity', stale && 'opacity-60')}
+      // The side menu has no entry for this page.
+      aside={
+        <Link
+          href={ROUTES.BRANCH_ORDERS}
+          className="rounded text-[13px] font-semibold text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-md:py-2"
+        >
+          All orders
+        </Link>
+      }
+    >
       {failed ? (
         <p className="py-6 text-sm text-muted-foreground">Unable to load orders. Retry at the top of the page.</p>
       ) : (
