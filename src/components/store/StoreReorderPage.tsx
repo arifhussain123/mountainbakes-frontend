@@ -15,6 +15,7 @@ import {
 } from './parts';
 import { bySupplier, needsOrder, orderPackages } from './plan-model';
 import { StorePrintSheet } from './StorePrintSheet';
+import { ReorderOrders } from './StoreReorderOrders';
 import { RequestList } from './StoreRequests';
 
 /**
@@ -162,7 +163,8 @@ export function StoreReorderPage() {
 
       {sentQ.isError ? <ErrorBlock error={sentQ.error} onRetry={() => void sentQ.refetch()} /> : (
         <RequestList title="Orders sent" empty={sentQ.isLoading ? 'Loading…' : 'No order has been sent yet.'} rows={sentQ.data?.rows ?? []}
-          isAdmin={can('plan.approve')} pending={decideM.isPending} onDecide={(id, input, done) => decideM.mutate({ id, input }, done)} />
+          isAdmin={can('plan.approve')} pending={decideM.isPending} onDecide={(id, input, done) => decideM.mutate({ id, input }, done)}
+          after={(r) => ('orderNo' in r && r.status === 'approved' ? <ReorderOrders order={r} session={session} /> : null)} />
       )}
 
       <PrintPortal active={printing}>

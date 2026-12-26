@@ -1003,19 +1003,12 @@
     box-shadow: var(--rg-raised-light);
   }
 
-  /* Sidebar: crimson to deep wine, lit from the left, with two glossy spheres
-     against its right edge. */
+  /* Sidebar: crimson to deep wine, lit from the left. */
   :root:not(.dark) .rg-sidebar {
     --primary: #f8b92b;
     --primary-foreground: #3d0612;
     background-color: #b8102c;
-    background-image:
-      radial-gradient(circle at 34% 30%, #ffd0d6 0, #ff8a9a 5px, #e3263f 14px, #a00d25 26px, #5c0814 34px, rgba(92, 8, 20, 0) 35px),
-      radial-gradient(circle at 34% 30%, #ffffff 0, #ff8a9a 2px, #e3263f 5px, #7c0a20 9px, rgba(124, 10, 32, 0) 10px),
-      linear-gradient(180deg, #e3263f 0%, #b8102c 32%, #7c0a20 72%, #470612 100%);
-    background-repeat: no-repeat;
-    background-size: 70px 70px, 20px 20px, 100% 100%;
-    background-position: right -30px top 186px, right 22px top 318px, 0 0;
+    background-image: linear-gradient(180deg, #e3263f 0%, #b8102c 32%, #7c0a20 72%, #470612 100%);
     box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.22), inset -10px 0 22px rgba(42, 0, 8, 0.55), 8px 0 28px rgba(122, 12, 34, 0.28);
   }
   /* The active item: a raised gold pill with wine type. */
@@ -1026,26 +1019,12 @@
     box-shadow: var(--rg-raised-gold);
   }
 
-  /* Top bar: white → cream, a thin crimson rule, two small balls. */
+  /* Top bar: white → cream with a thin crimson rule. */
   :root:not(.dark) .rg-topbar {
     background-color: #ffffff;
-    background-image:
-      radial-gradient(circle, #ffd0d6 0, #e3263f 3px, #a00d25 6px, rgba(160, 13, 37, 0) 7px),
-      radial-gradient(circle, #fff3c4 0, #f8b92b 2px, #a86400 4px, rgba(168, 100, 0, 0) 5px),
-      linear-gradient(180deg, #ffffff 0%, #fff8f2 60%, #fcebdf 100%);
-    background-repeat: no-repeat;
-    background-size: 16px 16px, 10px 10px, 100% 100%;
-    background-position: left 28% top 9px, left calc(28% + 20px) top 26px, 0 0;
+    background-image: linear-gradient(180deg, #ffffff 0%, #fff8f2 60%, #fcebdf 100%);
     border-bottom-color: #c8102e;
     box-shadow: inset 0 2px 0 #ffffff, 0 2px 4px rgba(122, 12, 34, 0.06), 0 10px 22px -6px rgba(122, 12, 34, 0.12);
-  }
-  /* A phone's bar is too narrow for the balls: they would sit on the title. */
-  @media (max-width: 767px) {
-    :root:not(.dark) .rg-topbar {
-      background-image: linear-gradient(180deg, #ffffff 0%, #fff8f2 60%, #fcebdf 100%);
-      background-size: 100% 100%;
-      background-position: 0 0;
-    }
   }
 
   /* Table headers: crimson with a gold bottom edge, white type. */

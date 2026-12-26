@@ -57,6 +57,9 @@ import type {
   StorePoStatus,
   StorePoTransitionInput,
   StorePurchaseOrder,
+  StorePurchaseOrderPage,
+  StoreReorderToPoInput,
+  StoreSupplierHistory,
   StoreSupplier,
   StoreSupplierInput,
   StoreQuery,
@@ -472,10 +475,11 @@ export function useRequestStorePrice(token: string) {
 
 // ── Purchase Orders (behind the `purchase_orders` flag) ───────────────────────
 
-export function useStorePurchaseOrders(token: string, params: { status?: StorePoStatus; search?: string } = {}, enabled = true) {
+export function useStorePurchaseOrders(token: string, params: { status: StorePoStatus[]; supplierId?: string; limit?: number }, enabled = true) {
+  const q = { ...params, status: params.status.join(',') };
   return useQuery({
-    queryKey: qk.storePurchaseOrders(params),
-    queryFn: () => apiCall<StorePage<StorePurchaseOrder>>(`${BASE}/purchase-orders${qs(params)}`, {}, token),
+    queryKey: qk.storePurchaseOrders(q),
+    queryFn: () => apiCall<StorePurchaseOrderPage>(`${BASE}/purchase-orders${qs(q)}`, {}, token),
     enabled: !!token && enabled,
     staleTime: LIVE_STALE_TIME,
   });
@@ -490,13 +494,28 @@ export function useStorePurchaseOrder(token: string, id: string | null) {
 }
 
 export function useCreateStorePurchaseOrder(token: string) {
-  return useStoreMutation((input: StorePoInput) =>
-    apiCall<StorePurchaseOrder>(`${BASE}/purchase-orders`, send('POST', input), token));
+  return useStoreMutation((v: { input: StorePoInput; key: string }) =>
+    apiCall<StorePurchaseOrder>(`${BASE}/purchase-orders`, send('POST', { ...v.input, clientRequestId: v.key }), token));
 }
 
 export function useTransitionStorePurchaseOrder(token: string) {
   return useStoreMutation((v: { id: string; input: StorePoTransitionInput }) =>
     apiCall<StorePurchaseOrder>(`${BASE}/purchase-orders/${v.id}/action`, send('POST', v.input), token));
+}
+
+/** An approved Reorder into one purchase order per supplier. */
+export function useReorderToPurchaseOrders(token: string) {
+  return useStoreMutation((v: { id: string; input: StoreReorderToPoInput }) =>
+    apiCall<StoreReorder>(`${BASE}/reorders/${v.id}/purchase-orders`, send('POST', v.input), token));
+}
+
+export function useStoreSupplierHistory(token: string, id: string | null) {
+  return useQuery({
+    queryKey: qk.storeSupplierHistory(id ?? ''),
+    queryFn: () => apiCall<StoreSupplierHistory>(`${BASE}/suppliers/${id}/history`, {}, token),
+    enabled: !!token && !!id,
+    staleTime: LIVE_STALE_TIME,
+  });
 }
 
 export function useReceiveStock(token: string) {

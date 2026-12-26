@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Check, ClipboardCheck, Clock, PackageCheck, PackagePlus, ShoppingCart, Tag, type LucideIcon } from 'lucide-react';
+import { Check, ClipboardCheck, Clock, PackageCheck, PackagePlus, ShoppingCart, Tag, Truck, type LucideIcon } from 'lucide-react';
 import type { StoreDashboard, StorePlan } from '@mb/shared';
 import { STORE_ORDER_NOW_DAYS, STORE_ORDER_SOON_DAYS, storePlanState } from '@mb/shared';
 import { Button } from '@/components/ui/button';
@@ -150,7 +150,13 @@ function DoFirst({ d, plan, role, canPlan, canDecide }: { d: StoreDashboard; pla
 
   const jobs: Job[] = [
     ...(canDecide && plan.pendingReorders ? [{ icon: Check, title: `${plural(plan.pendingReorders, 'order')} to approve`, sub: 'Sent by the Store', action: 'Review', href: ROUTES.STORE_REORDER, main: true }] : []),
+    ...(canDecide && plan.pendingPurchaseOrders ? [{ icon: Check, title: `${plural(plan.pendingPurchaseOrders, 'purchase order')} to approve`, sub: 'Written by the Store', action: 'Review', href: ROUTES.STORE_PURCHASE_ORDERS, main: true }] : []),
     ...(canDecide && plan.pendingCounts ? [{ icon: Check, title: `${plural(plan.pendingCounts, 'stock count')} to approve`, sub: 'Stock changes only when you approve', action: 'Review', href: ROUTES.STORE_COUNT, main: true }] : []),
+    ...(plan.dueOrders[0] ? [{
+      icon: Truck, title: plan.dueOrders.length === 1 ? `${plan.dueOrders[0].supplierName} should deliver` : `${plan.dueOrders.length} deliveries are due`,
+      sub: plan.dueOrders[0].expectedDate < today ? `${plan.dueOrders[0].poNo} was expected ${fd(plan.dueOrders[0].expectedDate)}` : `${plan.dueOrders[0].poNo} is expected today`,
+      action: 'See', href: `${ROUTES.STORE_PURCHASE_ORDERS}?id=${plan.dueOrders[0].id}`,
+    }] : []),
     ...(toOrder.length ? [{
       icon: ShoppingCart, title: urgent.length ? `Order ${plural(urgent.length, 'item')} today` : `Order ${plural(toOrder.length, 'item')} this week`,
       sub: names(urgent.length ? urgent : toOrder), action: canPlan ? 'Order' : 'See', href: canPlan ? ROUTES.STORE_REORDER : ROUTES.STORE_STOCK, main: canPlan && !canDecide,

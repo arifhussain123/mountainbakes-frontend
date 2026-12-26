@@ -473,6 +473,7 @@ export const qk = {
   storeAudit: (params: Record<string, unknown>) => ['store', 'audit', params] as const,
   storeFeatures: () => ['store', 'features'] as const,
   storePriceRequests: (status: string) => ['store', 'priceRequests', status] as const,
+  storeSupplierHistory: (id: string) => ['store', 'supplierHistory', id] as const,
   storePurchaseOrders: (params: Record<string, unknown>) => ['store', 'purchaseOrders', params] as const,
   storePurchaseOrder: (id: string) => ['store', 'purchaseOrder', id] as const,
 };

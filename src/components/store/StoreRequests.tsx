@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Check } from 'lucide-react';
 import type { StoreCount, StoreReorder, StoreRequestDecisionInput } from '@mb/shared';
@@ -20,12 +20,14 @@ type Decision = StoreRequestDecisionInput['decision'];
 const refOf = (r: Request) => ('orderNo' in r ? r.orderNo : r.countNo);
 const DONE: Record<Decision, string> = { approved: 'approved', rejected: 'rejected', cancelled: 'cancelled' };
 
-export function RequestList({ title, empty, rows, isAdmin, pending, onDecide }: {
+export function RequestList({ title, empty, rows, isAdmin, pending, onDecide, after }: {
   title: string;
   empty: string;
   rows: Request[];
   isAdmin: boolean;
   pending: boolean;
+  /** What can be done with one that was decided. */
+  after?: (r: Request) => ReactNode;
   onDecide: (id: string, input: StoreRequestDecisionInput, done: { onSuccess: () => void; onError: (e: unknown) => void }) => void;
 }) {
   const [ask, setAsk] = useState<{ r: Request; decision: Decision } | null>(null);
@@ -71,6 +73,7 @@ export function RequestList({ title, empty, rows, isAdmin, pending, onDecide }: 
           {r.decidedAt && r.status !== 'pending' && (
             <p className="mt-2 text-sm text-muted-foreground">{r.decidedByName ?? 'Admin'}, {fd(r.decidedAt)}{r.decisionNote ? `: ${r.decisionNote}` : ''}</p>
           )}
+          {after?.(r)}
           {r.status === 'pending' && (
             <div className="mt-4 flex flex-wrap gap-2.5">
               {isAdmin ? (
