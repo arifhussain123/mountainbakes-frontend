@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { AlertTriangle, Lock, RotateCw } from 'lucide-react';
-import type { StoreAction, StoreDemandStatus, StoreMe } from '@mb/shared';
-import { STORE_DEMAND_STATUS_LABELS, STORE_STOCK_STATUS_LABEL, STORE_STOCK_STATUS_TONE, storeStockStatus } from '@mb/shared';
+import type { StoreAction, StoreDemandStatus, StoreMe, StorePlanItem, StorePlanState, StoreRequestStatus } from '@mb/shared';
+import { STORE_DEMAND_STATUS_LABELS, STORE_PLAN_LABELS, STORE_REQUEST_STATUS_LABELS, STORE_STOCK_STATUS_LABEL, STORE_STOCK_STATUS_TONE, storeStockStatus } from '@mb/shared';
 import { useAuth } from '@/hooks/useAuth';
 import { useStoreMe } from '@/lib/store';
 import { ApiError } from '@/lib/api/client';
@@ -140,6 +140,28 @@ export function stockTone(status: string, available: number, minStock: number): 
   return { tone: STORE_STOCK_STATUS_TONE[s], label: STORE_STOCK_STATUS_LABEL[s] };
 }
 
+const PLAN_TONE: Record<StorePlanState, Tone> = { out: 'red', now: 'red', soon: 'amber', ok: 'green' };
+
+/** What to do about an item: Out of stock / Order today / Order this week / Enough. */
+export function PlanPill({ state }: { state: StorePlanState }) {
+  return state === 'out'
+    ? <Pill tone="muted" className="bg-[#1f0a10] text-white dark:bg-white dark:text-black">{STORE_PLAN_LABELS.out}</Pill>
+    : <Pill tone={PLAN_TONE[state]}>{STORE_PLAN_LABELS[state]}</Pill>;
+}
+
+/** "3 days", "None left", "Not used lately". */
+export const daysText = (p: Pick<StorePlanItem, 'daysLeft' | 'availableQty'>) =>
+  p.availableQty <= 0 ? 'None left' : p.daysLeft === null ? 'Not used lately' : p.daysLeft < 1 ? 'Less than 1 day' : plural(p.daysLeft, 'day');
+
+/** 7 Bags of 50 KG */
+export const packs = (n: number, name: string, holds: number, unit: string) =>
+  `${num(n)} ${n === 1 ? name : /(s|x|ch|sh)$/i.test(name) ? `${name}es` : `${name}s`} of ${qty(holds, unit)}`;
+
+const REQUEST_TONE: Record<StoreRequestStatus, Tone> = { pending: 'amber', approved: 'green', rejected: 'red', cancelled: 'muted' };
+export function RequestPill({ status }: { status: StoreRequestStatus }) {
+  return <Pill tone={REQUEST_TONE[status]}>{STORE_REQUEST_STATUS_LABELS[status]}</Pill>;
+}
+
 // ── Layout pieces ────────────────────────────────────────────────────────────
 
 /** A link that looks like a button, at the Store's button size. */
@@ -256,6 +278,32 @@ export function Kpi({ label, value, sub, tone, href, hero }: {
   );
 }
 
+/** The crimson band and the crimson head of a panel. */
+export const heroBg = 'bg-[linear-gradient(115deg,#d91e38_0%,#b8102c_45%,#7c0a20_100%)] text-white';
+
+/** The page's headline figures on one crimson band. */
+export function HeroStrip({ figures }: { figures: Array<{ value: string; label: string }> }) {
+  return (
+    <dl className={cn('grid grid-cols-2 gap-x-4 gap-y-4 rounded-3xl px-6 py-5 min-[900px]:grid-cols-4', heroBg)}>
+      {figures.map((f) => (
+        <div key={f.label} className="flex min-w-0 flex-col-reverse justify-end">
+          <dt className="text-[15px] text-white/90">{f.label}</dt>
+          <dd className="truncate text-2xl font-extrabold tabular-nums sm:text-[28px] sm:leading-9">{f.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** A thin bar, 0 to 1. */
+export function Meter({ share, className, bar = 'bg-[#c8102e]' }: { share: number; className?: string; bar?: string }) {
+  return (
+    <div aria-hidden className={cn('h-2 overflow-hidden rounded-full bg-[#f3dcd0] dark:bg-white/15', className)}>
+      <div className={cn('h-full rounded-full', bar)} style={{ width: `${Math.min(1, Math.max(0, share)) * 100}%` }} />
+    </div>
+  );
+}
+
 /** The design's segmented control: a muted track with the chosen option raised. */
 export function Segmented<T extends string>({ value, options, onChange, className }: {
   value: T;
@@ -275,7 +323,7 @@ export function Segmented<T extends string>({ value, options, onChange, classNam
           className={cn(
             'h-8 shrink-0 whitespace-nowrap rounded-md px-3 text-[13px] font-medium transition-colors store:h-10 store:rounded-full store:border store:px-4 store:text-sm store:font-bold',
             value === o.value
-              ? 'bg-card text-foreground shadow-sm store:border-foreground store:bg-foreground store:text-background store:shadow-none'
+              ? 'bg-card text-foreground shadow-sm store:border-[#7c0a20] store:bg-[#7c0a20] store:text-white store:shadow-none'
               : 'text-muted-foreground hover:text-foreground store:border-border store:bg-card store:text-foreground',
           )}
         >

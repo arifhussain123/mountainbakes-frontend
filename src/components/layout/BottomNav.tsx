@@ -38,7 +38,7 @@ export function BottomNav() {
 
   const primary = getPrimaryNavItems(user.role);
 
-  // The Store keeper has a plain bar: no raised circle, no rounded top.
+  // The Store keeper has six tabs, so the active one is a gold pill and not a raised circle.
   const flat = user.role === 'store_user';
 
   // Any screen not on the bar counts as "inside More", so the More tab stays lit
@@ -47,7 +47,7 @@ export function BottomNav() {
 
   return (
     <nav
-      className="mb-bottom-nav no-print md:hidden fixed bottom-0 inset-x-0 z-40 rounded-t-[30px] bg-card px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-6px_24px_rgba(60,40,30,0.08)] dark:border-t dark:shadow-[0_-6px_24px_rgba(0,0,0,0.35)] nav-store:rounded-none nav-store:border-t nav-store:border-border nav-store:shadow-none"
+      className="mb-bottom-nav no-print md:hidden fixed bottom-0 inset-x-0 z-40 rounded-t-[30px] bg-card px-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-6px_24px_rgba(60,40,30,0.08)] dark:border-t dark:shadow-[0_-6px_24px_rgba(0,0,0,0.35)]"
       aria-label="Primary"
     >
       <div className="flex items-stretch">
@@ -99,7 +99,7 @@ function NavTab({
   const className = cn(
     'flex min-w-0 flex-1 basis-0 flex-col items-center justify-start px-0.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset rounded-2xl',
     flat
-      ? cn('gap-1.5 pt-3 text-xs font-bold', active ? 'text-primary' : 'text-muted-foreground')
+      ? cn('mt-2 gap-1 py-2 text-[11.5px] font-bold', active ? 'bg-[#f8b92b] text-[#3d0612]' : 'text-muted-foreground')
       : active
       ? 'gap-2 text-[13.5px] font-bold text-primary'
       : 'gap-[7px] pt-3.5 text-[13px] font-medium text-[#7A685C] dark:text-muted-foreground'

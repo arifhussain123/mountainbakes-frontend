@@ -7,7 +7,7 @@ const labels = (role: Parameters<typeof getNavItems>[0]) => group(role)?.childre
 describe('Dry Items Store sub-list', () => {
   it('lists every Store page for Admin', () => {
     expect(labels('super_admin')).toEqual(['Dashboard', 'Store Items', 'Price Control', 'New Stock Receiving', 'Store Stock',
-      'Approval & Issue', 'Stock Ledger', 'Reports', 'Queries', 'Accounts', 'Settings']);
+      'Reorder', 'Stock Count', 'Approval & Issue', 'Stock Ledger', 'Reports', 'Queries', 'Accounts', 'Settings']);
   });
   it('lists only the pages Finance may open', () => {
     for (const role of ['finance_admin', 'finance_manager', 'accountant', 'finance_auditor'] as const) {
@@ -20,9 +20,9 @@ describe('Dry Items Store sub-list', () => {
   });
   it('puts the keeper\'s daily work first, then the records, with every page once', () => {
     const nav = getNavItems('store_user');
-    expect(nav.filter((i) => i.section === 'Daily work').map((i) => i.label)).toEqual(['Dashboard', 'New Stock Receiving', 'Approval & Issue', 'Store Stock']);
-    expect(nav.slice(4).every((i) => i.section === 'Records')).toBe(true);
-    expect(new Set(nav.map((i) => i.href)).size).toBe(9);
+    expect(nav.filter((i) => i.section === 'Daily work').map((i) => i.label)).toEqual(['Today', 'Stock', 'Receive stock', 'Approve & issue', 'Reorder', 'Stock count']);
+    expect(nav.slice(6).every((i) => i.section === 'Records')).toBe(true);
+    expect(new Set(nav.map((i) => i.href)).size).toBe(11);
   });
   it('knows a Store page from Production\'s demand page', () => {
     expect(isStorePath('/store-items/')).toBe(true);

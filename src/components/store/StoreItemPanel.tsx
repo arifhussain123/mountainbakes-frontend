@@ -1,59 +1,59 @@
 'use client';
 
 import Link from 'next/link';
-import { BookOpen, Printer, SlidersHorizontal } from 'lucide-react';
+import { BookOpen, PackagePlus, Printer, ShoppingCart, SlidersHorizontal } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import type { StoreStockRow } from '@mb/shared';
-import { Button, buttonVariants } from '@/components/ui/button';
+import type { StorePlanItem, StoreStockRow } from '@mb/shared';
+import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useStoreItemLedger } from '@/lib/store';
+import { useStoreItemHistory, useStoreItemLedger } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import { ROUTES } from '@/utils/routes';
-import { ErrorBlock, Pill, fd, num, qty, rate, rs, stockTone, titleCase } from './parts';
+import { ErrorBlock, Pill, daysText, fd, heroBg, linkBtn, num, qty, rate, rs, stockTone, titleCase } from './parts';
 import { balancePoints } from './stock-model';
 
 /**
- * One item, opened from the Store Stock table: what it is, what happened to it
- * in the date range the page shows, and its balance over that range. The
+ * One item, opened from the Stock table: how long it lasts, its batches, what
+ * happened to it in the date range the page shows, and its balance over that
+ * range. A wide screen shows it beside the table, a smaller one as a sheet. The
  * figures are the table row's own, so the two can never disagree.
  */
-export function StoreItemPanel({ row, token, from, to, canAdjust, onAdjust, onPrint, onClose }: {
-  row: StoreStockRow | null;
+interface PanelProps {
+  row: StoreStockRow;
+  /** Missing for an inactive item. */
+  plan: StorePlanItem | undefined;
   token: string;
   from: string;
   to: string;
   canAdjust: boolean;
+  canOrder: boolean;
+  canReceive: boolean;
   onAdjust: (id: string) => void;
   onPrint: (row: StoreStockRow) => void;
-  onClose: () => void;
-}) {
+}
+
+export function StoreItemPanel({ row, onClose, ...rest }: Omit<PanelProps, 'row'> & { row: StoreStockRow | null; onClose: () => void }) {
   return (
     <Sheet open={!!row} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent className="gap-0 overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-[430px]">
+      <SheetContent className="gap-0 overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-[430px] [&>button]:text-white">
         {row && (
-          <Body row={row} token={token} from={from} to={to} canAdjust={canAdjust} onAdjust={onAdjust} onPrint={onPrint} />
+          <>
+            <SheetHeader className="sr-only"><SheetTitle>{titleCase(row.name)}</SheetTitle><SheetDescription>Stock details</SheetDescription></SheetHeader>
+            <StoreItemDetail row={row} {...rest} />
+          </>
         )}
       </SheetContent>
     </Sheet>
   );
 }
 
-function Body({ row, token, from, to, canAdjust, onAdjust, onPrint }: {
-  row: StoreStockRow;
-  token: string;
-  from: string;
-  to: string;
-  canAdjust: boolean;
-  onAdjust: (id: string) => void;
-  onPrint: (row: StoreStockRow) => void;
-}) {
+export function StoreItemDetail({ row, plan, token, from, to, canAdjust, canOrder, canReceive, onAdjust, onPrint }: PanelProps) {
   const u = row.baseUnit;
   const tone = stockTone(row.status, row.availableQty, row.minStock);
   const info: Array<[string, React.ReactNode]> = [
     ['Item ID', <span key="id" className="font-mono text-xs">{row.itemNo}</span>],
     ['Category', row.category],
-    ['Available', <b key="a">{qty(row.availableQty, u)}</b>],
     ['Committed', qty(row.committed, u)],
     ['Free now', qty(row.availableQty - row.committed, u)],
     ['Low-stock level', qty(row.minStock, u)],
@@ -69,19 +69,35 @@ function Body({ row, token, from, to, canAdjust, onAdjust, onPrint }: {
   ];
   return (
     <>
-      <SheetHeader className="gap-3 p-5 pr-14">
-        <SheetTitle className="text-2xl font-bold leading-tight">{titleCase(row.name)}</SheetTitle>
-        <SheetDescription className="sr-only">Stock details for {row.name}</SheetDescription>
-        <div className="flex flex-wrap gap-2">
-          {canAdjust && (
-            <Button size="sm" onClick={() => onAdjust(row.id)}><SlidersHorizontal className="mr-1.5 h-3.5 w-3.5" />Adjust</Button>
-          )}
-          <Link href={`${ROUTES.STORE_LEDGER}?item=${row.id}`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
-            <BookOpen className="mr-1.5 h-3.5 w-3.5" />Ledger
-          </Link>
-          <Button size="sm" variant="outline" onClick={() => onPrint(row)}><Printer className="mr-1.5 h-3.5 w-3.5" />Print</Button>
+      <div className={cn('px-5 py-5 pr-14', heroBg)}>
+        <h2 className="text-xl font-bold leading-tight">{titleCase(row.name)}</h2>
+        <p className="text-sm text-white/90">{row.itemCode}, {row.category}</p>
+        <p className="mt-3 text-[34px] font-extrabold leading-tight tabular-nums">{qty(row.availableQty, u)}</p>
+        <p className="text-[15px] text-white/90">in store, worth {rs(row.stockValue)}</p>
+      </div>
+      <div className="px-5 pt-3">
+        {plan && (
+          <dl className="divide-y divide-border text-[15px]">
+            {([
+              ['Will last', daysText(plan)],
+              ['Used each day', plan.dailyUse ? qty(plan.dailyUse, u) : 'Not used lately'],
+              ['Supplier', plan.supplierName ?? 'Not received yet'],
+              [`Price of one ${plan.packageName}`, plan.price === null ? 'No price yet' : `${rs(plan.price)} for ${qty(plan.packageQty, u)}`],
+              ...(plan.onOrderQty > 0 ? [['On order', qty(plan.onOrderQty, u)]] : []),
+            ] as Array<[string, string]>).map(([k, v]) => (
+              <div key={k} className="flex justify-between gap-4 py-2.5"><dt className="text-muted-foreground">{k}</dt><dd className="text-right font-bold">{v}</dd></div>
+            ))}
+          </dl>
+        )}
+        <Batches token={token} id={row.id} unit={u} />
+        <div className="flex flex-wrap gap-2.5 py-4">
+          {canOrder && plan && <Link href={`${ROUTES.STORE_REORDER}?item=${row.id}`} className={linkBtn()}><ShoppingCart className="mr-1.5 size-4" />Order</Link>}
+          {canReceive && plan && <Link href={`${ROUTES.STORE_RECEIVING}?item=${row.id}`} className={linkBtn('outline')}><PackagePlus className="mr-1.5 size-4" />Receive</Link>}
+          {canAdjust && <Button variant="outline" onClick={() => onAdjust(row.id)}><SlidersHorizontal className="mr-1.5 size-4" />Adjust</Button>}
+          <Link href={`${ROUTES.STORE_LEDGER}?item=${row.id}`} className={linkBtn('outline')}><BookOpen className="mr-1.5 size-4" />Ledger</Link>
+          <Button variant="outline" onClick={() => onPrint(row)}><Printer className="mr-1.5 size-4" />Print</Button>
         </div>
-      </SheetHeader>
+      </div>
 
       <Section title="Item info">
         <dl className="grid grid-cols-[130px_minmax(0,1fr)] gap-y-2 text-[13px]">
@@ -109,6 +125,30 @@ function Body({ row, token, from, to, canAdjust, onAdjust, onPrint }: {
         <BalanceChart token={token} row={row} from={from} to={to} />
       </Section>
     </>
+  );
+}
+
+/** What is left of each batch, in the order the system issues them. */
+function Batches({ token, id, unit }: { token: string; id: string; unit: string }) {
+  const q = useStoreItemHistory(token, id);
+  const rows = (q.data?.batches ?? []).filter((b) => b.remainingQty > 0)
+    .sort((a, b) => a.receivedAt.localeCompare(b.receivedAt) || a.batchNo.localeCompare(b.batchNo));
+  if (q.isLoading) return <Skeleton className="mt-3 h-20" />;
+  if (!rows.length) return null;
+  return (
+    <div className="pt-3">
+      <h3 className="text-[15px] font-bold">Batches, use the first one first</h3>
+      <ul className="divide-y divide-border text-[15px]">
+        {rows.slice(0, 6).map((b) => (
+          <li key={b.id} className="flex justify-between gap-3 py-2">
+            <span>{b.batchNo}</span>
+            <span className="tabular-nums">{qty(b.remainingQty, unit)}</span>
+            <span className="text-muted-foreground">{b.expiryDate ? `Expires ${fd(b.expiryDate)}` : 'No expiry date'}</span>
+          </li>
+        ))}
+      </ul>
+      {rows.length > 6 && <p className="text-sm text-muted-foreground">{rows.length - 6} more in the ledger.</p>}
+    </div>
   );
 }
 

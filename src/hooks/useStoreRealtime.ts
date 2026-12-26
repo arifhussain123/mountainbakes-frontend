@@ -21,6 +21,8 @@ const STORE_TYPES = new Set([
   'store_issue_received',
   'store_query',
   'store_query_reply',
+  'store_reorder',
+  'store_count',
 ]);
 
 export function useStoreRealtime() {

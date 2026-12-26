@@ -90,12 +90,12 @@ function TabBar<T extends string>({ value, onChange, tabs }: {
             onClick={() => onChange(t.value)}
             className={cn(
               'flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-bold transition-colors',
-              on ? 'border-foreground bg-foreground text-background' : 'border-border bg-card text-foreground hover:border-primary/50',
+              on ? 'border-[#7c0a20] bg-[#7c0a20] text-white' : 'border-border bg-card text-foreground hover:border-primary/50',
             )}
           >
             {t.label}
             {t.count !== undefined ? (
-              <span className={cn('min-w-5 rounded-full px-1.5 py-px text-center text-xs font-bold tabular-nums', on ? 'bg-background/20 text-background' : 'bg-muted text-muted-foreground')}>
+              <span className={cn('min-w-5 rounded-full px-1.5 py-px text-center text-xs font-bold tabular-nums', on ? 'bg-white/20 text-white' : 'bg-muted text-muted-foreground')}>
                 {t.count}
               </span>
             ) : null}

@@ -85,7 +85,7 @@ describe('redirectFor — the supplier portal', () => {
 describe('redirectFor — Dry Items Store', () => {
   test('a Store keeper lands on the Store Dashboard and keeps every Store page but Accounts and Settings', () => {
     expect(redirectFor('/', as('store_user'))).toBe('/store-dashboard');
-    for (const path of ['/store-dashboard', '/store-items', '/store-prices', '/store-receiving', '/store-stock', '/store-approval', '/store-ledger/', '/store-queries', '/store-reports']) {
+    for (const path of ['/store-dashboard', '/store-items', '/store-prices', '/store-receiving', '/store-stock', '/store-approval', '/store-ledger/', '/store-queries', '/store-reports', '/store-reorder', '/store-count']) {
       expect(redirectFor(path, as('store_user'))).toBeNull();
     }
     expect(redirectFor('/store-accounts', as('store_user'))).toBe('/store-dashboard');
@@ -108,7 +108,7 @@ describe('redirectFor — Dry Items Store', () => {
     for (const path of ['/store-dashboard', '/store-items', '/store-prices', '/store-stock', '/store-ledger', '/store-reports']) {
       expect(redirectFor(path, as('finance_manager'))).toBeNull();
     }
-    for (const path of ['/store-receiving', '/store-approval', '/store-queries', '/store-accounts']) {
+    for (const path of ['/store-receiving', '/store-approval', '/store-queries', '/store-accounts', '/store-reorder', '/store-count']) {
       expect(redirectFor(path, as('accountant'))).toBe('/finance-dashboard');
     }
   });

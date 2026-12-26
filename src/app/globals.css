@@ -1155,142 +1155,30 @@
   }
 }
 
-/* ── Dry Items Store (2026-12-25) ──────────────────────────────────────────
-   Figma 5cjCYJZul139DiQeFqXtgN, page "Store – New Design": plain white cards on
-   light grey, no gradients or raised edges, and solid red only for the main
-   action. <html data-ui="store"> is set by StoreTheme on /store-* pages, so no
-   other part of the app changes. data-ui-nav is the Store keeper's own login:
-   the white drawer and the flat phone bar. Each selector repeats the Red & Gold one it
-   replaces with that attribute added, which is what makes it win. */
+/* ── Dry Items Store (2026-12-26) ──────────────────────────────────────────
+   Figma 5cjCYJZul139DiQeFqXtgN, page "Store – Complete New Design": the app's own
+   Red & Gold, with larger controls and plain headings. <html data-ui="store"> is
+   set by StoreTheme on /store-* pages, so no other part of the app changes.
+   data-ui-nav is the Store keeper's own login. Sizes only: every colour comes
+   from the Red & Gold rules above. */
 @media screen {
-  :root[data-ui='store']:not(.dark) {
-    --background: #f4f5f7;
-    --foreground: #1f1a1b;
-    --card: #ffffff;
-    --card-foreground: #1f1a1b;
-    --popover-foreground: #1f1a1b;
-    --muted: #f4f5f7;
-    --muted-foreground: #665e62;
-    --accent: #fbecee;
-    --accent-foreground: #b8102c;
-    --border: #e2e1e4;
-    --input: #e2e1e4;
-    --mb-primary-grad: none;
-    --mb-primary-glow: 0 0 #0000;
-    --mb-card-shadow: 0 0 #0000;
-    --mb-text-3: #665e62;
-  }
-  :root[data-ui='store']:not(.dark):not([data-accent]),
-  :root[data-ui='store']:not(.dark)[data-accent='orange'] {
-    --primary: #b8102c;
-    --ring: #b8102c;
-    --mb-primary-grad: none;
-    --mb-primary-glow: 0 0 #0000;
-  }
-  :root[data-ui='store']:not(.dark) body,
-  :root[data-ui='store']:not(.dark) .mb-canvas {
-    background: #f4f5f7;
-  }
-
-  :root[data-ui='store']:not(.dark) :is([data-slot='card'], .bg-card.border:is(.rounded-lg, .rounded-xl, .rounded-2xl)):not(.mb-hero, .mb-ink, .mb-tile),
-  :root[data-ui='store']:not(.dark) .mb-card,
-  :root[data-ui='store']:not(.dark) .mb-tile:not(.mb-ink, .bg-fin-ink),
-  :root[data-ui='store']:not(.dark) .mb-hero.bg-card {
-    background-color: #ffffff;
-    background-image: none;
-    border: 1px solid #e2e1e4;
-    box-shadow: none;
-  }
-  :root[data-ui='store'] :is(.mb-card, .mb-tile, .mb-hero) {
-    border-radius: 18px;
-  }
-  /* The headline figure is a white tile like the others, on a phone too. */
-  :root[data-ui='store']:not(.dark) .mb-hero.bg-card {
-    --foreground: #1f1a1b;
-    --muted-foreground: #665e62;
-    --border: #e2e1e4;
-    color: #1f1a1b;
-  }
-  :root[data-ui='store'] .mb-hero.bg-card::before,
-  :root[data-ui='store'] .mb-hero.bg-card::after {
-    content: none;
-  }
   :root[data-ui='store'] .mb-head .mb-head-title {
     font-size: 20px;
     line-height: 26px;
     font-weight: 700;
   }
-
-  :root[data-ui-nav='store']:not(.dark) {
-    --sidebar: #ffffff;
-    --sidebar-foreground: #1f1a1b;
-    --sidebar-accent: #f4f5f7;
-    --sidebar-accent-foreground: #1f1a1b;
-    --sidebar-border: #e2e1e4;
-  }
-  :root[data-ui-nav='store']:not(.dark) .rg-sidebar {
-    --primary: #b8102c;
-    --primary-foreground: #ffffff;
-    background: #ffffff;
-    border-right: 1px solid #e2e1e4;
-    box-shadow: none;
-  }
-  :root[data-ui-nav='store']:not(.dark) .rg-nav-active {
-    background: #fbecee;
-    color: #b8102c;
-    font-weight: 700;
-    box-shadow: none;
-  }
-  :root[data-ui='store']:not(.dark) .rg-topbar {
-    background: #ffffff;
-    border-bottom-color: #e2e1e4;
-    box-shadow: none;
-  }
-  @media (max-width: 767px) {
-    :root[data-ui='store']:not(.dark) .rg-topbar {
-      background: #f4f5f7;
-    }
-  }
   /* The page carries its own, larger heading. */
   :root[data-ui='store']:has(main .store-title) .rg-topbar h1 {
     display: none;
   }
-
   /* A page with its own bar at the bottom of a phone takes the menu bar's place. */
   :root[data-ui='store']:has(.store-action-bar) .mb-bottom-nav {
     display: none;
-  }
-
-  :root[data-ui='store']:not(.dark) :is(thead, [data-slot='table-header']) :is(th, [data-slot='table-head']) {
-    --foreground: #1f1a1b;
-    --muted-foreground: #665e62;
-    background: #f8f8fa;
-    color: #665e62;
-    border-color: #e2e1e4;
-    box-shadow: none;
   }
   :root[data-ui='store'] :is(thead, [data-slot='table-header']) :is(th, [data-slot='table-head']) {
     text-transform: none;
     letter-spacing: 0;
     font-weight: 600;
-  }
-  :root[data-ui='store']:not(.dark) tfoot :is(td, th) {
-    background-image: none;
-    background-color: #f8f8fa;
-  }
-
-  :root[data-ui='store']:not(.dark) [data-slot='button'][data-variant='default'].bg-primary {
-    background-image: none;
-    box-shadow: none;
-  }
-  :root[data-ui='store']:not(.dark) [data-slot='button'][data-variant='outline'].bg-background {
-    background-image: none;
-    background-color: #ffffff;
-    border-color: #e2e1e4;
-    box-shadow: none;
-  }
-  :root[data-ui='store']:not(.dark) [data-slot='button'][data-variant='outline'].bg-background:hover {
-    background-color: #f4f5f7;
   }
   /* One comfortable button size in the page and its dialogs. */
   :root[data-ui='store'] :is(main, [data-slot='dialog-content'], [data-slot='sheet-content']) [data-slot='button']:is(.h-8, .h-9) {
@@ -1305,41 +1193,5 @@
     border-radius: 10px;
     font-size: 0.875rem;
     font-weight: 600;
-  }
-
-  :root[data-ui='store']:not(.dark) :is([data-slot='input'], [data-slot='textarea']),
-  :root[data-ui='store']:not(.dark) :is(select, [data-slot='select-trigger']) {
-    background-image: none;
-    background-color: #ffffff;
-    box-shadow: none;
-  }
-  :root[data-ui='store']:not(.dark) :is([data-slot='input'], [data-slot='textarea'], [data-slot='select-trigger']) {
-    border-color: #e2e1e4;
-  }
-  :root[data-ui='store']:not(.dark) select:not(.border-red-600) {
-    border-color: #e2e1e4;
-  }
-  :root[data-ui='store']:not(.dark)
-    :is(
-      select,
-      [data-slot='select-trigger'],
-      [data-slot='button'][data-variant='outline'].bg-background,
-      :is(button, a):is(.bg-card, .bg-background, .bg-white):not(.mb-hero, .mb-ink, .mb-tile)
-    ) {
-    --muted-foreground: #665e62;
-  }
-
-  :root[data-ui='store']:not(.dark) [data-slot='tabs-list']:not([data-variant='line']) {
-    background-image: none;
-    box-shadow: none;
-  }
-  :root[data-ui='store']:not(.dark) [data-slot='tabs-list']:not([data-variant='line']) [data-slot='tabs-trigger'][data-active] {
-    background-image: none;
-    color: #b8102c;
-    box-shadow: none;
-  }
-  :root[data-ui='store']:not(.dark) [data-slot='switch'][data-checked],
-  :root[data-ui='store']:not(.dark) [data-slot='switch'][data-unchecked] {
-    background-image: none;
   }
 }

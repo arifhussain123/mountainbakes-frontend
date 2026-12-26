@@ -11,7 +11,8 @@ import { cn } from '@/lib/utils';
 import { ChevronLeft, ChevronRight, LogOut } from '@/utils/icons';
 import { getNavItems, isNavGroupActive, isNavItemActive, type NavItem } from '@/utils/sidebar';
 import { ROUTES } from '@/utils/routes';
-import { useStoreDemandCounts } from '@/lib/store';
+import { needsOrder } from '@/components/store/plan-model';
+import { useStoreDemandCounts, useStorePlan } from '@/lib/store';
 import { COMPANY_NAME } from '@/utils/constants';
 import { IMAGES } from '@/utils/images';
 import { Button } from '@/components/ui/button';
@@ -207,6 +208,7 @@ function NavLink({ item, pathname, drawer, onNavigate, nested = false }: NavRowP
         <Icon className="h-4 w-4 flex-shrink-0" />
         <span className={drawer ? 'min-w-0 flex-1 truncate' : 'nav-store:min-w-0 nav-store:flex-1 nav-store:truncate'}>{item.label}</span>
         {item.href === ROUTES.STORE_APPROVAL && <StoreWaiting />}
+        {item.href === ROUTES.STORE_REORDER && <StoreWaiting kind="order" />}
         {drawer && <ChevronRight aria-hidden className="h-4 w-4 flex-shrink-0 opacity-60" />}
       </div>
     </Link>
@@ -214,19 +216,33 @@ function NavLink({ item, pathname, drawer, onNavigate, nested = false }: NavRowP
 }
 
 /** The waiting count, for the Store keeper only. */
-function StoreWaiting() {
+function StoreWaiting({ kind }: { kind?: 'order' }) {
   const { user } = useAuth();
-  return user?.role === 'store_user' ? <WaitingDemand /> : null;
+  if (user?.role !== 'store_user') return null;
+  return kind === 'order' ? <ToOrder /> : <WaitingDemand />;
+}
+
+/** How many items should be ordered today or this week and are not on order yet. */
+function ToOrder() {
+  const { token } = useAuth();
+  const items = useStorePlan(token ?? '').data?.items ?? [];
+  return <Count n={items.filter(needsOrder).length} what="to order" />;
 }
 
 /** How many Production demands wait for the Store's decision. Nothing at zero. */
 function WaitingDemand() {
   const { token } = useAuth();
-  const n = useStoreDemandCounts(token ?? '').data?.pending_review ?? 0;
+  // To approve or to issue, as the page itself counts them.
+  const c = useStoreDemandCounts(token ?? '').data;
+  const n = (c?.pending_review ?? 0) + (c?.ready_to_issue ?? 0);
+  return <Count n={n} what="waiting" />;
+}
+
+function Count({ n, what }: { n: number; what: string }) {
   if (!n) return null;
   return (
-    <span className="flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-[#b8102c] px-1.5 text-xs font-bold tabular-nums text-white">
-      {n}<span className="sr-only"> waiting</span>
+    <span className="ml-auto flex h-[22px] min-w-[26px] items-center justify-center rounded-full bg-[#f8b92b] px-1.5 text-xs font-bold tabular-nums text-[#3d0612] [.rg-nav-active_&]:bg-[#7c0a20] [.rg-nav-active_&]:text-white">
+      {n}<span className="sr-only"> {what}</span>
     </span>
   );
 }
