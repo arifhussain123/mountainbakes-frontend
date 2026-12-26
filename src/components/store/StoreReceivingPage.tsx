@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { createColumnHelper } from '@tanstack/react-table';
 import { toast } from 'sonner';
-import { ArrowLeft, Camera, Check, CheckCircle2, Eye, Minus, PackageOpen, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, Camera, Check, CheckCircle2, Copy, Eye, Minus, PackageOpen, Plus, Trash2 } from 'lucide-react';
 import type { Attachment, StoreItem, StorePrice, StoreReceipt, StoreReceiptInput } from '@mb/shared';
 import { StoreReceiptInputSchema } from '@mb/shared';
 import { ApiError } from '@/lib/api/client';
@@ -18,12 +18,13 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import {
-  newSubmissionKey, useAddStoreSupplier, useReceiveStock, useStoreItems, useStoreLookups, useStorePrices, useStoreReceipt, useStoreReceipts, useStoreSuppliers,
+  newSubmissionKey, useAddStoreSupplier, useReceiveStock, useStoreItems, useStoreLookups, useStorePlan, useStorePrices, useStoreReceipt, useStoreReceipts, useStoreSuppliers,
 } from '@/lib/store';
 import { ROUTES } from '@/utils/routes';
 import {
   Card, ErrorBlock, Field, StorePage, addDays, errorMessage, fd, inputCls, num, plural, qty, rs, titleCase, useStoreSession,
 } from './parts';
+import { allowsFraction, changePct } from './plan-model';
 
 /**
  * New Stock Receiving (Figma: "2 · New Stock Receiving" / "5 · Phone Receive").
@@ -85,9 +86,6 @@ function activePricesOn(prices: StorePrice[], itemId: string, day: string): Stor
 /** Marks a choice from the full package list; every other value is a price id. */
 const PKG = 'pkg:';
 
-/** Base units that may be fractional: the API's rule (app.store_unit_allows_fraction). */
-const allowsFraction = (unit: string) => ['kg', 'litre', 'liter'].includes(unit.trim().toLowerCase());
-
 /** Bag → Bags, Box → Boxes. */
 const many = (name: string) => (/(s|x|ch|sh)$/i.test(name) ? `${name}es` : `${name}s`);
 
@@ -112,6 +110,10 @@ export function StoreReceivingPage() {
   const lookupsQ = useStoreLookups(token);
   const suppliersQ = useStoreSuppliers(token);
   const recentQ = useStoreReceipts(token, { limit: 8 });
+  // For "Copy last delivery": a supplier may not have delivered lately.
+  const historyQ = useStoreReceipts(token, { limit: 100 });
+  const planQ = useStorePlan(token);
+  const planById = useMemo(() => new Map((planQ.data?.items ?? []).map((p) => [p.itemId, p])), [planQ.data]);
   const receiveM = useReceiveStock(token);
   const addSupplierM = useAddStoreSupplier(token);
   /** Saved from this page; shown until the refetched list has them. */
@@ -172,7 +174,12 @@ export function StoreReceivingPage() {
     if (l.expiry && l.expiry <= (date || today)) e.expiry = 'Must be after the receiving date.';
     let dupLine = false;
     if (pk) { const k = `${l.itemId}|${pk.name}|${pk.holds}`; if (seen.has(k)) dupLine = true; seen.add(k); }
-    return { l, it, ps, P, pk, pkgs, ok, ovr, ppp, received, amount, e, dupLine };
+    // Against the last delivery of the item, per unit, so another package size compares fairly.
+    const was = it ? planById.get(it.id) : undefined;
+    const before = was?.lastReceivedOn ? { price: was.price, holds: was.packageQty } : null;
+    const change = pk ? changePct({ price: ppp, holds: pk.holds }, before) : null;
+    const lastPrice = pk && before?.price ? (before.price / before.holds) * pk.holds : null;
+    return { l, it, ps, P, pk, pkgs, ok, ovr, ppp, received, amount, e, dupLine, change, lastPrice };
   });
 
   const head: { date?: string; vendor?: string } = {};
@@ -187,6 +194,28 @@ export function StoreReceivingPage() {
   const lineErr = tried && (anyLine || dupLine)
     ? (dupLine ? 'The same item and package appears twice. Combine them into one line.' : 'Fix the highlighted items before saving.')
     : '';
+
+  const dearer = lines.filter((x) => (x.change ?? 0) > 0);
+  const lastDelivery = (historyQ.data?.rows ?? []).find((x) => !f.vendor || f.vendor === NEW || x.supplierId === f.vendor);
+  /** The same items and amounts as that supplier's last delivery. Prices are today's where Price Control has one. */
+  const copyLast = () => {
+    if (!lastDelivery) return;
+    const copied = lastDelivery.lines.flatMap((b): Line[] => {
+      const it = itemById.get(b.itemId);
+      if (!it || !b.packageName || !b.packageQty) return [];
+      const P = activePricesOn(prices, it.id, date || today).find((p) => p.packageName === b.packageName && Number(p.packageQty) === Number(b.packageQty));
+      if (!P && !canOverride) return [];
+      return [{
+        ...newLine(), itemId: it.id, priceId: P?.id ?? '', pkgName: P ? '' : b.packageName, pkgQty: P ? '' : String(Number(b.packageQty)),
+        pkgs: String(b.packages ?? ''), override: P ? null : String(b.pricePerPackage ?? ''),
+      }];
+    });
+    if (!copied.length) { toast.error(`None of the items on ${lastDelivery.receiptNo} can be copied.`); return; }
+    setF((x) => ({ ...x, lines: copied, vendor: x.vendor && x.vendor !== NEW ? x.vendor : lastDelivery.supplierId && suppliers.some((v) => v.id === lastDelivery.supplierId) ? lastDelivery.supplierId : x.vendor }));
+    setOpenKey(null);
+    const left = lastDelivery.lines.length - copied.length;
+    toast.success(`${plural(copied.length, 'item')} copied from ${lastDelivery.receiptNo}${left ? `, ${left} left out` : ''}. Check the amounts and prices.`);
+  };
 
   const activeKey = openKey ?? f.lines[f.lines.length - 1].key;
   const itemsBad = anyLine || dupLine;
@@ -549,9 +578,15 @@ export function StoreReceivingPage() {
                     </div>
 
                     {x.received > 0 && (
-                      <div className="flex items-baseline justify-between gap-3 rounded-xl bg-[#e4f3ea] px-4 py-3.5 text-[#1c7449] dark:bg-emerald-500/15 dark:text-emerald-200">
-                        <b>{qty(x.received, u)} will be added</b>
-                        <b className="whitespace-nowrap text-lg tabular-nums">{rs(x.amount)}</b>
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1 border-t border-border pt-3 text-[15px]">
+                        <span>Adds <b>{qty(x.received, u)}</b></span>
+                        <span>Stock will be <b>{qty((it?.availableQty ?? 0) + x.received, u)}</b></span>
+                        {x.change !== null && x.lastPrice !== null && (
+                          <span className={cn('font-semibold', x.change > 0 ? 'text-red-700 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400')}>
+                            {x.change === 0 ? 'Same price as last time' : `${num(Math.abs(x.change))}% ${x.change > 0 ? 'higher' : 'lower'} than last time (${rs(x.lastPrice)})`}
+                          </span>
+                        )}
+                        <b className="ml-auto whitespace-nowrap text-lg tabular-nums">{rs(x.amount)}</b>
                       </div>
                     )}
 
@@ -577,9 +612,12 @@ export function StoreReceivingPage() {
                 );
               })}
               {lineErr && <Problem>{lineErr}</Problem>}
-              <Button variant="outline" className="self-start max-md:self-stretch" onClick={addLine}>
-                <Plus className="h-4 w-4" />Add another item
-              </Button>
+              <div className="flex flex-wrap gap-2.5">
+                <Button variant="outline" className="max-md:flex-1" onClick={addLine}><Plus className="h-4 w-4" />Add another item</Button>
+                {lastDelivery && !f.lines.some((l) => l.itemId) && (
+                  <Button variant="outline" className="max-md:flex-1" onClick={copyLast}><Copy className="h-4 w-4" />Copy last delivery</Button>
+                )}
+              </div>
             </Card>
           </div>
 
@@ -613,6 +651,11 @@ export function StoreReceivingPage() {
               <Textarea rows={2} maxLength={500} value={f.remarks} placeholder="Vehicle, condition of goods…"
                 onChange={(e) => { const v = e.target.value; setF((x) => ({ ...x, remarks: v })); }} />
             </Field>
+            {dearer.length > 0 && (
+              <p className="rounded-xl bg-[#fcebbf] px-4 py-3 text-sm font-semibold text-[#4a2c00]">
+                {dearer.map((x) => titleCase(x.it!.name)).join(', ')} {dearer.length === 1 ? 'costs' : 'cost'} more than last time. Check the bill before you save.
+              </p>
+            )}
             {dup !== null && (
               <div className={cn('flex flex-col gap-2 rounded-xl border px-4 py-3 text-sm text-amber-900 dark:text-amber-200',
                 tried && !confirmDup ? 'border-amber-400 bg-amber-100 dark:border-amber-500/50 dark:bg-amber-500/15' : 'border-amber-200 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10')}>
@@ -627,7 +670,7 @@ export function StoreReceivingPage() {
               <Problem>{head.vendor ?? head.date ?? 'Fix the highlighted items before saving.'}</Problem>
             )}
             <div className="flex flex-col gap-2 max-md:hidden">
-              <Button size="lg" onClick={save} disabled={receiveM.isPending}>{receiveM.isPending ? 'Saving…' : 'Save receipt'}</Button>
+              <Button size="lg" onClick={save} disabled={receiveM.isPending}>{receiveM.isPending ? 'Saving…' : 'Save delivery'}</Button>
               <Button variant="ghost" onClick={clear} disabled={receiveM.isPending}>Clear the form</Button>
             </div>
             <p className="text-[13px] text-muted-foreground">
@@ -665,7 +708,7 @@ export function StoreReceivingPage() {
           </div>
           {step < 3
             ? <Button size="lg" onClick={next}>{step === 1 ? 'Next: items' : 'Next: check'}</Button>
-            : <Button size="lg" onClick={save} disabled={receiveM.isPending}>{receiveM.isPending ? 'Saving…' : 'Save receipt'}</Button>}
+            : <Button size="lg" onClick={save} disabled={receiveM.isPending}>{receiveM.isPending ? 'Saving…' : 'Save delivery'}</Button>}
         </div>
       )}
 

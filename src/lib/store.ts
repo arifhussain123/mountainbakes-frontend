@@ -22,6 +22,8 @@ import type {
   StoreAdjustment,
   StoreAuditEvent,
   StoreConfirmIssueInput,
+  StoreCount,
+  StoreCountInput,
   StoreDashboard,
   StoreDecisionInput,
   StoreDemand,
@@ -50,6 +52,7 @@ import type {
   StorePrice,
   StorePriceInput,
   StorePriceRequest,
+  StorePlan,
   StorePoInput,
   StorePoStatus,
   StorePoTransitionInput,
@@ -62,6 +65,9 @@ import type {
   StoreQueryStatus,
   StoreReceipt,
   StoreReceiptInput,
+  StoreReorder,
+  StoreReorderInput,
+  StoreRequestDecisionInput,
   StoreReport,
   StoreReportType,
   StoreSettingsInput,
@@ -351,6 +357,34 @@ export function useStoreFeatures(token: string, enabled = true) {
   });
 }
 
+/** Days left for every item, what to order, and batches that expire soon. */
+export function useStorePlan(token: string, enabled = true) {
+  return useQuery({
+    queryKey: qk.storePlan(),
+    queryFn: () => apiCall<StorePlan>(`${BASE}/plan`, {}, token),
+    enabled: !!token && enabled,
+    staleTime: LIVE_STALE_TIME,
+  });
+}
+
+export function useStoreReorders(token: string, limit = 10) {
+  return useQuery({
+    queryKey: qk.storeReorders(limit),
+    queryFn: () => apiCall<StorePage<StoreReorder>>(`${BASE}/reorders?limit=${limit}`, {}, token),
+    enabled: !!token,
+    staleTime: LIVE_STALE_TIME,
+  });
+}
+
+export function useStoreCounts(token: string, limit = 10) {
+  return useQuery({
+    queryKey: qk.storeCounts(limit),
+    queryFn: () => apiCall<StorePage<StoreCount>>(`${BASE}/counts?limit=${limit}`, {}, token),
+    enabled: !!token,
+    staleTime: LIVE_STALE_TIME,
+  });
+}
+
 export async function downloadStoreReport(token: string, type: StoreReportType, from: string, to: string, itemId: string | null): Promise<void> {
   const blob = await apiCall<Blob>(`${BASE}/reports/${type}/export${qs({ from, to, itemId })}`, {}, token);
   saveBlob(blob, `mountain-bakes-store-${type.replace(/_/g, '-')}-${from}-to-${to}.xlsx`);
@@ -369,6 +403,28 @@ export async function previewStoreItemImport(token: string, file: File): Promise
   body.append('file', file);
   // apiCall omits Content-Type for FormData so the browser sets the multipart boundary.
   return apiCall<StoreItemImportPreview>(`${BASE}/items/import/preview`, { method: 'POST', body }, token);
+}
+
+// ── Orders and stock counts ─────────────────────────────────────────────────
+
+export function useSendStoreReorder(token: string) {
+  return useStoreMutation((v: { input: StoreReorderInput; key: string }) =>
+    apiCall<StoreReorder>(`${BASE}/reorders`, send('POST', { ...v.input, clientRequestId: v.key }, v.key), token));
+}
+
+export function useDecideStoreReorder(token: string) {
+  return useStoreMutation((v: { id: string; input: StoreRequestDecisionInput }) =>
+    apiCall<StoreReorder>(`${BASE}/reorders/${v.id}/decision`, send('POST', v.input), token));
+}
+
+export function useSendStoreCount(token: string) {
+  return useStoreMutation((v: { input: StoreCountInput; key: string }) =>
+    apiCall<StoreCount>(`${BASE}/counts`, send('POST', { ...v.input, clientRequestId: v.key }, v.key), token));
+}
+
+export function useDecideStoreCount(token: string) {
+  return useStoreMutation((v: { id: string; input: StoreRequestDecisionInput }) =>
+    apiCall<StoreCount>(`${BASE}/counts/${v.id}/decision`, send('POST', v.input), token));
 }
 
 // ── Writes ──────────────────────────────────────────────────────────────────

@@ -1,5 +1,6 @@
 import {
   CalendarRange,
+  Home,
   LayoutDashboard,
   ShoppingCart,
   Package,
@@ -69,15 +70,17 @@ const RECORDS = 'Records';
 
 /** Dry Items Store keeper: the day's work first, then the records. */
 export const STORE_NAV: NavItem[] = [
-  { label: 'Dashboard',           href: ROUTES.STORE_DASHBOARD, icon: LayoutDashboard, section: DAILY, short: 'Home' },
-  { label: 'New Stock Receiving', href: ROUTES.STORE_RECEIVING, icon: PackagePlus,     section: DAILY, short: 'Receive' },
-  { label: 'Approval & Issue',    href: ROUTES.STORE_APPROVAL,  icon: PackageCheck,    section: DAILY, short: 'Approve' },
-  { label: 'Store Stock',         href: ROUTES.STORE_STOCK,     icon: Boxes,           section: DAILY, short: 'Stock' },
-  { label: 'Store Items',         href: ROUTES.STORE_ITEMS,     icon: Package,         section: RECORDS },
-  { label: 'Price Control',       href: ROUTES.STORE_PRICES,    icon: Tag,             section: RECORDS },
-  { label: 'Stock Ledger',        href: ROUTES.STORE_LEDGER,    icon: ScrollText,      section: RECORDS },
-  { label: 'Reports',             href: ROUTES.STORE_REPORTS,   icon: BarChart3,       section: RECORDS },
-  { label: 'Queries',             href: ROUTES.STORE_QUERIES,   icon: Headset,         section: RECORDS },
+  { label: 'Today',           href: ROUTES.STORE_DASHBOARD, icon: Home,           section: DAILY },
+  { label: 'Stock',           href: ROUTES.STORE_STOCK,     icon: Boxes,          section: DAILY },
+  { label: 'Receive stock',   href: ROUTES.STORE_RECEIVING, icon: PackagePlus,    section: DAILY, short: 'Receive' },
+  { label: 'Approve & issue', href: ROUTES.STORE_APPROVAL,  icon: PackageCheck,   section: DAILY, short: 'Approve' },
+  { label: 'Reorder',         href: ROUTES.STORE_REORDER,   icon: ShoppingCart,   section: DAILY },
+  { label: 'Stock count',     href: ROUTES.STORE_COUNT,     icon: ClipboardCheck, section: DAILY, short: 'Count' },
+  { label: 'Items',           href: ROUTES.STORE_ITEMS,     icon: Package,        section: RECORDS },
+  { label: 'Price Control',   href: ROUTES.STORE_PRICES,    icon: Tag,            section: RECORDS },
+  { label: 'Stock Ledger',    href: ROUTES.STORE_LEDGER,    icon: ScrollText,     section: RECORDS },
+  { label: 'Reports',         href: ROUTES.STORE_REPORTS,   icon: BarChart3,      section: RECORDS },
+  { label: 'Queries',         href: ROUTES.STORE_QUERIES,   icon: Headset,        section: RECORDS },
 ];
 
 /** Every Store page, in the order the owner listed them for the drawer's sub-list (2026-12-25). */
@@ -87,6 +90,8 @@ const STORE_PAGES: NavItem[] = [
   { label: 'Price Control',       href: ROUTES.STORE_PRICES,    icon: Tag },
   { label: 'New Stock Receiving', href: ROUTES.STORE_RECEIVING, icon: PackagePlus },
   { label: 'Store Stock',         href: ROUTES.STORE_STOCK,     icon: Boxes },
+  { label: 'Reorder',             href: ROUTES.STORE_REORDER,   icon: ShoppingCart },
+  { label: 'Stock Count',         href: ROUTES.STORE_COUNT,     icon: ClipboardCheck },
   { label: 'Approval & Issue',    href: ROUTES.STORE_APPROVAL,  icon: PackageCheck },
   { label: 'Stock Ledger',        href: ROUTES.STORE_LEDGER,    icon: ScrollText },
   { label: 'Reports',             href: ROUTES.STORE_REPORTS,   icon: BarChart3 },
@@ -286,7 +291,7 @@ export const PRIMARY_NAV: Record<UserRole, string[]> = {
   finance_manager: FINANCE_PRIMARY,
   accountant:      FINANCE_PRIMARY.filter((href) => href !== ROUTES.FINANCE_LEDGER),
   finance_auditor: FINANCE_PRIMARY,
-  store_user: [ROUTES.STORE_DASHBOARD, ROUTES.STORE_RECEIVING, ROUTES.STORE_APPROVAL, ROUTES.STORE_STOCK],
+  store_user: [ROUTES.STORE_DASHBOARD, ROUTES.STORE_STOCK, ROUTES.STORE_RECEIVING, ROUTES.STORE_APPROVAL, ROUTES.STORE_COUNT],
 };
 
 /**

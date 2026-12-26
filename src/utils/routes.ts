@@ -244,6 +244,8 @@ export const ROUTES = {
   STORE_SUPPLIERS: '/store-suppliers',
   STORE_PURCHASE_ORDERS: '/store-purchase-orders',
   STORE_STOCK: '/store-stock',
+  STORE_REORDER: '/store-reorder',
+  STORE_COUNT: '/store-count',
   STORE_APPROVAL: '/store-approval',
   STORE_LEDGER: '/store-ledger',
   STORE_QUERIES: '/store-queries',

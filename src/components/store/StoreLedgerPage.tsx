@@ -16,7 +16,7 @@ import { ROUTES } from '@/utils/routes';
 import { canOpenStorePage } from '@/utils/storeAccess';
 import { StoreLedgerAllItems } from './StoreLedgerAllItems';
 import {
-  Card, DateRange, ErrorBlock, FilterSelect, LINE_LABEL, LINE_TONE, Pill, StorePage,
+  Card, DateRange, ErrorBlock, FilterSelect, HeroStrip, LINE_LABEL, LINE_TONE, Pill, StorePage,
   addDays, fd, fdt, num, presetRange, qty, rate, rs, stockTone, useStoreSession, type RangePreset, type Tone,
 } from './parts';
 
@@ -246,6 +246,14 @@ function Movements({ ledgerQ, unit, today, range, onRange, type, onType }: {
         </FilterSelect>
       </div>
 
+      {L && (
+        <HeroStrip figures={[
+          { value: qty(L.opening, unit), label: `On ${fd(range.from)}` },
+          { value: qty(L.totalIn, unit), label: 'Came in' },
+          { value: qty(L.totalOut, unit), label: 'Used and corrected' },
+          { value: qty(L.closing, unit), label: range.to === today ? 'In store now' : `On ${fd(range.to)}, end of day` },
+        ]} />
+      )}
       {ledgerQ.isError ? (
         <ErrorBlock error={ledgerQ.error} onRetry={() => void ledgerQ.refetch()} />
       ) : (

@@ -1,17 +1,8 @@
 import type { StoreLedger, StoreStockRow } from '@mb/shared';
 import { storeStockStatus } from '@mb/shared';
 
-/** The status tabs above the Store Stock table. */
-export type StockTab = 'all' | 'ok' | 'low' | 'out' | 'inactive';
-
-export const stockTab = (r: Pick<StoreStockRow, 'status' | 'availableQty' | 'minStock'>): Exclude<StockTab, 'all'> =>
+export const stockTab = (r: Pick<StoreStockRow, 'status' | 'availableQty' | 'minStock'>): 'ok' | 'low' | 'out' | 'inactive' =>
   storeStockStatus({ status: r.status, availableQty: r.availableQty, minStock: r.minStock });
-
-export function tabCounts(rows: StoreStockRow[]): Record<StockTab, number> {
-  const n: Record<StockTab, number> = { all: rows.length, ok: 0, low: 0, out: 0, inactive: 0 };
-  for (const r of rows) n[stockTab(r)] += 1;
-  return n;
-}
 
 /**
  * The item's balance at the end of each day it moved, from the opening of the

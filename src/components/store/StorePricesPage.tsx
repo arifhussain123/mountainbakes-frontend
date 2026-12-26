@@ -1,20 +1,24 @@
 'use client';
 
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
 import { toast } from 'sonner';
-import { AlertTriangle, Pencil, Plus, Power, Tags } from 'lucide-react';
+import { AlertTriangle, Pencil, Plus, Power, Printer, Tags } from 'lucide-react';
 import type { StoreItem, StorePrice, StorePriceInput, StorePriceState } from '@mb/shared';
 import { StorePriceInputSchema } from '@mb/shared';
 import { DataTable } from '@/components/shared/DataTable';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { PrintPortal } from '@/components/shared/PrintPortal';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useDocumentPrint } from '@/hooks/useDocumentPrint';
 import { cn } from '@/lib/utils';
 import { newSubmissionKey, useAddStorePrice, useDeactivateStorePrice, useStoreItems, useStoreLookups, useStorePriceRequests, useStorePrices } from '@/lib/store';
 import {
-  ConfirmDialog, ErrorBlock, Field, Pill, Segmented, StorePage, errorMessage, fd, inputCls, num, rate, rs, useStoreSession, type Tone,
+  Card, ConfirmDialog, ErrorBlock, Field, Pill, Segmented, StorePage, errorMessage, fd, inputCls, num, rate, rs, titleCase, useStoreSession, type Tone,
 } from './parts';
+import { changePct } from './plan-model';
+import { StorePrintSheet } from './StorePrintSheet';
 
 /**
  * Store Item Price Control (design: "Store Item Price Control"). The purchase
@@ -46,6 +50,20 @@ function priceOn(prices: StorePrice[], itemId: string, packageName: string, pack
   return live[0] ?? null;
 }
 
+/** The live price of the same package that `p` replaced. */
+function priceBefore(prices: StorePrice[], p: StorePrice): StorePrice | null {
+  const older = prices.filter((x) => x.id !== p.id && x.itemId === p.itemId && x.packageName === p.packageName && Number(x.packageQty) === Number(p.packageQty)
+    && (x.effectiveFrom < p.effectiveFrom || (x.effectiveFrom === p.effectiveFrom && x.createdAt < p.createdAt)));
+  older.sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom) || b.createdAt.localeCompare(a.createdAt));
+  return older[0] ?? null;
+}
+
+function Change({ now, before }: { now: StorePrice; before: StorePrice | null }) {
+  const pct = before ? changePct({ price: now.price, holds: 1 }, { price: before.price, holds: 1 }) : null;
+  if (pct === null) return <Pill tone="muted">First price</Pill>;
+  return pct === 0 ? <Pill tone="green">Same</Pill> : <Pill tone={pct > 0 ? 'red' : 'green'}>{num(Math.abs(pct))}% {pct > 0 ? 'up' : 'down'}</Pill>;
+}
+
 interface PriceForm {
   itemId: string;
   pkg: string;
@@ -67,8 +85,16 @@ export function StorePricesPage() {
   const [deactivating, setDeactivating] = useState<StorePrice | null>(null);
 
   const currentQ = useStorePrices(token);
-  // Fetched only while "Full history" is on.
-  const historyQ = useStorePrices(show === 'all' ? token : '', { history: true });
+  // Also what each price is compared with.
+  const historyQ = useStorePrices(token, { history: true });
+  const history = useMemo(() => historyQ.data ?? [], [historyQ.data]);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const { printing, print } = useDocumentPrint();
+  // Another Store page names the item: ?item=<id>.
+  useEffect(() => {
+    const pick = () => setChosen(new URLSearchParams(window.location.search).get('item'));
+    pick();
+  }, []);
   const itemsQ = useStoreItems(token);
   // Items a keeper has explicitly asked to be priced (Finance/Admin only).
   const reqQ = useStorePriceRequests(token, 'open', canEdit);
@@ -92,24 +118,35 @@ export function StorePricesPage() {
   const columns = useMemo(() => {
     const fade = (p: StorePrice, node: ReactNode) => <div className={cn(!isLive(p) && 'opacity-60')}>{node}</div>;
     return [
-      col.accessor('priceNo', { header: 'Price ID', meta: { mobile: 'subtitle' }, cell: (c) => fade(c.row.original, <span className="font-mono text-xs">{c.getValue()}</span>) }),
-      col.accessor('itemNo', { header: 'Item ID', cell: (c) => fade(c.row.original, <span className="font-mono text-xs">{c.getValue()}</span>) }),
-      col.accessor('itemName', { header: 'Item Name', meta: { mobile: 'title' }, cell: (c) => fade(c.row.original, <span className="font-semibold">{c.getValue()}</span>) }),
+      col.accessor('itemName', {
+        header: 'Item',
+        meta: { mobile: 'title' },
+        cell: (c) => fade(c.row.original, (
+          <button type="button" onClick={() => setChosen(c.row.original.itemId)} className="text-left">
+            <b className="block text-[15px] hover:underline">{titleCase(c.getValue())}</b>
+            <span className="text-sm text-muted-foreground">{c.row.original.itemNo}, {c.row.original.priceNo}</span>
+          </button>
+        )),
+      }),
       col.accessor((p) => `${p.packageName} ${String(p.packageQty).padStart(12, '0')}`, {
         id: 'package',
-        header: 'Purchase Package',
+        header: 'Package',
+        meta: { mobile: 'subtitle' },
         cell: (c) => fade(c.row.original, <span className="whitespace-nowrap">{pkgLabel(c.row.original, c.row.original.baseUnit)}</span>),
       }),
-      col.accessor('packageQty', { header: 'Package Qty', meta: { align: 'center', mobile: 'hidden' }, cell: (c) => fade(c.row.original, <span className="tabular-nums">{num(c.getValue())}</span>) }),
-      col.accessor('baseUnit', { header: 'Package Unit', meta: { mobile: 'hidden' }, cell: (c) => fade(c.row.original, c.getValue()) }),
-      col.accessor('price', { header: 'Purchase Price', meta: { align: 'center', mobile: 'figure' }, cell: (c) => fade(c.row.original, <span className="whitespace-nowrap font-semibold tabular-nums">{rs(c.getValue())}</span>) }),
-      col.accessor((p) => (p.packageQty > 0 ? p.price / p.packageQty : 0), {
-        id: 'perUnit',
-        header: 'Per Unit',
-        meta: { align: 'center', mobile: 'figure' },
-        cell: (c) => fade(c.row.original, <span className="whitespace-nowrap tabular-nums">{rate(c.getValue(), c.row.original.baseUnit)}</span>),
+      col.accessor('price', {
+        header: 'Price now',
+        meta: { align: 'right', mobile: 'figure' },
+        cell: (c) => fade(c.row.original, <span className="whitespace-nowrap tabular-nums"><b className="block text-[15px]">{rs(c.getValue())}</b><span className="text-sm text-muted-foreground">{rate(c.row.original.price / (c.row.original.packageQty || 1), c.row.original.baseUnit)}</span></span>),
       }),
-      col.accessor('effectiveFrom', { header: 'Effective Date', meta: { align: 'center', mobile: 'figure' }, cell: (c) => fade(c.row.original, <span className="whitespace-nowrap tabular-nums">{fd(c.getValue())}</span>) }),
+      col.accessor((p) => priceBefore(history, p)?.price ?? 0, {
+        id: 'before',
+        header: 'Before',
+        meta: { align: 'right', mobile: 'figure' },
+        cell: (c) => fade(c.row.original, <span className="whitespace-nowrap tabular-nums">{c.getValue() ? rs(c.getValue()) : '—'}</span>),
+      }),
+      col.display({ id: 'change', header: 'Change', meta: { mobile: 'figure' }, cell: (c) => (historyQ.data ? <Change now={c.row.original} before={priceBefore(history, c.row.original)} /> : null) }),
+      col.accessor('effectiveFrom', { header: 'Since', meta: { mobile: 'figure' }, cell: (c) => fade(c.row.original, <span className="whitespace-nowrap tabular-nums">{fd(c.getValue())}</span>) }),
       col.accessor('state', {
         header: 'Status',
         meta: { mobile: 'badge' },
@@ -134,7 +171,7 @@ export function StorePricesPage() {
         },
       })] : []),
     ];
-  }, [canEdit, showActions, today]);
+  }, [canEdit, showActions, today, history, historyQ.data]);
 
   const openNew = () => setEditing({ itemId: '', pkg: '', pkgQty: '', price: '', effective: today });
 
@@ -143,7 +180,12 @@ export function StorePricesPage() {
       session={session}
       subtitle="Purchase price per package. A new price never changes earlier prices or past receipts."
       needs="view"
-      actions={canEdit ? <Button onClick={openNew}><Plus className="mr-1.5 h-4 w-4" />New Price</Button> : null}
+      actions={
+        <>
+          <Button variant="outline" disabled={!rows.length} onClick={() => print()}><Printer className="mr-1.5 h-4 w-4" />Print prices</Button>
+          {canEdit && <Button onClick={openNew}><Plus className="mr-1.5 h-4 w-4" />New Price</Button>}
+        </>
+      }
     >
       {!canEdit && (
         <div className="rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-[13.5px] text-blue-900 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-200">
@@ -164,6 +206,7 @@ export function StorePricesPage() {
       {listQ.isError ? (
         <ErrorBlock error={listQ.error} onRetry={() => void listQ.refetch()} />
       ) : (
+        <div className="grid items-start gap-5 min-[1280px]:grid-cols-[minmax(0,1fr)_300px]">
         <DataTable
           columns={columns}
           data={rows}
@@ -180,6 +223,8 @@ export function StorePricesPage() {
             />
           }
         />
+        <PriceHistory prices={history} of={rows.find((p) => p.itemId === chosen && p.state === 'active') ?? rows.find((p) => p.itemId === chosen) ?? rows[0] ?? null} />
+        </div>
       )}
 
       {!currentQ.isLoading && !itemsQ.isLoading && missing.length > 0 && (
@@ -211,6 +256,11 @@ export function StorePricesPage() {
           </ul>
         </div>
       )}
+
+      <PrintPortal active={printing}>
+        <StorePrintSheet title="Price list" sub={fd(today)} storeCode={session.me.data?.store.storeCode ?? ''} headers={['Item', 'Package', 'Price', 'Before', 'Since', 'Status']} right={[2, 3]}
+          rows={rows.map((p) => { const b = priceBefore(history, p); return [titleCase(p.itemName), pkgLabel(p, p.baseUnit), rs(p.price), b ? rs(b.price) : '', fd(p.effectiveFrom), STATE[p.state].label]; })} />
+      </PrintPortal>
 
       {editing && (
         <PriceFormDialog
@@ -246,6 +296,32 @@ export function StorePricesPage() {
         }}
       />
     </StorePage>
+  );
+}
+
+/** The last prices of one package as bars, the newest in red. */
+function PriceHistory({ prices, of }: { prices: StorePrice[]; of: StorePrice | null }) {
+  if (!of) return null;
+  const list = prices
+    .filter((p) => p.itemId === of.itemId && p.packageName === of.packageName && Number(p.packageQty) === Number(of.packageQty))
+    .sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom) || a.createdAt.localeCompare(b.createdAt)).slice(-5);
+  const max = Math.max(1, ...list.map((p) => p.price));
+  return (
+    <Card className="p-5">
+      <h2 className="text-xl font-bold">{titleCase(of.itemName)} price</h2>
+      <p className="text-[15px] text-muted-foreground">Rupees for {pkgLabel(of, of.baseUnit)}</p>
+      <ul className="mt-5 flex justify-around gap-1">
+        {list.map((p) => (
+          <li key={p.id} className="flex min-w-0 flex-col items-center gap-1.5 text-center text-sm">
+            <span className="flex h-32 flex-col items-center justify-end gap-1">
+              <b className="text-xs tabular-nums">{num(p.price)}</b>
+              <i aria-hidden className={cn('w-7 rounded-t-md', p === list[list.length - 1] ? 'bg-[#c8102e]' : 'bg-[#e8c4b0]')} style={{ height: `${(p.price / max) * 100}px` }} />
+            </span>
+            <span className="text-xs text-muted-foreground">{fd(p.effectiveFrom).replace(/ (\d{4})$/, '')}</span>
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }
 

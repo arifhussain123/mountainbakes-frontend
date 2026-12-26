@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { StoreLedger, StoreStockRow } from '@mb/shared';
-import { balancePoints, tabCounts, usageByDay } from './stock-model';
+import { balancePoints, stockTab, usageByDay } from './stock-model';
 
 const row = (o: Partial<StoreStockRow>) => ({ status: 'active', availableQty: 10, minStock: 2, ...o }) as StoreStockRow;
 const move = (businessDate: string, balance: number) => ({ businessDate, balance }) as StoreLedger['rows'][number];
 
-describe('tabCounts', () => {
+describe('stockTab', () => {
   it('puts every item in exactly one tab', () => {
-    const n = tabCounts([row({}), row({ availableQty: 2 }), row({ availableQty: 0 }), row({ status: 'inactive', availableQty: 0 })]);
-    expect(n).toEqual({ all: 4, ok: 1, low: 1, out: 1, inactive: 1 });
+    const tabs = [row({}), row({ availableQty: 2 }), row({ availableQty: 0 }), row({ status: 'inactive', availableQty: 0 })].map(stockTab);
+    expect(tabs).toEqual(['ok', 'low', 'out', 'inactive']);
   });
 });
 
