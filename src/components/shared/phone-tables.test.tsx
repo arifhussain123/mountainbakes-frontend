@@ -16,8 +16,9 @@ describe('SalePhoneTable', () => {
   it('holds the whole sale in one table', () => {
     render(<SalePhoneTable order={sale()} currency="Rs. " showAmount onView={() => {}} />);
     expect(screen.getAllByRole('table')).toHaveLength(1);
-    expect(heads()).toEqual(['Customer / Sale ID', 'Products', 'Quantity', 'Amount', 'Payment Method', 'Comment']);
-    expect(cells()).toEqual(['Walking CustomerMB-01116223:22 View', 'Chocolate Balls', '1', 'Rs. 50', 'Cash', '—']);
+    expect(heads()).toEqual(['Products', 'Quantity', 'Amount', 'Payment Method', 'Comment']);
+    expect(cells()).toEqual(['Chocolate Balls', '1', 'Rs. 50', 'Cash', '—']);
+    expect(screen.getByText('Walking Customer').nextSibling!.textContent).toBe('MB-011162 · 23:22');
   });
 
   it('keeps each product beside its own quantity and folds a long list', () => {
@@ -47,6 +48,7 @@ describe('SalePhoneTable', () => {
 it('ExpensePhoneTable holds the whole expense in one table', () => {
   const expense = { expenseNumber: 'EXP-000123', date: '2026-12-27', category: 'Transport', description: 'Rickshaw', paymentMethod: 'cash', amount: 1450, remarks: '' } as unknown as Expense;
   render(<ExpensePhoneTable expense={expense} currency="Rs." />);
-  expect(heads()).toEqual(['Description / Expense ID', 'Category', 'Amount', 'Payment Method', 'Remarks']);
-  expect(cells()).toEqual(['RickshawEXP-0001232026-12-27', 'Transport', 'Rs. 1,450', 'Cash', '—']);
+  expect(heads()).toEqual(['Category', 'Amount', 'Payment Method', 'Remarks']);
+  expect(cells()).toEqual(['Transport', 'Rs. 1,450', 'Cash', '—']);
+  expect(screen.getByText('EXP-000123 · 2026-12-27').previousSibling!.textContent).toBe('Rickshaw');
 });

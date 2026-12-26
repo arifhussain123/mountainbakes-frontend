@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 export interface PhoneTableColumn {
@@ -9,16 +9,20 @@ export interface PhoneTableColumn {
 }
 
 /**
- * One record as one small table, for a phone list: a heading row, then
- * everything about the record side by side. Wider than a narrow phone on
- * purpose: it scrolls sideways inside its own frame instead of stacking.
+ * One record as one small table, for a phone list: whose record it is across
+ * the top, then a heading row and its figures side by side. When the columns
+ * need more room than the phone has they scroll sideways; the header stays put.
  */
-export function PhoneTable({ label, columns, onOpen, children }: { label: string; columns: PhoneTableColumn[]; onOpen?: () => void; children: ReactNode }) {
+export function PhoneTable({ label, header, columns, onOpen, children }: { label: string; header: ReactNode; columns: PhoneTableColumn[]; onOpen?: () => void; children: ReactNode }) {
+  // Pointer convenience; the page also puts a real button in the header.
+  const open = onOpen ? (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('button, a')) onOpen(); } : undefined;
   return (
-    <div className="overflow-x-auto overscroll-x-contain rounded-2xl border bg-card">
+    <div className={cn('overflow-hidden rounded-2xl border bg-card', onOpen && 'cursor-pointer')} onClick={open}>
+      <div className="flex items-center justify-between gap-3 border-b bg-accent px-3 py-2">{header}</div>
+      <div className="overflow-x-auto overscroll-x-contain">
       <table aria-label={label} className="w-full border-collapse text-[13px] leading-[17px]" style={{ minWidth: columns.reduce((sum, c) => sum + c.width, 0) }}>
         <thead>
-          <tr className="border-b bg-accent">
+          <tr className="border-b">
             {columns.map((c) => (
               <th
                 key={c.label}
@@ -31,21 +35,16 @@ export function PhoneTable({ label, columns, onOpen, children }: { label: string
             ))}
           </tr>
         </thead>
-        {/* Pointer convenience; the page also puts a real button in the first cell. */}
-        <tbody
-          className={cn(onOpen && 'cursor-pointer')}
-          onClick={onOpen ? (e) => { if (!(e.target as HTMLElement).closest('button, a')) onOpen(); } : undefined}
-        >
-          {children}
-        </tbody>
+        <tbody>{children}</tbody>
       </table>
+      </div>
     </div>
   );
 }
 
 /** A cell of a `PhoneTable`. */
-export const PHONE_CELL = 'border-r px-1.5 py-2.5 align-top [overflow-wrap:anywhere] last:border-r-0';
+export const PHONE_CELL = 'border-r px-1.5 py-2.5 align-top break-words last:border-r-0';
 /** A figure: right-aligned and never broken over two lines. */
 export const PHONE_FIGURE = 'text-right font-semibold whitespace-nowrap text-primary tabular-nums';
-/** The small lines under a cell's main text. */
+/** The small line under the header's main text. */
 export const PHONE_SMALL = 'block text-[11px] leading-[15px] text-muted-foreground';
