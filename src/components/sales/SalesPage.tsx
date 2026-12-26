@@ -18,7 +18,8 @@ import {
   karachiTimeStr,
 } from '@mb/shared';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { KeyFigures, Panel } from '@/components/dashboard/branch-v2/parts';
+import { barPct, share } from '@/components/dashboard/branch-v2/model';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -531,14 +532,14 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-lg font-semibold">Sales</h2>
+          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Sales</h2>
           <p className="text-sm text-muted-foreground">
             {isToday ? 'Today’s sales' : `Sales on ${date}`} · {sales.length} recorded
           </p>
         </div>
         <div className="flex items-end gap-2">
           <div className="flex-1 space-y-1 sm:flex-none">
-            <label htmlFor="sales-date" className="text-xs font-medium text-muted-foreground">Date</label>
+            <label htmlFor="sales-date" className="block text-xs font-medium text-muted-foreground">Date</label>
             {/* Capped at the current business day — there are no sales in the future,
                 and an accidental typo there would silently show an empty table. */}
             <Input
@@ -560,73 +561,61 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
         </div>
       </div>
 
-      {/* Daily summary */}
-      <Card>
-        <CardContent className="p-4">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Daily Summary · {date}
-          </p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-            {methods.filter((m) => m !== UNPAID_PAYMENT_METHOD).map((m) => (
-              <button
-                key={m}
-                type="button"
-                aria-pressed={activeMethod === m}
-                title={activeMethod === m ? 'Show all payment methods' : `Show only ${PAYMENT_METHOD_LABELS[m] ?? m} sales`}
-                onClick={() => toggleMethodFilter(m)}
-                className={cn(
-                  'rounded-lg border p-3 text-left transition-colors hover:bg-muted/60',
-                  activeMethod === m ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'bg-muted/30',
-                )}
-              >
-                <p className="text-xs text-muted-foreground">{PAYMENT_METHOD_LABELS[m]}</p>
-                <p className="text-lg font-bold">{cur}{summary.totals[m]!.toLocaleString()}</p>
-                {/* The gross behind the charged figure. Shown only when the two
-                    differ, so a method that gave no discount stays a clean single
-                    number instead of repeating itself. */}
-                {summary.grossTotals[m] !== summary.totals[m] && (
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
-                    Gross {cur}{summary.grossTotals[m]!.toLocaleString()}
-                  </p>
-                )}
-              </button>
-            ))}
-            <div className="rounded-lg border border-primary/30 bg-primary/10 p-3">
-              <p className="text-xs text-primary">Total Sales</p>
-              <p className="text-lg font-bold text-primary">{cur}{summary.total.toLocaleString()}</p>
-              <p className="mt-0.5 text-[11px] text-primary/70">Charged, after discount</p>
-            </div>
-            {/* Gross and Discount sit AFTER the total, not before it, and stay
-                visually quieter than it. Total Sales is the figure that has to
-                reconcile with the drawer, the daily closing and the finance
-                ledger; these two explain it, they do not compete with it. */}
-            <div className="rounded-lg border bg-muted/30 p-3">
-              <p className="text-xs text-muted-foreground">Gross (qty × rate)</p>
-              <p className="text-lg font-bold">{cur}{summary.gross.toLocaleString()}</p>
-              <p className="mt-0.5 text-[11px] text-muted-foreground">Before discount</p>
-            </div>
-            <div className="rounded-lg border border-dashed p-3">
-              <p className="text-xs text-muted-foreground">Discount</p>
-              <p className="text-lg font-bold text-muted-foreground">
-                {summary.discount > 0 ? '−' : ''}{cur}{summary.discount.toLocaleString()}
-              </p>
-              {/* NOT labelled "Gross − Total". That identity holds only while
-                  delivery charges and tax are zero, which is true of every order
-                  today but is a settings change away from being false — at which
-                  point Total would carry charges that are not a discount. This
-                  is summed from each sale's own discountTotal, so it stays right
-                  either way. */}
-              <p className="mt-0.5 text-[11px] text-muted-foreground">Off list price</p>
-            </div>
-            {/* Staff sits outside the payment tiles and after the total, because it is
-                not money taken — it is the value of what left the counter unpaid. */}
-            {isProduction && (
-              <div className="rounded-lg border border-dashed p-3">
-                <p className="text-xs text-muted-foreground">Staff (unpaid)</p>
-                <p className="text-lg font-bold text-muted-foreground">{cur}{summary.staff.toLocaleString()}</p>
-              </div>
-            )}
-          </div>
+      {/* The day's money. Total sales leads: it is the figure that has to
+          reconcile with the drawer, the daily closing and the finance ledger.
+          Gross and Discount explain it, they do not compete with it. */}
+      <KeyFigures
+        label={`Daily summary, ${date}`}
+        loading={loading}
+        items={[
+          { label: 'Total sales', value: `${cur}${summary.total.toLocaleString()}`, note: 'Charged, after discount' },
+          { label: 'Gross (qty × rate)', value: `${cur}${summary.gross.toLocaleString()}`, note: 'Before discount' },
+          // NOT labelled "Gross − Total". That identity holds only while delivery
+          // charges and tax are zero, which is true of every order today but is
+          // a settings change away from being false. This is summed from each
+          // sale's own discountTotal, so it stays right either way.
+          { label: 'Discount', value: `${summary.discount > 0 ? '−' : ''}${cur}${summary.discount.toLocaleString()}`, note: 'Off list price' },
+          // Staff is not money taken: it is the value of what left the counter unpaid.
+          isProduction
+            ? { label: 'Staff (unpaid)', value: `${cur}${summary.staff.toLocaleString()}`, note: 'Not in the total' }
+            : { label: 'Number of sales', value: sales.length.toLocaleString(), note: isToday ? 'Today' : date },
+        ]}
+      />
+
+      {/* Each one filters the table below, like the Payment filter does. */}
+      <Panel title="How customers paid" note="Press one to see only those sales">
+        <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+          {methods.filter((m) => m !== UNPAID_PAYMENT_METHOD).map((m) => (
+            <button
+              key={m}
+              type="button"
+              aria-pressed={activeMethod === m}
+              title={activeMethod === m ? 'Show all payment methods' : `Show only ${PAYMENT_METHOD_LABELS[m] ?? m} sales`}
+              onClick={() => toggleMethodFilter(m)}
+              className={cn(
+                'rounded-xl border p-3 text-left transition-colors hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                activeMethod === m && 'border-primary bg-accent ring-1 ring-primary',
+              )}
+            >
+              <span className="flex items-baseline justify-between gap-2">
+                <span className="text-[13px] font-medium text-muted-foreground">{PAYMENT_METHOD_LABELS[m]}</span>
+                <span className="text-xs text-muted-foreground tabular-nums">{Math.round(share(summary.totals[m]!, summary.total) ?? 0)}%</span>
+              </span>
+              <span className="mt-0.5 block text-lg font-semibold tabular-nums">{cur}{summary.totals[m]!.toLocaleString()}</span>
+              <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-muted">
+                <span className="block h-full rounded-full bg-chart-1" style={{ width: `${barPct(summary.totals[m]!, summary.total)}%` }} />
+              </span>
+              {/* The gross behind the charged figure, only when the two differ, so
+                  a method that gave no discount stays a single number. */}
+              {summary.grossTotals[m] !== summary.totals[m] && (
+                <span className="mt-1.5 block text-xs text-muted-foreground">
+                  Gross {cur}{summary.grossTotals[m]!.toLocaleString()}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      </Panel>
 
           {/* Items sold — the goods side of the same day, under the money side.
               Production counter only: the branch page leaves it out.
@@ -634,16 +623,15 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
               per-sale Amount column so a figure is not misread as takings, and
               pricing this breakdown would put that number straight back. */}
           {isProduction && (
-          <div className="mt-4 border-t pt-4">
-            <div className="mb-3 flex items-baseline justify-between gap-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Items Sold
-              </p>
-              <p className="text-xs text-muted-foreground">
+          <Panel
+            title="Items sold"
+            aside={
+              <p className="text-[13px] text-muted-foreground">
                 <span className="text-sm font-bold tabular-nums text-foreground">{itemsSold.totalQty.toLocaleString()}</span>
                 {' '}units · {itemsSold.rows.length} {itemsSold.rows.length === 1 ? 'product' : 'products'}
               </p>
-            </div>
+            }
+          >
             {loading ? (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
                 {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-14 w-full" />)}
@@ -676,10 +664,8 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
                 )}
               </>
             )}
-          </div>
+          </Panel>
           )}
-        </CardContent>
-      </Card>
 
       {canSell && (
         <Fab onClick={() => setShowForm(true)} icon={Plus} label="New sale" />

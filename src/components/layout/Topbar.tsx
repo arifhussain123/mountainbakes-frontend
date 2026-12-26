@@ -33,8 +33,8 @@ import { getPageTitle } from '@/utils/pageTitles';
  * The prop remains for the rare screen that needs a heading the URL cannot
  * express, and overrides the map when passed.
  */
-/** Phone redesign: the round chrome buttons are white discs with a soft violet shadow. */
-const PHONE_DISC = 'max-md:rounded-full max-md:bg-card max-md:shadow-[0_6px_16px_rgba(122,12,34,0.12)] dark:max-md:shadow-none';
+/** Phone redesign: the round chrome buttons are white discs with a soft shadow. */
+const PHONE_DISC = 'max-md:rounded-full max-md:bg-card max-md:shadow-[0_6px_16px_rgba(11,60,58,0.12)] dark:max-md:shadow-none';
 
 export function Topbar({ title }: { title?: string }) {
   const { toggleSidebar } = useAppStore();
@@ -57,8 +57,8 @@ export function Topbar({ title }: { title?: string }) {
     <>
       {/* Phone: tighter padding and gaps, and the bar pads itself by the safe-area
           insets so nothing sits under a notch or a rounded corner. */}
-      {/* Phone redesign: no bar of its own — the header sits on the lavender
-          canvas (transparent, no rule, no blur) and is a little taller. */}
+      {/* Phone redesign: no bar of its own — the header sits on the page's
+          own canvas (transparent, no rule, no blur) and is a little taller. */}
       <header className="rg-topbar no-print sticky top-0 z-30 flex h-14 items-center gap-1 border-b bg-card/80 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] backdrop-blur-sm max-md:h-16 max-md:gap-1.5 max-md:border-b-0 max-md:bg-transparent max-md:pr-[max(0.75rem,env(safe-area-inset-right))] max-md:pl-[max(0.75rem,env(safe-area-inset-left))] max-md:backdrop-blur-none md:gap-3 md:px-4">
         {/* Three sections rather than the old "content, spacer, content": both
             outer sections are `flex-1` from a zero basis, so they grow equally
@@ -90,7 +90,7 @@ export function Topbar({ title }: { title?: string }) {
             />
             <span
               aria-hidden
-              className="absolute -right-1 -bottom-1 flex size-[18px] items-center justify-center rounded-full bg-card text-foreground shadow-[0_2px_6px_rgba(122,12,34,0.18)]"
+              className="absolute -right-1 -bottom-1 flex size-[18px] items-center justify-center rounded-full bg-card text-foreground shadow-[0_2px_6px_rgba(11,60,58,0.18)]"
             >
               <Menu className="size-3" />
             </span>
@@ -101,7 +101,7 @@ export function Topbar({ title }: { title?: string }) {
               and the bottom nav only labelling five destinations, this heading is
               the only thing telling a phone user which screen they are on. */}
           {heading && (
-            <h1 className="truncate text-base font-semibold text-foreground max-md:text-[17px] max-md:leading-[22px] max-md:tracking-[-0.2px]">{heading}</h1>
+            <h1 className="truncate text-[17px] font-semibold tracking-[-0.01em] text-foreground max-md:text-[17px] max-md:leading-[22px] max-md:tracking-[-0.2px]">{heading}</h1>
           )}
         </div>
 
@@ -210,13 +210,17 @@ export function Topbar({ title }: { title?: string }) {
 
         {/* User avatar menu */}
         <DropdownMenu>
-          <DropdownMenuTrigger className="inline-flex h-8 w-8 items-center justify-center rounded-full max-md:h-10 max-md:w-10 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <DropdownMenuTrigger aria-label="Your account" className="inline-flex h-10 items-center justify-center gap-2.5 rounded-full max-md:w-10 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <Avatar className="h-8 w-8 max-md:h-10 max-md:w-10">
-              {/* Phone redesign: a violet gradient disc. */}
-              <AvatarFallback className="bg-primary text-white text-xs font-bold max-md:bg-linear-135 max-md:from-[#f0455a] max-md:to-[#a00d25] max-md:text-sm max-md:font-semibold">
+              {/* Phone redesign: a teal gradient disc. */}
+              <AvatarFallback className="bg-primary text-white text-xs font-bold max-md:bg-linear-135 max-md:from-[#12807a] max-md:to-[#084f4c] max-md:text-sm max-md:font-semibold">
                 {user?.displayName?.slice(0, 2).toUpperCase() || 'MB'}
               </AvatarFallback>
             </Avatar>
+            <span className="hidden max-w-40 min-w-0 text-left xl:block">
+              <span className="block truncate text-[13px] leading-4 font-semibold">{user?.displayName}</span>
+              <span className="block truncate text-xs leading-4 text-muted-foreground capitalize">{user?.role.replace('_', ' ')}</span>
+            </span>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-52">
             <div className="px-3 py-2">

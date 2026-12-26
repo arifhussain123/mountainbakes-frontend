@@ -10,7 +10,11 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ExpandableText } from '@/components/shared/ExpandableText';
 import { Fab } from '@/components/shared/Fab';
-import { SummaryTotalCard, formatSummaryAmount } from '@/components/shared/SummaryTotalCard';
+import { formatSummaryAmount } from '@/components/shared/SummaryTotalCard';
+import { KeyFigures, Panel, PanelEmpty } from '@/components/dashboard/branch-v2/parts';
+import { BarList } from '@/components/dashboard/branch-v2/charts';
+import { pctText, share } from '@/components/dashboard/branch-v2/model';
+import { Skeleton } from '@/components/ui/skeleton';
 import { GenericDataTable } from '@/components/data-engine';
 import { useListQueryState } from '@/lib/data-engine/useListQueryState';
 import { useInvalidateResource, useResourceAggregate } from '@/lib/data-engine/useResource';
@@ -33,7 +37,7 @@ const PAYMENT_OPTIONS = ['cash', 'easypaisa'].map((value) => ({ value, label: PA
  * Opens on the current calendar month to date (day 1 through today) — a
  * window that rolls itself back to day 1 the moment the month turns over,
  * since it is recomputed from "now" on every mount rather than stored. It
- * is still a filter a person can widen, and the total card is computed in
+ * is still a filter a person can widen, and the figures are computed in
  * the database over exactly the rows the filters select
  * (`useResourceAggregate`), not by adding up one page.
  */
@@ -49,7 +53,7 @@ export function ExpensesPage() {
   const isAdmin = user?.role === 'super_admin';
   const branchesQ = useBranches(token, { enabled: isAdmin });
 
-  // One list state shared by the table and the total card, so the two can
+  // One list state shared by the table and the figures, so the two can
   // never describe different rows.
   const list = useListQueryState({
     syncUrl: true,
@@ -77,6 +81,14 @@ export function ExpensesPage() {
 
   const totalsQ = useResourceAggregate('expenses', list.state, { metrics: ['sum:amount', 'count'] });
   const sum = totalsQ.data?.rows[0]?.values['sum:amount'] ?? null;
+  const count = Number(totalsQ.data?.rows[0]?.values.count ?? 0);
+  // The same rows, split by what the money went on. Biggest first.
+  const kindsQ = useResourceAggregate('expenses', list.state, { metrics: ['sum:amount', 'count'], groupBy: ['category'] });
+  const kinds = (kindsQ.data?.rows ?? [])
+    .map((r) => ({ name: String(r.group?.category ?? 'Other'), amount: Number(r.values['sum:amount'] ?? 0), count: Number(r.values.count ?? 0) }))
+    .sort((a, b) => b.amount - a.amount);
+  const biggest = kinds[0];
+  const amountText = (n: number) => formatSummaryAmount(Math.round(n), cur);
 
   const from = list.getFilter('businessDate', 'gte')?.value as string | undefined;
   const to = list.getFilter('businessDate', 'lte')?.value as string | undefined;
@@ -100,9 +112,9 @@ export function ExpensesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Shop Expenses</h2>
+          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Shop Expenses</h2>
           <p className="text-sm text-muted-foreground">
             {windowLabel}
             {total !== null && ` · ${total.toLocaleString()} ${total === 1 ? 'expense' : 'expenses'}`}
@@ -123,12 +135,43 @@ export function ExpensesPage() {
         </div>
       </div>
 
-      <SummaryTotalCard
-        layout="inline"
-        label={<>Total ({windowLabel.toLowerCase()})</>}
-        amount={sum !== null ? formatSummaryAmount(sum, cur) : totalsQ.isError ? '—' : '…'}
-        busy={totalsQ.isFetching}
+      <KeyFigures
+        label="Expense figures"
+        loading={totalsQ.isPending}
+        items={[
+          { label: 'Total expenses', value: sum !== null ? formatSummaryAmount(sum, cur) : totalsQ.isError ? '—' : amountText(0), note: windowLabel },
+          { label: 'Entries', value: totalsQ.isError ? '—' : count.toLocaleString(), note: 'In this list' },
+          { label: 'Average entry', value: count > 0 && sum !== null ? amountText(sum / count) : '—' },
+          { label: 'Most spent on', value: biggest?.name ?? '—', note: biggest && amountText(biggest.amount) },
+        ]}
       />
+
+      {!kindsQ.isError && (
+        <Panel title="What it was spent on" note={windowLabel}>
+          {kindsQ.isPending ? (
+            <Skeleton className="h-28 w-full" />
+          ) : kinds.length === 0 ? (
+            <PanelEmpty>No expenses in this window.</PanelEmpty>
+          ) : (
+            <div className="grid gap-x-8 gap-y-3.5 lg:grid-cols-2">
+              {/* Two columns on one scale, so a bar means the same in both. */}
+              {[kinds.slice(0, Math.ceil(kinds.length / 2)), kinds.slice(Math.ceil(kinds.length / 2))].map((half, i) => (
+                <BarList
+                  key={i}
+                  max={biggest!.amount}
+                  rows={half.map((k) => ({
+                    key: k.name,
+                    label: k.name,
+                    value: k.amount,
+                    text: amountText(k.amount),
+                    note: `${k.count.toLocaleString()} ${k.count === 1 ? 'entry' : 'entries'} · ${pctText(share(k.amount, sum ?? 0) ?? 0)}`,
+                  }))}
+                />
+              ))}
+            </div>
+          )}
+        </Panel>
+      )}
 
       <GenericDataTable<Expense>
         resource="expenses"

@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Button } from '@/components/ui/button';
 import { OrdersPage } from './OrdersPage';
 import { OrderForm } from './OrderForm';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -19,15 +18,7 @@ export function BranchOrdersPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className="text-lg font-semibold">Branch Orders</h2>
-          <p className="text-sm text-muted-foreground">Manage your branch orders</p>
-        </div>
-        <Button onClick={() => setShowForm(true)}>+ New Order</Button>
-      </div>
-
-      <OrdersPage refreshKey={refreshKey} />
+      <OrdersPage refreshKey={refreshKey} title="Branch Orders" onNew={() => setShowForm(true)} />
 
       <Dialog open={showForm} onOpenChange={setShowForm}>
         <DialogContent className="md:max-w-2xl">

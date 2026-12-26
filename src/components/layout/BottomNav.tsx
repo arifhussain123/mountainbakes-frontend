@@ -99,10 +99,10 @@ function NavTab({
   const className = cn(
     'flex min-w-0 flex-1 basis-0 flex-col items-center justify-start px-0.5 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset rounded-2xl',
     flat
-      ? cn('mt-2 gap-1 py-2 text-[11.5px] font-bold', active ? 'bg-[#f8b92b] text-[#3d0612]' : 'text-muted-foreground')
+      ? cn('mt-2 gap-1 py-2 text-[11.5px] font-bold', active ? 'bg-[#d8b26a] text-[#11211f]' : 'text-muted-foreground')
       : active
       ? 'gap-2 text-[13.5px] font-bold text-primary'
-      : 'gap-[7px] pt-3.5 text-[13px] font-medium text-[#7A685C] dark:text-muted-foreground'
+      : 'gap-[7px] pt-3.5 text-[13px] font-medium text-[#556664] dark:text-muted-foreground'
   );
   const body = (
     <>

@@ -152,12 +152,12 @@ export function StoreCountPage() {
           <Card className="p-5 min-[1100px]:sticky min-[1100px]:top-4">
             <h2 className="text-xl font-bold">Progress</h2>
             <p className="mt-1 text-[34px] font-extrabold leading-tight tabular-nums">{counted.length} of {items.length}</p>
-            <Meter share={counted.length / items.length} bar="bg-[#f8b92b]" className="mt-2 h-3.5" />
+            <Meter share={counted.length / items.length} bar="bg-[#d8b26a]" className="mt-2 h-3.5" />
             <p className="mt-2 text-[15px] text-muted-foreground">{items.length - counted.length ? `${items.length - counted.length} still to count` : 'Everything is counted'}</p>
             {off.length > 0 && (
               <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4">
                 <div className="flex gap-6">
-                  <div><p className="text-[15px] text-muted-foreground">Missing stock value</p><p className="text-2xl font-extrabold tabular-nums text-[#a00d25] dark:text-red-300">{rs(valueOf('missing'))}</p></div>
+                  <div><p className="text-[15px] text-muted-foreground">Missing stock value</p><p className="text-2xl font-extrabold tabular-nums text-[#084f4c] dark:text-red-300">{rs(valueOf('missing'))}</p></div>
                   {valueOf('extra') > 0 && <div><p className="text-[15px] text-muted-foreground">Extra</p><p className="text-2xl font-extrabold tabular-nums">{rs(valueOf('extra'))}</p></div>}
                 </div>
                 <Field label="Reason for the difference" required error={tried && !why ? 'Give a reason for the difference.' : null}>

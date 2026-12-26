@@ -97,7 +97,7 @@ export function PriceHistoryPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Price History</h2>
+          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Price History</h2>
           <p className="text-sm text-muted-foreground">Every price change, permanently recorded. Read-only — cannot be edited or deleted.</p>
         </div>
         <div className="flex items-center gap-2">

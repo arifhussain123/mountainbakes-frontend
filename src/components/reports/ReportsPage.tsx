@@ -5,13 +5,14 @@ import { useAuth } from '@/hooks/useAuth';
 import { apiCall } from '@/utils/api';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import dynamic from 'next/dynamic';
-import { StatCard } from '@/components/shared/StatCard';
+import { KeyFigures, Panel, PanelEmpty, Segmented } from '@/components/dashboard/branch-v2/parts';
+import { PART_COLORS, Ring } from '@/components/dashboard/branch-v2/charts';
+import { compact, pctText, share } from '@/components/dashboard/branch-v2/model';
+import { Skeleton } from '@/components/ui/skeleton';
 import { PackingUsageReport } from './PackingUsageReport';
 import { PrintButton } from '@/components/shared/PrintButton';
-import { ShoppingCart, DollarSign, TrendingDown, TrendingUp, BarChart3, Receipt } from 'lucide-react';
 import type { ReportSummary } from '@mb/shared';
 import { toast } from 'sonner';
 import { PAYMENT_METHOD_LABELS } from '@/utils/constants';
@@ -28,6 +29,8 @@ const PERIODS = [
 const SalesChart = dynamic(() => import('@/components/dashboard/SalesChart').then((m) => m.SalesChart), { ssr: false });
 const BranchComparisonChart = dynamic(() => import('@/components/dashboard/BranchComparisonChart').then((m) => m.BranchComparisonChart), { ssr: false });
 const TopProductsChart = dynamic(() => import('@/components/dashboard/TopProductsChart').then((m) => m.TopProductsChart), { ssr: false });
+
+const rs = (n = 0) => `Rs. ${Math.round(n).toLocaleString()}`;
 
 export function ReportsPage() {
   const { token, user } = useAuth();
@@ -59,18 +62,12 @@ export function ReportsPage() {
       {/* Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Reports &amp; Analytics</h2>
+          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Reports &amp; Analytics</h2>
           <p className="text-sm text-muted-foreground">
             {summary ? `${summary.from?.slice(0, 10)} – ${summary.to?.slice(0, 10)}` : 'Loading…'}
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap no-print">
-          <Select value={period} onValueChange={(v) => { if (v) { setLoading(true); setPeriod(v); } }}>
-            <SelectTrigger className="w-36 h-9"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {PERIODS.map((p) => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}
-            </SelectContent>
-          </Select>
           <Button variant="outline" size="sm" className="h-9" onClick={() => handleExport('pdf')}>PDF</Button>
           <Button variant="outline" size="sm" className="h-9" onClick={() => handleExport('excel')}>Excel</Button>
           <Button variant="outline" size="sm" className="h-9" onClick={() => handleExport('csv')}>CSV</Button>
@@ -78,82 +75,45 @@ export function ReportsPage() {
         </div>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <StatCard
-          title="Total Orders"
-          value={loading ? '…' : (summary?.totalOrders ?? 0).toLocaleString()}
-          icon={ShoppingCart}
-          color="orange"
-          loading={loading}
-        />
-        <StatCard
-          title="Revenue"
-          value={loading ? '…' : `Rs.${(summary?.totalRevenue ?? 0).toLocaleString()}`}
-          icon={DollarSign}
-          color="green"
-          loading={loading}
-        />
-        <StatCard
-          title="Avg. Order Value"
-          value={loading ? '…' : `Rs.${Math.round(summary?.averageOrderValue ?? 0).toLocaleString()}`}
-          icon={BarChart3}
-          color="brown"
-          loading={loading}
-        />
-        <StatCard
-          title="Cancelled"
-          value={loading ? '…' : (summary?.totalCancelled ?? 0).toString()}
-          icon={TrendingDown}
-          color="red"
-          loading={loading}
-        />
-      </div>
+      <Segmented
+        label="Period"
+        className="no-print w-fit"
+        options={PERIODS}
+        value={period}
+        onChange={(v) => { if (v !== period) { setLoading(true); setPeriod(v); } }}
+      />
 
-      {/* Expenses, profit & payment mix */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <StatCard
-          title="Expenses"
-          value={loading ? '…' : `Rs.${(summary?.totalExpenses ?? 0).toLocaleString()}`}
-          icon={Receipt}
-          color="red"
-          loading={loading}
-        />
-        <StatCard
-          title="Profit (Sales − Expenses)"
-          value={loading ? '…' : `Rs.${(summary?.totalProfit ?? 0).toLocaleString()}`}
-          icon={TrendingUp}
-          color="green"
-          loading={loading}
-        />
-        <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-base">Payment Methods</CardTitle></CardHeader>
-          <CardContent className="space-y-1.5 text-sm">
-            {(summary?.paymentMethodBreakdown ?? []).length === 0 ? (
-              <p className="text-muted-foreground">No sales in this period</p>
-            ) : (
-              (summary?.paymentMethodBreakdown ?? []).map((pm) => (
-                <div key={pm.method} className="flex justify-between">
-                  <span className="text-muted-foreground">{PAYMENT_METHOD_LABELS[pm.method] ?? pm.method} ({pm.count})</span>
-                  <span className="font-semibold">Rs.{pm.total.toLocaleString()}</span>
-                </div>
-              ))
-            )}
-          </CardContent>
-        </Card>
-      </div>
+      <KeyFigures
+        label="Report figures"
+        loading={loading}
+        items={[
+          { label: 'Sales', value: rs(summary?.totalRevenue), note: 'After discount' },
+          { label: 'Orders', value: (summary?.totalOrders ?? 0).toLocaleString(), note: `${(summary?.totalCancelled ?? 0).toLocaleString()} cancelled` },
+          { label: 'Average order', value: rs(summary?.averageOrderValue) },
+          { label: 'Expenses', value: rs(summary?.totalExpenses) },
+          {
+            label: 'Profit',
+            value: rs(summary?.totalProfit),
+            note: 'Sales − Expenses',
+            valueClassName: (summary?.totalProfit ?? 0) < 0 ? 'text-destructive' : undefined,
+          },
+        ]}
+      />
 
       {/* Charts */}
       <Tabs defaultValue="sales">
         <TabsList>
-          <TabsTrigger value="sales">Sales Trend</TabsTrigger>
-          {user?.role === 'super_admin' && <TabsTrigger value="branches">Branch Comparison</TabsTrigger>}
-          <TabsTrigger value="products">Top Products</TabsTrigger>
-          <TabsTrigger value="packing">Packing Materials</TabsTrigger>
+          <TabsTrigger value="sales">Sales</TabsTrigger>
+          {user?.role === 'super_admin' && <TabsTrigger value="branches">Branches</TabsTrigger>}
+          <TabsTrigger value="products">Top products</TabsTrigger>
+          <TabsTrigger value="packing">Packing materials</TabsTrigger>
         </TabsList>
 
         <TabsContent value="sales" className="mt-4">
-          <SalesChart data={summary?.dailyData ?? []} loading={loading} />
+          <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <SalesChart data={summary?.dailyData ?? []} loading={loading} />
+            <PaymentRing rows={summary?.paymentMethodBreakdown ?? []} loading={loading} />
+          </div>
         </TabsContent>
 
         {user?.role === 'super_admin' && (
@@ -166,7 +126,7 @@ export function ReportsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <TopProductsChart data={summary?.topProducts ?? []} loading={loading} />
             <Card>
-              <CardHeader className="pb-2"><CardTitle className="text-base">Top 10 Products</CardTitle></CardHeader>
+              <CardHeader className="pb-2"><CardTitle className="text-base">Top 10 products</CardTitle></CardHeader>
               <CardContent className="p-0">
                 {/* Phone list — a ranked leaderboard rather than a four-column
                     table, which cannot hold its shape at 360px. */}
@@ -223,5 +183,45 @@ export function ReportsPage() {
         </TabsContent>
       </Tabs>
     </div>
+  );
+}
+
+/** Which way the money came in, with the total in the middle of the ring. */
+function PaymentRing({ rows, loading }: { rows: ReportSummary['paymentMethodBreakdown']; loading: boolean }) {
+  const all = [...(rows ?? [])].sort((a, b) => b.total - a.total);
+  const total = all.reduce((n, r) => n + r.total, 0);
+  const parts = all.map((r, i) => ({
+    key: r.method,
+    name: PAYMENT_METHOD_LABELS[r.method] ?? r.method,
+    total: r.total,
+    count: r.count,
+    pct: share(r.total, total) ?? 0,
+    color: PART_COLORS[i % PART_COLORS.length]!,
+  }));
+  return (
+    <Panel title="Payment methods">
+      {loading ? (
+        <Skeleton className="h-64 w-full" />
+      ) : parts.length === 0 ? (
+        <PanelEmpty>No sales in this period.</PanelEmpty>
+      ) : (
+        <div className="flex flex-col items-center gap-4">
+          <Ring size={168} parts={parts} label={parts.map((p) => `${p.name} ${pctText(p.pct)}`).join(', ')}>
+            <div className="text-xl leading-6 font-semibold tracking-[-0.02em]">Rs. {compact(total)}</div>
+            <div className="text-xs text-muted-foreground">total</div>
+          </Ring>
+          <ul className="w-full divide-y">
+            {parts.map((p) => (
+              <li key={p.key} className="flex items-center gap-2.5 py-2 text-[13px]">
+                <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: p.color }} />
+                <span className="min-w-0 flex-1 truncate font-medium">{p.name}</span>
+                <span className="text-xs text-muted-foreground tabular-nums">{p.count.toLocaleString()} · {pctText(p.pct)}</span>
+                <span className="font-semibold tabular-nums">{rs(p.total)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </Panel>
   );
 }

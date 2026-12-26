@@ -39,8 +39,8 @@ export function SalesVsExpensesChart({ data, loading }: { data: DailySalesData[]
                 formatter={(value: number, name: string) => [`Rs.${value.toLocaleString()}`, name]}
               />
               <Legend wrapperStyle={{ fontSize: '12px' }} />
-              <Bar dataKey="Sales" fill="#F97316" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="Expenses" fill="#6B3B1E" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="Sales" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="Expenses" fill="var(--chart-2)" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         )}

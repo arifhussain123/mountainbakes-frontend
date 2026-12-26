@@ -231,7 +231,7 @@ function Bars({ rows }: { rows: Array<{ key: string; label: string; value: numbe
         <li key={r.key} className="flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center">
           <span className="flex h-32 flex-col items-center justify-end gap-1">
             <b className="text-xs tabular-nums">{r.value ? num(Math.round(r.value)) : ''}</b>
-            <i aria-hidden className={cn('w-7 rounded-t-md', i === rows.length - 1 ? 'bg-[#c8102e]' : 'bg-[#e8c4b0]')} style={{ height: `${r.share * 100}px` }} />
+            <i aria-hidden className={cn('w-7 rounded-t-md', i === rows.length - 1 ? 'bg-[#0b5d5a]' : 'bg-[#b9cbc9]')} style={{ height: `${r.share * 100}px` }} />
           </span>
           <span className="text-xs text-muted-foreground">{r.label}</span>
         </li>
@@ -296,7 +296,7 @@ function SupplierDialog({ token, s, onClose, onSaved }: { token: string; s: Stor
           </Field>
           {s && (
             <label className="flex items-start gap-3 text-[15px] sm:col-span-2">
-              <input type="checkbox" className="mt-0.5 size-6 accent-[#c8102e]" checked={active} onChange={(e) => setActive(e.target.checked)} />
+              <input type="checkbox" className="mt-0.5 size-6 accent-[#0b5d5a]" checked={active} onChange={(e) => setActive(e.target.checked)} />
               <span><b>We buy from this supplier</b><span className="block text-sm text-muted-foreground">Untick to hide them when receiving and ordering, here and in WhatsApp Purchasing. Their history stays.</span></span>
             </label>
           )}

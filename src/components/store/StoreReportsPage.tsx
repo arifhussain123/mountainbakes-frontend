@@ -142,7 +142,7 @@ export function StoreReportsPage() {
         {CARDS.map((x) => (
           <Card key={x.type} className="p-4">
             <div className="flex items-center gap-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#fcebbf] text-[#7c0a20]"><x.icon aria-hidden className="size-5" /></span>
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#f5e8c9] text-[#084744]"><x.icon aria-hidden className="size-5" /></span>
               <div className="min-w-0"><b className="block text-base">{x.title}</b><span className="text-sm text-muted-foreground">{x.sub}</span></div>
             </div>
             <div className="mt-4 flex gap-2.5">
@@ -216,7 +216,7 @@ function Summary({ token, from, to, today }: { token: string; from: string; to: 
     return [...m].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
   }, [stock]);
   const top = [...(used ?? [])].sort((a, b) => b.value - a.value).slice(0, 5);
-  const bars = ['bg-[#c8102e]', 'bg-[#f8b92b]', 'bg-[#7c0a20]'];
+  const bars = ['bg-[#0b5d5a]', 'bg-[#d8b26a]', 'bg-[#084744]'];
   return (
     <div className="grid items-start gap-5 min-[900px]:grid-cols-2">
       <Card className="p-5">
@@ -226,7 +226,7 @@ function Summary({ token, from, to, today }: { token: string; from: string; to: 
           {cats.map(([k, v], i) => (
             <li key={k} className="grid grid-cols-[90px_minmax(0,1fr)_110px] items-center gap-3 text-[15px] font-bold">
               <span className="truncate">{k}</span>
-              <span aria-hidden className="h-4 overflow-hidden rounded-md bg-[#fbe7db] dark:bg-white/10"><i className={cn('block h-full rounded-md', bars[i % 3])} style={{ width: `${(v / cats[0]![1]) * 100}%` }} /></span>
+              <span aria-hidden className="h-4 overflow-hidden rounded-md bg-[#e4f1ef] dark:bg-white/10"><i className={cn('block h-full rounded-md', bars[i % 3])} style={{ width: `${(v / cats[0]![1]) * 100}%` }} /></span>
               <span className="text-right tabular-nums">{rs(v)}</span>
             </li>
           ))}
@@ -239,7 +239,7 @@ function Summary({ token, from, to, today }: { token: string; from: string; to: 
         <ol className="mt-3 divide-y divide-border border-t border-border">
           {top.map((x, i) => (
             <li key={x.id} className="flex items-center gap-3 py-2.5 text-[15px] font-bold">
-              <span className="flex size-7 items-center justify-center rounded-lg bg-[#fcebbf] text-sm text-[#7c0a20]">{i + 1}</span>
+              <span className="flex size-7 items-center justify-center rounded-lg bg-[#f5e8c9] text-sm text-[#084744]">{i + 1}</span>
               <span className="min-w-0 flex-1 truncate">{titleCase(x.name)}</span>
               <span className="tabular-nums">{rs(x.value)}</span>
             </li>

@@ -6,6 +6,7 @@ import { useProductionOrders, useStockRows } from '@/lib/queries';
 import { useStockRealtime } from '@/hooks/useStockRealtime';
 import { type StockRow, businessDateStr, hasStockActivity } from '@mb/shared';
 import { DataTable } from '@/components/shared/DataTable';
+import { KeyFigures, Segmented } from '@/components/dashboard/branch-v2/parts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -54,6 +55,14 @@ export function StockPage() {
    * exactly the discrepancy a count exists to catch.
    */
   const activeRows = useMemo(() => rows.filter(hasStockActivity), [rows]);
+
+  // Which of them the table shows. The figures above it always cover them all.
+  const [show, setShow] = useState<'all' | 'in' | 'none'>('all');
+  const inStock = useMemo(() => activeRows.filter((r) => r.balance > 0), [activeRows]);
+  const noneLeft = useMemo(() => activeRows.filter((r) => r.balance <= 0), [activeRows]);
+  const shownRows = show === 'in' ? inStock : show === 'none' ? noneLeft : activeRows;
+  const sumOf = (key: 'opening' | 'newQty' | 'sold' | 'returned' | 'balance') =>
+    activeRows.reduce((n, r) => n + (Number(r[key]) || 0), 0).toLocaleString();
 
   /**
    * What this branch has ordered and not yet counted in.
@@ -260,7 +269,7 @@ export function StockPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="order-2 flex flex-wrap gap-2 sm:order-1">
+        <div className="order-2 flex flex-wrap gap-2">
           {/* Stock Check alone now. RETURN ITEMS MOVED to the New Orders page —
               it was filed here because it touches the shelf, but what it does is
               hand goods back to Production, and it belongs with the demands it
@@ -273,8 +282,8 @@ export function StockPage() {
             <ClipboardCheck className="h-4 w-4 mr-1.5" /> Stock Check
           </Button>
         </div>
-        <div className="order-1 sm:order-2 sm:text-right">
-          <h2 className="text-lg font-semibold">Stock</h2>
+        <div className="order-1 max-w-3xl">
+          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Stock</h2>
           <p className="text-sm text-muted-foreground">
             {isToday
               ? `${date} · opening carries over from yesterday, new stock lands when you verify a delivery, waiting demand is what Production has yet to hand over, adjustments are admin corrections made today and clear tomorrow. Products with no stock and no movement today are not listed.`
@@ -297,9 +306,36 @@ export function StockPage() {
         </div>
       )}
 
+      {!error && (
+        <>
+          <KeyFigures
+            label={`Stock figures, ${date}`}
+            loading={isPending}
+            items={[
+              { label: isToday ? 'Left now' : 'Closing balance', value: sumOf('balance'), note: `${inStock.length.toLocaleString()} products in stock` },
+              { label: 'Opening', value: sumOf('opening'), note: 'Carried in' },
+              { label: 'New stock', value: sumOf('newQty'), note: 'Received and checked' },
+              { label: 'Sold', value: sumOf('sold'), note: 'Left the counter' },
+              { label: 'Returned', value: sumOf('returned'), note: 'Back to Production' },
+            ]}
+          />
+          <Segmented
+            label="Which products"
+            className="w-fit"
+            value={show}
+            onChange={setShow}
+            options={[
+              { value: 'all', label: 'All products', count: isPending ? null : activeRows.length },
+              { value: 'in', label: 'In stock', count: isPending ? null : inStock.length },
+              { value: 'none', label: 'None left', count: isPending ? null : noneLeft.length },
+            ]}
+          />
+        </>
+      )}
+
       <DataTable
         columns={columns}
-        data={activeRows}
+        data={shownRows}
         loading={isPending}
         searchPlaceholder="Search products…"
         pageSize={50}

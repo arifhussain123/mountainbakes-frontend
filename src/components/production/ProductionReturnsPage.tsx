@@ -314,7 +314,7 @@ export function ProductionReturnsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold">Product Returns</h2>
+          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Product Returns</h2>
           <p className="text-sm text-muted-foreground">
             Last 30 days by default · open a return to approve it, reject it, or send it back to the branch to correct
           </p>

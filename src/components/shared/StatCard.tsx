@@ -11,18 +11,17 @@ interface StatCardProps {
   loading?: boolean;
 }
 
+// One teal for every icon; only a loss keeps red (2026-12-26).
 const colorMap = {
-  orange: 'bg-primary/10 text-primary',
-  brown: 'bg-secondary/10 text-secondary',
-  green: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400',
-  blue: 'bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-400',
+  orange: 'bg-accent text-primary',
+  brown: 'bg-accent text-primary',
+  green: 'bg-accent text-primary',
+  blue: 'bg-accent text-primary',
   red: 'bg-red-50 text-red-600 dark:bg-red-950 dark:text-red-400',
 };
 
 export function StatCard({ title, value, icon: Icon, trend, color = 'orange', loading }: StatCardProps) {
   return (
-    // `mb-tile`: on a phone in light mode the card is a pastel gradient tile
-    // (mint, aqua, amber, lilac, pink by position among its siblings).
     <Card className="mb-tile hover:shadow-md transition-shadow">
       <CardContent className="p-5">
         <div className="flex items-start justify-between">
@@ -31,7 +30,7 @@ export function StatCard({ title, value, icon: Icon, trend, color = 'orange', lo
             {loading ? (
               <div className="h-7 w-24 bg-muted animate-pulse rounded" />
             ) : (
-              <p className="text-2xl font-bold text-foreground max-md:tracking-[-0.6px]">{value}</p>
+              <p className="text-2xl font-semibold tracking-[-0.02em] text-foreground max-md:tracking-[-0.6px]">{value}</p>
             )}
             {trend && (
               <p className={cn('text-xs font-medium', trend.value >= 0 ? 'text-emerald-600' : 'text-red-500')}>

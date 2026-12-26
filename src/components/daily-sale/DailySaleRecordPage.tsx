@@ -218,7 +218,7 @@ export function DailySaleRecordPage({ admin = false }: { admin?: boolean }) {
       {/* ── Heading + the one action that starts the day ── */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">
+          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">
             {admin ? 'Daily Sale Records' : `${user?.branchName || 'Branch'} — Daily Sale Record`}
           </h2>
           <p className="text-sm text-muted-foreground">

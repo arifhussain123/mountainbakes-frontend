@@ -279,7 +279,7 @@ export function BranchDiscountsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Discounts</h2>
+          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Discounts</h2>
           <p className="text-sm text-muted-foreground">
             Money this branch has claimed back against a demand · last 90 days ·
             {' '}change or withdraw a claim until production reviews it

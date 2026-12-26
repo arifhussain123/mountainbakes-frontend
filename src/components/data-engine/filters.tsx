@@ -30,6 +30,15 @@ import { cn } from '@/lib/utils';
 /** Base UI's Select cannot hold an empty-string item value; "all" travels as this. */
 const ALL = '__all__';
 
+/**
+ * What the closed box shows. Base UI prints the raw value ("__all__", a
+ * branch's id) until the list has been opened once, so the label is looked up.
+ */
+function selectLabel(value: unknown, allLabel: string, choices: readonly FilterOption[]): string {
+  if (value === ALL || value == null || value === '') return allLabel;
+  return choices.find((o) => o.value === value)?.label ?? '…';
+}
+
 export interface FilterControlProps {
   config: FilterConfig;
   getFilter: (key: string, op?: FilterOperator) => FilterValue | undefined;
@@ -162,7 +171,7 @@ export function GenericSelectFilter({ config, getFilter, setFilter, options, cla
         onValueChange={(v) => setFilter(config.key, 'eq', v === ALL || v == null ? null : String(v))}
       >
         <SelectTrigger className={cn('w-full', INPUT_CLASS)}>
-          <SelectValue placeholder={config.placeholder ?? `All`} />
+          <SelectValue>{(v: unknown) => selectLabel(v, config.placeholder ?? 'All', choices)}</SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value={ALL}>{config.placeholder ?? 'All'}</SelectItem>
@@ -236,7 +245,7 @@ export function GenericBooleanFilter({ config, getFilter, setFilter, className }
       <Label className="text-xs text-muted-foreground">{config.label}</Label>
       <Select value={current === '' ? ALL : current} onValueChange={(v) => setFilter(config.key, 'eq', v === ALL || v == null ? null : String(v))}>
         <SelectTrigger className={cn('w-full', INPUT_CLASS)}>
-          <SelectValue placeholder="All" />
+          <SelectValue>{(v: unknown) => selectLabel(v, 'All', [yes, no])}</SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value={ALL}>All</SelectItem>

@@ -250,7 +250,7 @@ export function ProductionReturnSummaryPage() {
         </Button>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <h2 className="text-lg font-semibold">Production Return Summary</h2>
+            <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Production Return Summary</h2>
             <p className="text-sm text-muted-foreground">
               {data ? `${longDate(data.from)} – ${longDate(data.to)} · business days · every branch` : 'Every branch, one month at a time'}
             </p>

@@ -11,17 +11,17 @@ import { addDays } from '../daily-sales/ranges';
 import { logger } from '@/utils/logger';
 import { cn } from '@/lib/utils';
 
-import { Panel, PanelEmpty, SectionBanner, SectionError, Tile } from './parts';
+import { KeyFigures, Panel, PanelEmpty, SectionError, SectionHeading, TEAL_FILL } from './parts';
 import { barPct, compact, fullDate, shortDate, weekday } from './model';
 
 /** The history table always reads a week — this is a dashboard card, not a report. */
 const HISTORY_DAYS = 7;
 
-const GAIN = 'text-emerald-600 dark:text-emerald-400';
-const LOSS = 'text-red-600 dark:text-red-400';
+const GAIN = 'text-emerald-700 dark:text-emerald-400';
+const LOSS = 'text-red-700 dark:text-red-400';
 
 /**
- * The stock half of the dashboard: today's ledger three ways (statement, tiles,
+ * The stock half of the dashboard: today's ledger three ways (figures, statement,
  * flow bars) and the last seven business days as a table.
  *
  * AMOUNTS ARE STOCK VALUED AT TODAY'S PRICE LIST, not money taken — Sold here is
@@ -58,73 +58,51 @@ export function StockSection({
 
   return (
     <>
-      <SectionBanner title="Stock" tone="expense">
-        <span className="text-[11px] text-white/75">Valued at current prices · {fullDate(today)}</span>
-      </SectionBanner>
+      <SectionHeading title="Stock" note={`Valued at current prices · ${fullDate(today)}`} />
 
       {dayQ.isError && !row ? (
         <SectionError what="today's stock" onRetry={() => dayQ.refetch()} retrying={dayQ.isFetching} />
       ) : (
-        <div className="flex flex-wrap gap-3">
-          <Panel title="Stock Detail" tone="warm" className="flex-[1_1_300px]" bodyClassName="px-3.5 pt-1 pb-2.5">
-            {loading || !row ? (
-              <div className="space-y-2 py-2">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Skeleton key={i} className="h-8 w-full" />
-                ))}
-              </div>
-            ) : (
-              <StockLedger row={row} reconciliation={dayQ.data?.reconciliation ?? null} money={money} />
-            )}
-          </Panel>
-
-          <div className="grid min-w-0 flex-[1_1_300px] grid-cols-2 content-start gap-2.5">
-            <Tile
-              label="Previous"
-              value={money(row?.openingAmount ?? 0)}
-              note={row ? `${qty(row.openingQty)} items carried in` : undefined}
-              swatch="bg-fin-ink-muted"
-              loading={loading}
-            />
-            <Tile
-              label="New Stock"
-              value={money(row?.newAmount ?? 0)}
-              note={row ? `${qty(row.newQty)} items` : undefined}
-              swatch="bg-emerald-600"
-              loading={loading}
-            />
-            <Tile
-              label="Sold"
-              value={money(row?.soldAmount ?? 0)}
-              note={row ? `${qty(row.soldQty)} items` : undefined}
-              swatch="bg-primary"
-              loading={loading}
-            />
-            <Tile
-              label="Remaining"
-              value={money(row?.balanceAmount ?? 0)}
-              note={row ? `${qty(row.balanceQty)} items · ${qty(endDifference(row).qty)} difference` : undefined}
-              swatch="bg-primary"
-              inverted
-              loading={loading}
-            />
+        <>
+          <KeyFigures
+            plain
+            label="Stock figures, today"
+            loading={loading}
+            items={[
+              { label: 'Carried in', value: money(row?.openingAmount ?? 0), note: row ? `${qty(row.openingQty)} items` : undefined },
+              { label: 'New stock', value: money(row?.newAmount ?? 0), note: row ? `${qty(row.newQty)} items` : undefined },
+              { label: 'Sold', value: money(row?.soldAmount ?? 0), note: row ? `${qty(row.soldQty)} items` : undefined },
+              {
+                label: 'Left now',
+                value: money(row?.balanceAmount ?? 0),
+                note: row ? `${qty(row.balanceQty)} items · ${qty(endDifference(row).qty)} difference` : undefined,
+                valueClassName: 'text-primary',
+              },
+            ]}
+          />
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Panel title="Stock detail" note="Today, line by line" bodyClassName="pt-2">
+              {loading || !row ? (
+                <div className="space-y-2 py-2">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Skeleton key={i} className="h-8 w-full" />
+                  ))}
+                </div>
+              ) : (
+                <StockLedger row={row} reconciliation={dayQ.data?.reconciliation ?? null} money={money} />
+              )}
+            </Panel>
+            <Panel title="Stock in and out" note="Number of items, today" className="flex flex-col" bodyClassName="flex-1">
+              {loading || !row ? <Skeleton className="h-[240px] w-full" /> : <StockFlow row={row} />}
+            </Panel>
           </div>
-
-          <Panel title="Stock Flow · Qty" tone="warm" className="flex-[1_1_300px]">
-            {loading || !row ? <Skeleton className="h-[202px] w-full" /> : <StockFlow row={row} />}
-          </Panel>
-        </div>
+        </>
       )}
 
       <Panel
-        title={`Branch Stock History · ${HISTORY_DAYS} days`}
-        tone="warm"
-        bodyClassName="p-0"
-        aside={
-          <span className="text-[11px] text-muted-foreground">
-            Sold is valued at current prices, not the till total
-          </span>
-        }
+        title={`Stock history, last ${HISTORY_DAYS} days`}
+        note="Sold is valued at current prices, not the till total"
+        bodyClassName="px-0 pt-3 pb-0"
       >
         {historyQ.isPending ? (
           <div className="space-y-2 p-3.5">
@@ -148,7 +126,7 @@ export function StockSection({
             {/* Only when the ledger read actually hit its cap. Silence would read
                 as "this is the whole period". */}
             {historyQ.data!.capped && (
-              <p className="border-t px-3.5 py-2 text-[11px] text-muted-foreground">
+              <p className="border-t px-4 py-2.5 text-xs text-muted-foreground">
                 Too much history to summarise in one read — showing from {fullDate(historyQ.data!.from)} onwards.
               </p>
             )}
@@ -168,7 +146,7 @@ function signedQty(n: number): string {
   return n > 0 ? `+${qty(n)}` : n < 0 ? `−${qty(-n)}` : qty(n);
 }
 
-const LEDGER_GRID = 'grid grid-cols-[1fr_56px_96px] items-center gap-2';
+const LEDGER_GRID = 'grid grid-cols-[minmax(0,1fr)_64px_112px] items-center gap-2';
 
 /**
  * One business day as a statement.
@@ -209,20 +187,20 @@ function StockLedger({
     <div role="table" aria-label={`Stock detail for ${fullDate(row.date)}`}>
       <div
         role="row"
-        className={cn(LEDGER_GRID, 'border-b py-[7px] text-[9px] font-bold tracking-[0.06em] text-muted-foreground uppercase')}
+        className={cn(LEDGER_GRID, 'border-b py-2 text-xs font-medium text-muted-foreground')}
       >
         <span role="columnheader">Detail</span>
         <span role="columnheader" className="text-right">Qty</span>
         <span role="columnheader" className="text-right">Amount</span>
       </div>
       {lines.map((l) => (
-        <div key={l.key} role="row" className={cn(LEDGER_GRID, 'border-b border-border/60 py-[7px] text-xs')}>
+        <div key={l.key} role="row" className={cn(LEDGER_GRID, 'border-b border-border/60 py-2 text-[13px]')}>
           <div role="cell" className="min-w-0">
-            <div className={l.bold ? 'font-extrabold' : 'font-medium'}>{l.label}</div>
-            <div className="text-[10px] text-muted-foreground">{fullDate(l.date)}</div>
+            <div className={l.bold ? 'font-semibold' : 'font-medium'}>{l.label}</div>
+            <div className="text-xs text-muted-foreground">{fullDate(l.date)}</div>
           </div>
-          <span role="cell" className={cn('text-right font-bold tabular-nums', l.tone)}>{l.qty}</span>
-          <span role="cell" className={cn('text-right font-bold tabular-nums', l.tone)}>{money(l.amount)}</span>
+          <span role="cell" className={cn('text-right font-semibold tabular-nums', l.tone)}>{l.qty}</span>
+          <span role="cell" className={cn('text-right font-semibold tabular-nums', l.tone)}>{money(l.amount)}</span>
         </div>
       ))}
       <ReconciliationNote reconciliation={reconciliation} />
@@ -237,10 +215,10 @@ function StockLedger({
 function ReconciliationNote({ reconciliation }: { reconciliation: StockReconciliation | null }) {
   if (!reconciliation) return null;
   if (reconciliation.difference === 0) {
-    return <p className={cn('mt-2 text-[11px] font-semibold', GAIN)}>✓ Agrees with the Stock page</p>;
+    return <p className={cn('mt-2 text-xs font-semibold', GAIN)}>✓ Agrees with the Stock page</p>;
   }
   return (
-    <div className="mt-2 text-[11px] text-destructive">
+    <div className="mt-2 text-xs text-destructive">
       <p className="font-semibold">
         Differs from the Stock page by {signedQty(reconciliation.difference)} ({qty(reconciliation.statementQty)} here,{' '}
         {qty(reconciliation.itemsQty)} there)
@@ -256,28 +234,36 @@ function ReconciliationNote({ reconciliation }: { reconciliation: StockReconcili
 
 function StockFlow({ row }: { row: BranchStockHistoryRow }) {
   const bars = [
-    { label: 'Previous', qty: row.openingQty, fill: 'bg-fin-ink-muted' },
-    { label: 'New stock', qty: row.newQty, fill: 'bg-fin-share' },
-    { label: 'Sold', qty: row.soldQty, fill: 'bg-primary' },
-    { label: 'Remaining', qty: row.balanceQty, fill: 'bg-fin-ledger' },
+    { label: 'Carried in', qty: row.openingQty },
+    { label: 'New stock', qty: row.newQty },
+    { label: 'Sold', qty: row.soldQty },
+    // What the other three come to, so it is the marked one.
+    { label: 'Left now', qty: row.balanceQty, marked: true },
   ];
   const max = Math.max(...bars.map((b) => b.qty));
 
   return (
-    <div
-      role="img"
-      aria-label={bars.map((b) => `${b.label} ${qty(b.qty)}`).join(', ')}
-      className="grid h-[202px] grid-cols-4 items-end gap-4"
-    >
+    <div role="img" aria-label={bars.map((b) => `${b.label} ${qty(b.qty)}`).join(', ')} className="grid h-full min-h-[240px] grid-cols-4 gap-4">
       {bars.map((b) => (
-        <div key={b.label} className="flex h-full flex-col items-center justify-end gap-1">
-          <span className="text-[11px] font-extrabold tabular-nums">{qty(b.qty)}</span>
-          {/* 78% ceiling leaves the tallest bar room for its figure and label. */}
-          <div
-            className={cn('w-full max-w-12 rounded-t-[2px]', b.fill)}
-            style={{ height: `${barPct(b.qty, max) * 0.78}%`, minHeight: b.qty > 0 ? 2 : 0 }}
-          />
-          <span className="text-center text-[10px] leading-tight text-muted-foreground">{b.label}</span>
+        <div key={b.label} className="flex min-w-0 flex-col items-center gap-1.5">
+          <span
+            className={cn(
+              'rounded-md px-2 py-0.5 text-xs font-semibold tabular-nums',
+              b.marked && 'bg-[#11211f] text-white dark:bg-[#e3efed] dark:text-[#11211f]',
+            )}
+          >
+            {qty(b.qty)}
+          </span>
+          <div className="relative w-full max-w-9 flex-1 overflow-hidden rounded-t-md bg-muted">
+            <div
+              className={cn(
+                'absolute inset-x-0 bottom-0 rounded-t-md',
+                b.marked ? TEAL_FILL : 'bg-linear-to-b from-[#b9deda] to-[#a0d0ca] dark:from-[#3a7f79] dark:to-[#2b625e]',
+              )}
+              style={{ height: `${barPct(b.qty, max)}%`, minHeight: b.qty > 0 ? 3 : 0 }}
+            />
+          </div>
+          <span className="text-center text-xs leading-tight text-muted-foreground">{b.label}</span>
         </div>
       ))}
     </div>
@@ -287,7 +273,7 @@ function StockFlow({ row }: { row: BranchStockHistoryRow }) {
 // Phone: six columns that share the screen (`minmax(0,1fr)` lets each shrink) with
 // tighter gaps and padding. From `md` up it is the original roomy grid.
 const HISTORY_GRID =
-  'grid grid-cols-[minmax(0,0.9fr)_repeat(5,minmax(0,1fr))] items-center gap-1 px-2 py-2 md:grid-cols-[1.1fr_repeat(5,1fr)] md:gap-2 md:px-3.5';
+  'grid grid-cols-[minmax(0,0.9fr)_repeat(5,minmax(0,1fr))] items-center gap-1 px-3 py-2.5 md:grid-cols-[1.1fr_repeat(5,1fr)] md:gap-2 md:px-4';
 
 /** Column headings: the full word, and what fits a sixth of a phone screen. */
 const HISTORY_HEADS: [full: string, short: string][] = [
@@ -315,7 +301,7 @@ function StockHistory({ rows, money }: { rows: BranchStockHistoryRow[]; money: (
       <div role="table" aria-label="Branch stock history">
         <div
           role="row"
-          className={cn(HISTORY_GRID, 'border-b text-[9px] font-bold tracking-[0.06em] text-muted-foreground uppercase')}
+          className={cn(HISTORY_GRID, 'border-y bg-fin-soft text-xs font-medium text-muted-foreground')}
         >
           <span role="columnheader">Date</span>
           {HISTORY_HEADS.map(([full, short]) => (
@@ -336,7 +322,7 @@ function StockHistory({ rows, money }: { rows: BranchStockHistoryRow[]; money: (
             >
               {/* "Thu 08 Oct" — stacked as weekday over date on a phone, where
                   the column is too narrow for it on one line. */}
-              <span role="cell" className="text-xs font-bold max-md:text-[11px] max-md:leading-tight">
+              <span role="cell" className="text-[13px] font-medium max-md:text-xs max-md:leading-tight">
                 {weekday(r.date)}
                 <span className="max-md:block max-md:font-medium max-md:text-muted-foreground"> {shortDate(r.date)}</span>
               </span>
@@ -373,8 +359,8 @@ function StockHistory({ rows, money }: { rows: BranchStockHistoryRow[]; money: (
 function Figure({ q, a, short, tone }: { q: string; a: string; short?: string; tone?: string }) {
   return (
     <div role="cell" className="min-w-0 text-right">
-      <div className={cn('text-xs font-extrabold tabular-nums', tone)}>{q}</div>
-      <div className="text-[10px] text-muted-foreground tabular-nums" aria-label={a || undefined}>
+      <div className={cn('text-[13px] font-semibold tabular-nums', tone)}>{q}</div>
+      <div className="text-[11px] text-muted-foreground tabular-nums" aria-label={a || undefined}>
         <span className="md:hidden">{short ?? a}</span>
         <span className="max-md:hidden">{a}</span>
       </div>

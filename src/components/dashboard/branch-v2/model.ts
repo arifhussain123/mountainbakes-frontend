@@ -22,14 +22,13 @@ export const PERIODS: { value: DashboardPeriod; label: string }[] = [
 const TREND_MONTHS = 6;
 
 export interface PeriodMeta {
-  /** Suffix on the Sales / Deductions bands — the window `/api/reports/summary` answers for. */
+  /** Names the key figures' window — the window `/api/reports/summary` answers for. */
   summaryLabel: string;
-  /** Title of the trend band — the window `/api/sales-analytics` answers for. */
+  /** Names the trend's window — the window `/api/sales-analytics` answers for. */
   trendLabel: string;
   /** What one bar on the trend chart stands for. */
   bucketNoun: 'day' | 'week' | 'month';
   chartTitle: string;
-  bannerTitle: string;
   /** Business dates, inclusive. */
   from: string;
   to: string;
@@ -47,8 +46,7 @@ export function periodMeta(period: DashboardPeriod, today: string = businessDate
         summaryLabel: 'Today',
         trendLabel: 'Last 7 days',
         bucketNoun: 'day',
-        chartTitle: 'Sales · Daily',
-        bannerTitle: 'Daily Sales',
+        chartTitle: 'Sales by day',
         // Inclusive of today, so seven bars and not eight.
         from: addDays(today, -6),
         to: today,
@@ -58,8 +56,7 @@ export function periodMeta(period: DashboardPeriod, today: string = businessDate
         summaryLabel: 'This week',
         trendLabel: 'Last 4 weeks',
         bucketNoun: 'week',
-        chartTitle: 'Sales · Weekly',
-        bannerTitle: 'Weekly Sales',
+        chartTitle: 'Sales by week',
         from: addDays(today, -27),
         to: today,
       };
@@ -68,8 +65,7 @@ export function periodMeta(period: DashboardPeriod, today: string = businessDate
         summaryLabel: 'This month',
         trendLabel: `Last ${TREND_MONTHS} months`,
         bucketNoun: 'month',
-        chartTitle: 'Sales · Monthly',
-        bannerTitle: 'Monthly Sales',
+        chartTitle: 'Sales by month',
         from: monthsBack(today, TREND_MONTHS - 1),
         to: today,
       };
@@ -127,7 +123,7 @@ export interface TrendBucket {
   title: string;
   sales: number;
   transactions: number;
-  /** The bucket holding today's business date — drawn in the accent colour. */
+  /** The bucket holding today's business date — drawn in dark teal. */
   current: boolean;
 }
 
@@ -223,4 +219,33 @@ export function barPct(value: number, max: number): number {
 /** '1.8%' — one decimal, as the design prints its captions. */
 export function pctText(pct: number): string {
   return `${pct.toFixed(1)}%`;
+}
+
+/**
+ * A smooth line through the points that never swings past them (monotone
+ * cubic), so a quiet day between two busy ones is not drawn below zero.
+ */
+export function smoothPath(pts: readonly { x: number; y: number }[]): string {
+  const n = pts.length;
+  if (n === 0) return '';
+  const p = (i: number) => pts[i]!;
+  if (n === 1) return `M${p(0).x},${p(0).y}`;
+  const slope = Array.from({ length: n - 1 }, (_, i) => (p(i + 1).y - p(i).y) / (p(i + 1).x - p(i).x));
+  const tangent = pts.map((_, i) => {
+    if (i === 0) return slope[0]!;
+    if (i === n - 1) return slope[n - 2]!;
+    const a = slope[i - 1]!;
+    const b = slope[i]!;
+    return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
+  });
+  let d = `M${p(0).x},${p(0).y}`;
+  for (let i = 0; i < n - 1; i += 1) {
+    const h = (p(i + 1).x - p(i).x) / 3;
+    d += ` C${r2(p(i).x + h)},${r2(p(i).y + tangent[i]! * h)} ${r2(p(i + 1).x - h)},${r2(p(i + 1).y - tangent[i + 1]! * h)} ${p(i + 1).x},${p(i + 1).y}`;
+  }
+  return d;
+}
+
+function r2(n: number): number {
+  return Math.round(n * 100) / 100;
 }

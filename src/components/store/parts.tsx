@@ -145,7 +145,7 @@ const PLAN_TONE: Record<StorePlanState, Tone> = { out: 'red', now: 'red', soon: 
 /** What to do about an item: Out of stock / Order today / Order this week / Enough. */
 export function PlanPill({ state }: { state: StorePlanState }) {
   return state === 'out'
-    ? <Pill tone="muted" className="bg-[#1f0a10] text-white dark:bg-white dark:text-black">{STORE_PLAN_LABELS.out}</Pill>
+    ? <Pill tone="muted" className="bg-[#11211f] text-white dark:bg-white dark:text-black">{STORE_PLAN_LABELS.out}</Pill>
     : <Pill tone={PLAN_TONE[state]}>{STORE_PLAN_LABELS[state]}</Pill>;
 }
 
@@ -296,9 +296,9 @@ export function HeroStrip({ figures }: { figures: Array<{ value: string; label: 
 }
 
 /** A thin bar, 0 to 1. */
-export function Meter({ share, className, bar = 'bg-[#c8102e]' }: { share: number; className?: string; bar?: string }) {
+export function Meter({ share, className, bar = 'bg-[#0b5d5a]' }: { share: number; className?: string; bar?: string }) {
   return (
-    <div aria-hidden className={cn('h-2 overflow-hidden rounded-full bg-[#f3dcd0] dark:bg-white/15', className)}>
+    <div aria-hidden className={cn('h-2 overflow-hidden rounded-full bg-[#e1e9e8] dark:bg-white/15', className)}>
       <div className={cn('h-full rounded-full', bar)} style={{ width: `${Math.min(1, Math.max(0, share)) * 100}%` }} />
     </div>
   );
@@ -323,7 +323,7 @@ export function Segmented<T extends string>({ value, options, onChange, classNam
           className={cn(
             'h-8 shrink-0 whitespace-nowrap rounded-md px-3 text-[13px] font-medium transition-colors store:h-10 store:rounded-full store:border store:px-4 store:text-sm store:font-bold',
             value === o.value
-              ? 'bg-card text-foreground shadow-sm store:border-[#7c0a20] store:bg-[#7c0a20] store:text-white store:shadow-none'
+              ? 'bg-card text-foreground shadow-sm store:border-[#084744] store:bg-[#084744] store:text-white store:shadow-none'
               : 'text-muted-foreground hover:text-foreground store:border-border store:bg-card store:text-foreground',
           )}
         >

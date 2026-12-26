@@ -162,7 +162,7 @@ function Steps({ d }: { d: StoreDemand }) {
     <ol className="grid grid-cols-2 gap-2 text-[15px] font-bold sm:grid-cols-4">
       {['Asked', 'Approve', 'Issue', 'Production confirms'].map((s, i) => (
         <li key={s} aria-current={i === at ? 'step' : undefined}
-          className={cn('rounded-xl px-3.5 py-2.5', i < at ? 'bg-[#7c0a20] text-white' : i === at ? 'bg-[#f8b92b] text-[#3d0612]' : 'bg-[#fbe7db] text-[#5a3a35] dark:bg-white/10 dark:text-foreground')}>{s}</li>
+          className={cn('rounded-xl px-3.5 py-2.5', i < at ? 'bg-[#084744] text-white' : i === at ? 'bg-[#d8b26a] text-[#11211f]' : 'bg-[#e4f1ef] text-[#3b4d4b] dark:bg-white/10 dark:text-foreground')}>{s}</li>
       ))}
     </ol>
   );
@@ -247,7 +247,7 @@ function DemandDetail({ d, session, onModal }: { d: StoreDemand; session: Return
         })}
       </ul>
       {useFirst.length > 0 && (
-        <p className="rounded-xl bg-[#fcebbf] px-4 py-3 text-[15px] font-semibold text-[#4a2c00]">
+        <p className="rounded-xl bg-[#f5e8c9] px-4 py-3 text-[15px] font-semibold text-[#4a2c00]">
           {useFirst.map((b) => `${b.itemName}: ${b.daysLeft < 0 ? `check batch ${b.batchNo}, it expired ${fd(b.expiryDate)}` : `batch ${b.batchNo} expires ${fd(b.expiryDate)}, give it first`}`).join('. ')}.
         </p>
       )}

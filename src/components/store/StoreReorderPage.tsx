@@ -100,7 +100,7 @@ export function StoreReorderPage() {
                       return (
                         <tr key={p.itemId} className="border-t border-border max-md:grid max-md:grid-cols-[auto_minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:p-4">
                           <td className="md:px-4 md:py-3">
-                            <input type="checkbox" aria-label={`Order ${p.name}`} className="block size-6 accent-[#c8102e]" checked={on(p)}
+                            <input type="checkbox" aria-label={`Order ${p.name}`} className="block size-6 accent-[#0b5d5a]" checked={on(p)}
                               onChange={(e) => { const v = e.target.checked; setTicked((t) => ({ ...t, [p.itemId]: v })); }} />
                           </td>
                           <td className="md:px-4 md:py-3">
@@ -138,7 +138,7 @@ export function StoreReorderPage() {
 
           <Card className="p-5 min-[1100px]:sticky min-[1100px]:top-4">
             <h2 className="text-xl font-bold">Your order</h2>
-            <p className="mt-1 text-[34px] font-extrabold leading-tight tabular-nums text-[#a00d25] dark:text-red-300">{rs(total)}</p>
+            <p className="mt-1 text-[34px] font-extrabold leading-tight tabular-nums text-[#084f4c] dark:text-red-300">{rs(total)}</p>
             <p className="text-[15px] text-muted-foreground">{plural(lines.length, 'item')}</p>
             {groups.map((g) => (
               <div key={g.supplier} className="mt-3 border-t border-border pt-3 text-[15px]">
@@ -147,7 +147,7 @@ export function StoreReorderPage() {
               </div>
             ))}
             {noPrice.length > 0 && (
-              <p className="mt-3 rounded-xl bg-[#fcebbf] px-4 py-3 text-sm font-semibold text-[#4a2c00]">
+              <p className="mt-3 rounded-xl bg-[#f5e8c9] px-4 py-3 text-sm font-semibold text-[#4a2c00]">
                 No price is known for {noPrice.map((l) => titleCase(l.name)).join(', ')}, so the total is lower than the real cost.
               </p>
             )}

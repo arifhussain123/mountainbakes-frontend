@@ -158,7 +158,7 @@ export function BranchClosingPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">{branchName} — Closing</h2>
+          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">{branchName} — Closing</h2>
           <p className="text-sm text-muted-foreground">
             End-of-day summary. This is a read of the day, not a lock on it.
           </p>

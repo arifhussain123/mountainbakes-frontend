@@ -206,7 +206,7 @@ export function WhatsAppPurchasingPage() {
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold">WhatsApp Purchasing</h2>
+          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">WhatsApp Purchasing</h2>
           <p className="text-sm text-muted-foreground">
             Demands to suppliers over the Production WhatsApp number — quotations, bills, delivery, goods receipt and payment
           </p>

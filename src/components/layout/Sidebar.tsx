@@ -17,6 +17,9 @@ import { COMPANY_NAME } from '@/utils/constants';
 import { IMAGES } from '@/utils/images';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { dayLabel } from '@/components/dashboard/branch-v2/model';
+import { businessDateStr } from '@mb/shared';
+import { CalendarDays, Store } from 'lucide-react';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
 
@@ -84,7 +87,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
       {/* Brand */}
-      <div className="flex items-center gap-3 border-b border-sidebar-border px-6 py-7 nav-store:border-b-0 nav-store:px-5 nav-store:pb-2 nav-store:pt-6 nav-store:[&_.mb-logo]:size-12">
+      <div className="flex items-center gap-3 px-5 pb-3 pt-5 [&_.mb-logo]:size-11">
         {settingsPending ? (
           // Settings haven't resolved yet — hold a neutral, same-sized
           // placeholder rather than committing to the generic fallback logo,
@@ -92,7 +95,7 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
           // `logoUrl` (if any) arrives.
           <div
             aria-hidden
-            className="h-16 w-16 flex-shrink-0 animate-pulse rounded-full bg-sidebar-accent"
+            className="size-11 flex-shrink-0 animate-pulse rounded-full bg-sidebar-accent"
           />
         ) : settings?.logoUrl ? (
           <Image
@@ -142,19 +145,25 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
 
       {/* Branch name for branch managers */}
       {user.branchName && (
-        <div className="bg-sidebar-accent/50 px-6 py-3">
-          <p className="truncate text-xs font-semibold text-primary">{user.branchName}</p>
+        <div className="mx-3 mb-1 flex items-center gap-2.5 rounded-xl border border-sidebar-border bg-sidebar-accent/50 px-3 py-2.5">
+          <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg bg-sidebar-accent text-primary">
+            <Store className="size-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs text-muted-foreground">Your branch</p>
+            <p className="truncate text-[13px] font-semibold">{user.branchName}</p>
+          </div>
         </div>
       )}
 
       {/* Navigation */}
       <nav className={cn('flex-1 overflow-y-auto', drawer ? 'py-2' : 'px-3 py-4')}>
-        <div className={drawer ? 'divide-y divide-sidebar-border' : 'space-y-1'}>
+        <div className={drawer ? 'divide-y divide-sidebar-border' : 'space-y-0.5'}>
           {navItems.map((item, i) => {
             const heading = item.section && item.section !== navItems[i - 1]?.section ? item.section : null;
             return (
               <Fragment key={item.children?.length ? item.label : item.href}>
-                {heading && <p className={cn('text-[13px] font-semibold opacity-70', drawer ? 'px-6 pb-2 pt-4' : 'px-3 pb-1.5 pt-4 first:pt-0')}>{heading}</p>}
+                {heading && <p className={cn('text-xs font-medium text-muted-foreground', drawer ? 'px-6 pb-2 pt-4' : 'px-3 pb-1.5 pt-4 first:pt-0')}>{heading}</p>}
                 {item.children?.length
                   ? <NavGroup item={item} pathname={pathname} drawer={drawer} onNavigate={onNavigate} />
                   : <NavLink item={item} pathname={pathname} drawer={drawer} onNavigate={onNavigate} />}
@@ -164,21 +173,36 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
         </div>
       </nav>
 
+      {/* Branch: which business day the shop is working in. */}
+      {user.branchName && <BusinessDay />}
+
       {/* Footer */}
       <div className="border-t border-sidebar-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="mb-2 px-3 py-2">
+        <div className="px-3 pb-1">
           <p className="truncate text-xs font-medium text-sidebar-foreground">{user.displayName}</p>
           <p className="truncate text-xs opacity-50">{user.email}</p>
         </div>
         <button
           onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent"
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-accent"
         >
           <LogOut className="h-4 w-4" />
           Sign Out
         </button>
       </div>
     </>
+  );
+}
+
+/** The day every figure is filed under: it changes at 2 AM, not at midnight. */
+function BusinessDay() {
+  return (
+    <div className="mx-3 mb-3 rounded-xl bg-sidebar-accent px-3 py-2.5 text-sidebar-accent-foreground">
+      <p className="flex items-center gap-1.5 text-[13px] font-semibold">
+        <CalendarDays aria-hidden className="size-4" /> {dayLabel(businessDateStr())}
+      </p>
+      <p className="mt-0.5 text-xs opacity-80">Business day, until 2:00 AM</p>
+    </div>
   );
 }
 
@@ -192,7 +216,7 @@ interface NavRowProps {
 const rowClass = (drawer: boolean, active: boolean, nested: boolean) =>
   cn(
     'flex w-full items-center gap-3 text-left text-sm font-medium transition-colors',
-    drawer ? 'px-6 py-3' : 'rounded-lg px-3 py-2.5',
+    drawer ? 'px-6 py-3' : 'rounded-lg px-3 py-2',
     nested && (drawer ? 'pl-12' : 'py-2 pl-9'),
     active
       ? 'rg-nav-active bg-primary text-white'
@@ -206,7 +230,7 @@ function NavLink({ item, pathname, drawer, onNavigate, nested = false }: NavRowP
     <Link href={item.href} onClick={onNavigate} aria-current={active ? 'page' : undefined} className="block">
       <div className={rowClass(drawer, active, nested)}>
         <Icon className="h-4 w-4 flex-shrink-0" />
-        <span className={drawer ? 'min-w-0 flex-1 truncate' : 'nav-store:min-w-0 nav-store:flex-1 nav-store:truncate'}>{item.label}</span>
+        <span className="min-w-0 flex-1 truncate">{item.label}</span>
         {item.href === ROUTES.STORE_APPROVAL && <StoreWaiting />}
         {item.href === ROUTES.STORE_REORDER && <StoreWaiting kind="order" />}
         {drawer && <ChevronRight aria-hidden className="h-4 w-4 flex-shrink-0 opacity-60" />}
@@ -241,7 +265,7 @@ function WaitingDemand() {
 function Count({ n, what }: { n: number; what: string }) {
   if (!n) return null;
   return (
-    <span className="ml-auto flex h-[22px] min-w-[26px] items-center justify-center rounded-full bg-[#f8b92b] px-1.5 text-xs font-bold tabular-nums text-[#3d0612] [.rg-nav-active_&]:bg-[#7c0a20] [.rg-nav-active_&]:text-white">
+    <span className="ml-auto flex h-[22px] min-w-[26px] items-center justify-center rounded-full bg-[#d8b26a] px-1.5 text-xs font-bold tabular-nums text-[#11211f] [.rg-nav-active_&]:bg-[#084744] [.rg-nav-active_&]:text-white">
       {n}<span className="sr-only"> {what}</span>
     </span>
   );

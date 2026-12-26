@@ -29,7 +29,7 @@ export default function manifest(): MetadataRoute.Manifest {
     display_override: ['standalone', 'minimal-ui'],
     orientation: 'portrait',
     background_color: '#ffffff',
-    theme_color: '#D97706',
+    theme_color: '#0b5d5a',
     lang: 'en',
     dir: 'ltr',
     categories: ['business', 'productivity', 'food'],
