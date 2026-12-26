@@ -17,7 +17,9 @@ import {
   karachiDateStr,
   karachiTimeStr,
 } from '@mb/shared';
+import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
+import { BANNER_MAIN_BUTTON, PageBanner } from '@/components/shared/PageBanner';
 import { KeyFigures, Panel } from '@/components/dashboard/branch-v2/parts';
 import { barPct, share } from '@/components/dashboard/branch-v2/model';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -146,7 +148,9 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
   const [branch, setBranch] = useState<Branch | null>(null);
   const [sales, setSales] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showForm, setShowForm] = useState(false);
+  // `?new=1`: the Dashboard's New sale button opens the form straight away.
+  const searchParams = useSearchParams();
+  const [showForm, setShowForm] = useState(searchParams.get('new') === '1');
   const [invoice, setInvoice] = useState<InvoiceData | null>(null);
   const [invoiceOpen, setInvoiceOpen] = useState(false);
   const [viewOrder, setViewOrder] = useState<Order | null>(null);
@@ -530,14 +534,18 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
-        <div>
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Sales</h2>
-          <p className="text-sm text-muted-foreground">
-            {isToday ? 'Today’s sales' : `Sales on ${date}`} · {sales.length} recorded
-          </p>
-        </div>
-        <div className="flex items-end gap-2">
+      <PageBanner
+        title="Sales"
+        note={`${isToday ? 'Today’s sales' : `Sales on ${date}`} · ${sales.length} recorded`}
+        actions={
+          // Mobile takes this as the FAB below instead.
+          <Button className={cn('hidden md:inline-flex', BANNER_MAIN_BUTTON)} disabled={!canSell} onClick={() => setShowForm(true)}>
+            <Plus aria-hidden /> New Sale
+          </Button>
+        }
+      />
+
+      <div className="flex items-end gap-2">
           <div className="flex-1 space-y-1 sm:flex-none">
             <label htmlFor="sales-date" className="block text-xs font-medium text-muted-foreground">Date</label>
             {/* Capped at the current business day — there are no sales in the future,
@@ -554,11 +562,6 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
           {!isToday && (
             <Button variant="outline" className="h-9" onClick={() => setDate(today)}>Today</Button>
           )}
-          {/* Mobile takes this as the FAB below instead. */}
-          <Button className="hidden h-9 md:inline-flex" disabled={!canSell} onClick={() => setShowForm(true)}>
-            <Plus className="h-4 w-4 mr-1" /> New Sale
-          </Button>
-        </div>
       </div>
 
       {/* The day's money. Total sales leads: it is the figure that has to

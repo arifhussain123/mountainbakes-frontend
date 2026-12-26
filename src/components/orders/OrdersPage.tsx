@@ -10,13 +10,14 @@ import { useListQueryState } from '@/lib/data-engine/useListQueryState';
 import { KeyFigures, Segmented } from '@/components/dashboard/branch-v2/parts';
 import { ORDER_STATUS_OPTIONS, OrderStatusBadge } from './OrderStatusBadge';
 import { Button } from '@/components/ui/button';
+import { BANNER_MAIN_BUTTON, PageBanner } from '@/components/shared/PageBanner';
 import type { FilterConfig, Order, OrderStatus } from '@mb/shared';
 import { businessDateStr } from '@mb/shared';
 import { createColumnHelper } from '@tanstack/react-table';
 import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
-import { FileSpreadsheet } from 'lucide-react';
+import { FileSpreadsheet, Plus } from 'lucide-react';
 import { PAYMENT_METHOD_LABELS } from '@/utils/constants';
 import { saveBlob } from '@/utils/saveBlob';
 
@@ -202,19 +203,19 @@ export function OrdersPage({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">{title}</h2>
-          <p className="text-sm text-muted-foreground">
-            {total === null ? 'Loading…' : `${total.toLocaleString()} ${total === 1 ? 'order' : 'orders'} shown`}
-          </p>
-        </div>
-        {(user?.role === 'branch_manager' || user?.role === 'super_admin') && (
-          <Button onClick={onNew ?? (() => router.push(user.role === 'branch_manager' ? '/branch-orders?new=1' : '/orders/new'))}>
-            New Order
+      <PageBanner
+        title={title}
+        note={
+          total === null
+            ? 'Loading…'
+            : `${total.toLocaleString()} ${total === 1 ? 'order' : 'orders'} shown${counted ? ` · ${countOf('pending').toLocaleString()} waiting` : ''}`
+        }
+        actions={(user?.role === 'branch_manager' || user?.role === 'super_admin') && (
+          <Button className={BANNER_MAIN_BUTTON} onClick={onNew ?? (() => router.push(user.role === 'branch_manager' ? '/branch-orders?new=1' : '/orders/new'))}>
+            <Plus aria-hidden /> New Order
           </Button>
         )}
-      </div>
+      />
 
       {!countsQ.isError && (
         <>

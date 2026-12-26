@@ -7,10 +7,13 @@ import { useStockRealtime } from '@/hooks/useStockRealtime';
 import { type StockRow, businessDateStr, hasStockActivity } from '@mb/shared';
 import { DataTable } from '@/components/shared/DataTable';
 import { KeyFigures, Segmented } from '@/components/dashboard/branch-v2/parts';
-import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { BANNER_MAIN_BUTTON, BANNER_WHITE_BUTTON, PageBanner } from '@/components/shared/PageBanner';
+import { ROUTES } from '@/utils/routes';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ClipboardCheck } from 'lucide-react';
+import { ClipboardCheck, Undo2 } from 'lucide-react';
 import { createColumnHelper, type Table as TanstackTable } from '@tanstack/react-table';
 import { cn } from '@/lib/utils';
 import { waitingDemandByProduct } from '@/utils/demandLines';
@@ -268,8 +271,10 @@ export function StockPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="order-2 flex flex-wrap gap-2">
+      <PageBanner
+        title="Stock"
+        note={isPending ? date : `${date} · ${inStock.length.toLocaleString()} products in stock · ${noneLeft.length.toLocaleString()} with none left`}
+        actions={<>
           {/* Stock Check alone now. RETURN ITEMS MOVED to the New Orders page —
               it was filed here because it touches the shelf, but what it does is
               hand goods back to Production, and it belongs with the demands it
@@ -278,19 +283,20 @@ export function StockPage() {
               This one acts on LIVE stock: it diffs a count against the current
               balance, which means nothing against a past day's figures. Disabled
               off-today rather than left to fail confusingly at save. */}
-          <Button onClick={() => setCheckOpen(true)} disabled={!isToday}>
-            <ClipboardCheck className="h-4 w-4 mr-1.5" /> Stock Check
+          <Button className={BANNER_MAIN_BUTTON} onClick={() => setCheckOpen(true)} disabled={!isToday}>
+            <ClipboardCheck aria-hidden /> Stock Check
           </Button>
-        </div>
-        <div className="order-1 max-w-3xl">
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Stock</h2>
-          <p className="text-sm text-muted-foreground">
-            {isToday
-              ? `${date} · opening carries over from yesterday, new stock lands when you verify a delivery, waiting demand is what Production has yet to hand over, adjustments are admin corrections made today and clear tomorrow. Products with no stock and no movement today are not listed.`
-              : `${date} · a past business day, read-only. Balances are that day's closing figures, not today's. Adjustments show on the day they were made. Products with no stock and no movement that day are not listed.`}
-          </p>
-        </div>
-      </div>
+          <Link href={ROUTES.BRANCH_RETURN_STOCK} className={cn(buttonVariants({ variant: 'outline' }), BANNER_WHITE_BUTTON)}>
+            <Undo2 aria-hidden /> Return Stock
+          </Link>
+        </>}
+      />
+
+      <p className="max-w-4xl text-sm text-muted-foreground">
+        {isToday
+          ? `${date} · opening carries over from yesterday, new stock lands when you verify a delivery, waiting demand is what Production has yet to hand over, adjustments are admin corrections made today and clear tomorrow. Products with no stock and no movement today are not listed.`
+          : `${date} · a past business day, read-only. Balances are that day's closing figures, not today's. Adjustments show on the day they were made. Products with no stock and no movement that day are not listed.`}
+      </p>
 
       {/* The server refuses a date it cannot derive — anything over a year back,
           since every balance is walked out of today's live figure. Without this
