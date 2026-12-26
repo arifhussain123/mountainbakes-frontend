@@ -35,16 +35,11 @@ import { cn } from '@/lib/utils';
  * warning.
  */
 const PALETTE = [
-  'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
-  'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
-  'bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300',
-  'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
-  'bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300',
-  'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300',
-  'bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-300',
-  'bg-cyan-100 text-cyan-700 dark:bg-cyan-950 dark:text-cyan-300',
-  'bg-lime-100 text-lime-800 dark:bg-lime-950 dark:text-lime-300',
-  'bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-300',
+  'bg-[#e4f1ef] text-[#0b5d5a] dark:bg-[#153b38] dark:text-[#a3d3cd]',
+  'bg-[#cfe6e3] text-[#084744] dark:bg-[#1d4d49] dark:text-[#cfe6e3]',
+  'bg-[#e0eef2] text-[#1f6470] dark:bg-[#16323a] dark:text-[#a9d6e0]',
+  'bg-[#f5e8c9] text-[#6f4c00] dark:bg-[#3a2f19] dark:text-[#f5e3bd]',
+  'bg-[#e6eeed] text-[#374846] dark:bg-[#2c3a39] dark:text-[#d0dddb]',
 ];
 
 /**

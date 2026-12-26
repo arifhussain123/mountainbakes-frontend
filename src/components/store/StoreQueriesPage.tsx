@@ -90,7 +90,7 @@ function TabBar<T extends string>({ value, onChange, tabs }: {
             onClick={() => onChange(t.value)}
             className={cn(
               'flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-bold transition-colors',
-              on ? 'border-[#7c0a20] bg-[#7c0a20] text-white' : 'border-border bg-card text-foreground hover:border-primary/50',
+              on ? 'border-[#084744] bg-[#084744] text-white' : 'border-border bg-card text-foreground hover:border-primary/50',
             )}
           >
             {t.label}

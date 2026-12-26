@@ -292,7 +292,7 @@ export function ProductionDiscountsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold">Discounts</h2>
+        <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Discounts</h2>
         <p className="text-sm text-muted-foreground">
           Last 30 days by default · open a claim to approve it, reject it, or send it back to the branch to correct
         </p>

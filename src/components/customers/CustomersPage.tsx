@@ -91,7 +91,7 @@ export function CustomersPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold">Customers</h2>
+          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Customers</h2>
           <p className="text-sm text-muted-foreground">
             {total === null ? 'Loading…' : `${total.toLocaleString()} ${total === 1 ? 'customer' : 'customers'}`}
           </p>

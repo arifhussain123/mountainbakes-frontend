@@ -1,17 +1,18 @@
 import type { OrderStatus } from '@mb/shared';
 
 const CONFIGS: Record<OrderStatus, { label: string; className: string }> = {
-  pending: { label: 'Pending', className: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' },
-  preparing: { label: 'Preparing', className: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' },
-  ready: { label: 'Ready', className: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' },
-  delivered: { label: 'Delivered', className: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300' },
-  cancelled: { label: 'Cancelled', className: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200' },
+  pending: { label: 'Pending', className: 'bg-[#fbf0d6] text-[#7a4f00] dark:bg-[#3a2f19] dark:text-[#f5e3bd]' },
+  preparing: { label: 'Preparing', className: 'bg-[#e0eef2] text-[#1f6470] dark:bg-[#16323a] dark:text-[#a9d6e0]' },
+  ready: { label: 'Ready', className: 'bg-[#e4f1ef] text-[#0b5d5a] dark:bg-[#153b38] dark:text-[#a3d3cd]' },
+  delivered: { label: 'Delivered', className: 'bg-[#e1f3ea] text-[#0a6b4a] dark:bg-[#123a2c] dark:text-[#9fe0c3]' },
+  cancelled: { label: 'Cancelled', className: 'bg-[#fbe7e8] text-[#b42332] dark:bg-[#43191e] dark:text-[#f7b8be]' },
 };
 
 export function OrderStatusBadge({ status }: { status: OrderStatus }) {
   const { label, className } = CONFIGS[status] || { label: status, className: '' };
   return (
-    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${className}`}>
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${className}`}>
+      <span aria-hidden className="size-1.5 rounded-full bg-current" />
       {label}
     </span>
   );

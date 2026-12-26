@@ -10,7 +10,7 @@ import { ErrorDetails } from '@/components/shared/ErrorDetails';
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
   return (
     <html lang="en">
-      <body style={{ margin: 0, background: '#fdf6e9' }}>
+      <body style={{ margin: 0, background: '#f5f8f8' }}>
         <ErrorDetails error={error} />
       </body>
     </html>

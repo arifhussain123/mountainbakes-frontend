@@ -179,7 +179,7 @@ export function ProductsPage() {
         <TabsContent value="products" className="mt-4 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-semibold">Products</h2>
+              <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Products</h2>
               <p className="text-sm text-muted-foreground">
                 {total === null ? 'Loading…' : `${total.toLocaleString()} products in catalog`}
               </p>

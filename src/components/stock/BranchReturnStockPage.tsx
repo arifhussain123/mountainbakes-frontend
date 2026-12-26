@@ -374,7 +374,7 @@ export function BranchReturnStockPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Return Stock</h2>
+          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Return Stock</h2>
           <p className="text-sm text-muted-foreground">
             Stock this branch has sent back to production · last 90 days ·
             {' '}change or delete a return until production reviews it

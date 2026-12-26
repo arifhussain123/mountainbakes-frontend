@@ -315,7 +315,7 @@ function PriceHistory({ prices, of }: { prices: StorePrice[]; of: StorePrice | n
           <li key={p.id} className="flex min-w-0 flex-col items-center gap-1.5 text-center text-sm">
             <span className="flex h-32 flex-col items-center justify-end gap-1">
               <b className="text-xs tabular-nums">{num(p.price)}</b>
-              <i aria-hidden className={cn('w-7 rounded-t-md', p === list[list.length - 1] ? 'bg-[#c8102e]' : 'bg-[#e8c4b0]')} style={{ height: `${(p.price / max) * 100}px` }} />
+              <i aria-hidden className={cn('w-7 rounded-t-md', p === list[list.length - 1] ? 'bg-[#0b5d5a]' : 'bg-[#b9cbc9]')} style={{ height: `${(p.price / max) * 100}px` }} />
             </span>
             <span className="text-xs text-muted-foreground">{fd(p.effectiveFrom).replace(/ (\d{4})$/, '')}</span>
           </li>

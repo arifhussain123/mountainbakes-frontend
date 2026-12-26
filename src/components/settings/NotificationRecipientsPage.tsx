@@ -159,7 +159,7 @@ export function NotificationRecipientsPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-lg font-semibold">Notification Recipients</h2>
+          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Notification Recipients</h2>
           <p className="text-sm text-muted-foreground">
             Who receives the 2:00 AM closing summary. Each branch number gets only that branch’s figures.
           </p>

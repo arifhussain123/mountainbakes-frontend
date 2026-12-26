@@ -5,7 +5,9 @@ import { useAuth } from '@/hooks/useAuth';
 import { apiCall } from '@/utils/api';
 import { useBranches } from '@/lib/queries';
 import { GenericDataTable } from '@/components/data-engine';
-import { useInvalidateResource } from '@/lib/data-engine/useResource';
+import { useInvalidateResource, useResourceAggregate } from '@/lib/data-engine/useResource';
+import { useListQueryState } from '@/lib/data-engine/useListQueryState';
+import { KeyFigures, Segmented } from '@/components/dashboard/branch-v2/parts';
 import { ORDER_STATUS_OPTIONS, OrderStatusBadge } from './OrderStatusBadge';
 import { Button } from '@/components/ui/button';
 import type { FilterConfig, Order, OrderStatus } from '@mb/shared';
@@ -19,6 +21,8 @@ import { PAYMENT_METHOD_LABELS } from '@/utils/constants';
 import { saveBlob } from '@/utils/saveBlob';
 
 const col = createColumnHelper<Order>();
+
+const FILTER_KEYS = ['status', 'createdAt', 'paymentMethod', 'branchId', 'grandTotal'] as const;
 
 const PAYMENT_OPTIONS = ['cash', 'easypaisa', 'foodpanda', 'bank_account', 'staff'].map((value) => ({
   value,
@@ -35,7 +39,16 @@ const PAYMENT_OPTIONS = ['cash', 'easypaisa', 'foodpanda', 'bank_account', 'staf
  * the Branch filter below only appears for an admin, and a branch account that
  * typed one into the URL would still get its own shop back.
  */
-export function OrdersPage({ refreshKey }: { refreshKey?: number }) {
+export function OrdersPage({
+  refreshKey,
+  title = 'Orders',
+  onNew,
+}: {
+  refreshKey?: number;
+  title?: string;
+  /** Opens the page's own order form; without it New Order goes to that page. */
+  onNew?: () => void;
+}) {
   const { token, user } = useAuth();
   const router = useRouter();
   const invalidate = useInvalidateResource();
@@ -63,6 +76,24 @@ export function OrdersPage({ refreshKey }: { refreshKey?: number }) {
     }),
     [branchesQ.data],
   );
+
+  // One list state for the table, the status tabs and the figures above it.
+  const list = useListQueryState({ syncUrl: true, filterKeys: FILTER_KEYS, defaults: { sort: null } });
+  // Counted in the database over the same filters, the status itself aside, so
+  // every tab says how many rows it would show.
+  const withoutStatus = { ...list.state, filters: list.state.filters.filter((f) => f.key !== 'status') };
+  const countsQ = useResourceAggregate('orders', withoutStatus, { metrics: ['count', 'sum:grandTotal'], groupBy: ['status'] });
+  const byStatus = new Map(
+    (countsQ.data?.rows ?? []).map((r) => [
+      String(r.group?.status),
+      { count: Number(r.values.count ?? 0), total: Number(r.values['sum:grandTotal'] ?? 0) },
+    ]),
+  );
+  const countOf = (s: string) => byStatus.get(s)?.count ?? 0;
+  const all = [...byStatus.values()].reduce((n, r) => n + r.count, 0);
+  const worth = [...byStatus].reduce((n, [s, r]) => (s === 'cancelled' ? n : n + r.total), 0);
+  const counted = countsQ.data !== undefined;
+  const chosen = String(list.getFilter('status', 'eq')?.value ?? 'all');
 
   async function handleStatusChange(id: string, status: OrderStatus) {
     try {
@@ -171,22 +202,48 @@ export function OrdersPage({ refreshKey }: { refreshKey?: number }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Orders</h2>
+          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">{title}</h2>
           <p className="text-sm text-muted-foreground">
-            {total === null ? 'Loading…' : `${total.toLocaleString()} total orders`}
+            {total === null ? 'Loading…' : `${total.toLocaleString()} ${total === 1 ? 'order' : 'orders'} shown`}
           </p>
         </div>
         {(user?.role === 'branch_manager' || user?.role === 'super_admin') && (
-          <Button onClick={() => router.push(user.role === 'branch_manager' ? '/branch-orders?new=1' : '/orders/new')}>
+          <Button onClick={onNew ?? (() => router.push(user.role === 'branch_manager' ? '/branch-orders?new=1' : '/orders/new'))}>
             New Order
           </Button>
         )}
       </div>
 
+      {!countsQ.isError && (
+        <>
+          <KeyFigures
+            label="Order figures"
+            loading={!counted}
+            items={[
+              { label: 'Orders', value: all.toLocaleString(), note: `Rs. ${Math.round(worth).toLocaleString()} without cancelled` },
+              { label: 'Waiting', value: countOf('pending').toLocaleString(), note: 'Not started yet' },
+              { label: 'In progress', value: (countOf('preparing') + countOf('ready')).toLocaleString(), note: `${countOf('ready').toLocaleString()} ready` },
+              { label: 'Delivered', value: countOf('delivered').toLocaleString(), note: `${countOf('cancelled').toLocaleString()} cancelled` },
+            ]}
+          />
+          <Segmented
+            label="Order status"
+            className="w-fit"
+            value={chosen}
+            onChange={(v) => (v === 'all' ? list.clearFilter('status') : list.setFilter('status', 'eq', v))}
+            options={[
+              { value: 'all', label: 'All', count: counted ? all : null },
+              ...ORDER_STATUS_OPTIONS.map((o) => ({ ...o, count: counted ? countOf(o.value) : null })),
+            ]}
+          />
+        </>
+      )}
+
       <GenericDataTable<Order>
         resource="orders"
+        list={list}
         columns={columns}
         filters={filters}
         filterOptions={filterOptions}

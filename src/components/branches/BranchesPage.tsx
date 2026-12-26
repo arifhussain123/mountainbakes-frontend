@@ -198,7 +198,7 @@ export function BranchesPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold">Branches</h2>
+          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Branches</h2>
           <p className="text-sm text-muted-foreground">{branches.length} branches</p>
         </div>
         <Button onClick={() => { setEditBranch(null); form.reset(); setSharePct(INHERIT); setShowForm(true); }}>+ Add Branch</Button>

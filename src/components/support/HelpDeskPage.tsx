@@ -227,7 +227,7 @@ export function HelpDeskPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold">Help Desk</h2>
+          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Help Desk</h2>
           <p className="text-sm text-muted-foreground">
             Detected an issue with a record? Forward it to admin — it stays here until resolved.
           </p>

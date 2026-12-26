@@ -501,12 +501,12 @@ export function StoreReceivingPage() {
               </div>
               {askedPoQ.isError && <Problem>The order could not be loaded. {errorMessage(askedPoQ.error)}</Problem>}
               {f.po ? (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#fcebbf] px-4 py-3 text-[15px] text-[#4a2c00]">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#f5e8c9] px-4 py-3 text-[15px] text-[#4a2c00]">
                   <span>For order <b>{f.po.poNo}</b>. The items still missing are filled in. Change what did not come.</span>
                   <button type="button" className="min-h-9 font-bold underline-offset-2 hover:underline" onClick={() => setF((x) => ({ ...x, po: null }))}>Not for this order</button>
                 </div>
               ) : openPo && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#fcebbf] px-4 py-3 text-[15px] text-[#4a2c00]">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#f5e8c9] px-4 py-3 text-[15px] text-[#4a2c00]">
                   <span><b>{openPo.poNo}</b> from this supplier is still open.</span>
                   <button type="button" className="min-h-9 font-bold underline-offset-2 hover:underline" onClick={() => fillFrom(openPo)}>Fill in from the order</button>
                 </div>
@@ -704,7 +704,7 @@ export function StoreReceivingPage() {
                 onChange={(e) => { const v = e.target.value; setF((x) => ({ ...x, remarks: v })); }} />
             </Field>
             {dearer.length > 0 && (
-              <p className="rounded-xl bg-[#fcebbf] px-4 py-3 text-sm font-semibold text-[#4a2c00]">
+              <p className="rounded-xl bg-[#f5e8c9] px-4 py-3 text-sm font-semibold text-[#4a2c00]">
                 {dearer.map((x) => titleCase(x.it!.name)).join(', ')} {dearer.length === 1 ? 'costs' : 'cost'} more than last time. Check the bill before you save.
               </p>
             )}

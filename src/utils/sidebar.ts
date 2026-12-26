@@ -205,24 +205,29 @@ export const FINANCE_NAV: NavItem[] = [
 /** An Accountant does not get the Daily Ledger, by the owner's order, 2026-10-28. RouteGuard keeps them off it too. */
 export const ACCOUNTANT_NAV: NavItem[] = FINANCE_NAV.filter((item) => item.href !== ROUTES.FINANCE_LEDGER);
 
+/** Branch: grouped as in the Figma "Branch …" pages. */
+const OVERVIEW = 'Overview';
+const SELLING = 'Orders and sales';
+const BRANCH_RECORDS = 'Branch records';
+
 export const BRANCH_NAV: NavItem[] = [
-  { label: 'Dashboard',     href: ROUTES.BRANCH_DASHBOARD,   icon: LayoutDashboard },
-  { label: 'New Orders',    href: ROUTES.BRANCH_NEW_ORDERS,  icon: ClipboardList },
-  { label: 'Sales',         href: ROUTES.BRANCH_SALES,       icon: ShoppingCart },
-  { label: 'Stock',         href: ROUTES.BRANCH_STOCK,       icon: Boxes },
-  { label: 'Return Stock',  href: ROUTES.BRANCH_RETURN_STOCK, icon: Undo2 },
-  { label: 'Discounts',     href: ROUTES.BRANCH_DISCOUNTS,    icon: BadgePercent },
-  { label: 'Cash Deposits', href: ROUTES.BRANCH_CASH_TRANSFERS, icon: Banknote },
-  { label: 'Shop Expenses', href: ROUTES.BRANCH_EXPENSES,    icon: Receipt },
-  { label: 'Events',        href: ROUTES.BRANCH_EVENTS,      icon: CalendarDays },
-  { label: 'Branch Closing',href: ROUTES.BRANCH_CLOSING,     icon: CalendarCheck },
+  { label: 'Dashboard',     href: ROUTES.BRANCH_DASHBOARD,   icon: LayoutDashboard, section: OVERVIEW },
+  { label: 'Reports',       href: ROUTES.BRANCH_REPORTS,     icon: BarChart3,       section: OVERVIEW },
+  { label: 'New Orders',    href: ROUTES.BRANCH_NEW_ORDERS,  icon: ClipboardList,   section: SELLING },
+  { label: 'Sales',         href: ROUTES.BRANCH_SALES,       icon: ShoppingCart,    section: SELLING },
+  { label: 'Stock',         href: ROUTES.BRANCH_STOCK,       icon: Boxes,           section: SELLING },
+  { label: 'Return Stock',  href: ROUTES.BRANCH_RETURN_STOCK, icon: Undo2,          section: SELLING },
+  { label: 'Discounts',     href: ROUTES.BRANCH_DISCOUNTS,    icon: BadgePercent,   section: SELLING },
+  { label: 'Events',        href: ROUTES.BRANCH_EVENTS,      icon: CalendarDays,    section: SELLING },
+  { label: 'Cash Deposits', href: ROUTES.BRANCH_CASH_TRANSFERS, icon: Banknote,     section: BRANCH_RECORDS },
+  { label: 'Shop Expenses', href: ROUTES.BRANCH_EXPENSES,    icon: Receipt,         section: BRANCH_RECORDS },
+  { label: 'Branch Closing',href: ROUTES.BRANCH_CLOSING,     icon: CalendarCheck,   section: BRANCH_RECORDS },
   // Straight after Branch Closing, because that is the order the work happens
   // in: read the day, then count the money against it and sign it off.
-  { label: 'Daily Sale Record', href: ROUTES.BRANCH_DAILY_SALE, icon: Scale },
+  { label: 'Daily Sale Record', href: ROUTES.BRANCH_DAILY_SALE, icon: Scale,        section: BRANCH_RECORDS },
   // What the branch owes, demand by demand, after the day's own record.
-  { label: 'Demand Record', href: ROUTES.BRANCH_DEMAND_RECORD, icon: ScrollText },
-  { label: 'Reports',       href: ROUTES.BRANCH_REPORTS,     icon: BarChart3 },
-  { label: 'Help Desk',     href: ROUTES.BRANCH_HELP_DESK,   icon: Headset },
+  { label: 'Demand Record', href: ROUTES.BRANCH_DEMAND_RECORD, icon: ScrollText,    section: BRANCH_RECORDS },
+  { label: 'Help Desk',     href: ROUTES.BRANCH_HELP_DESK,   icon: Headset,         section: BRANCH_RECORDS },
 ];
 
 export const PRODUCTION_NAV: NavItem[] = [

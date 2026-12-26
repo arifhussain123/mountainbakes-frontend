@@ -1,7 +1,7 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
+import { ResponsiveContainer, ComposedChart, Area, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { DailySalesData } from '@mb/shared';
 import { format, parseISO } from 'date-fns';
@@ -48,7 +48,7 @@ export function SalesChart({ data, loading }: { data: DailySalesData[]; loading?
   return (
     <Card>
       <CardHeader className="pb-2">
-        <CardTitle className="text-base">Daily Sales</CardTitle>
+        <CardTitle className="text-base">Sales by day</CardTitle>
       </CardHeader>
       <CardContent>
         {loading ? (
@@ -67,12 +67,18 @@ export function SalesChart({ data, loading }: { data: DailySalesData[]; loading?
               <div className="flex flex-wrap items-baseline justify-end gap-x-4 px-1 text-xs">
                 <span className="text-muted-foreground">{latest.date}</span>
                 <span className="tabular-nums" style={{ color: REVENUE }}>Rs.{latest.Revenue.toLocaleString()}</span>
-                <span className="tabular-nums" style={{ color: ORDERS }}>{latest.Orders.toLocaleString()} orders</span>
+                <span className="font-medium tabular-nums">{latest.Orders.toLocaleString()} orders</span>
               </div>
             )}
             <ResponsiveContainer width="100%" height={280}>
-              <LineChart data={chartData} margin={MARGIN}>
-                <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
+              <ComposedChart data={chartData} margin={MARGIN}>
+                <defs>
+                  <linearGradient id="sales-area" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="var(--chart-3)" stopOpacity={0.32} />
+                    <stop offset="1" stopColor="var(--chart-3)" stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid stroke={GRID} vertical={false} />
                 <XAxis
                   dataKey="date"
                   tick={{ fontSize: 11, fill: AXIS }}
@@ -81,9 +87,9 @@ export function SalesChart({ data, loading }: { data: DailySalesData[]; loading?
                 />
                 {/* Revenue and Orders differ by three orders of magnitude — on one
                     scale the Orders line lies flat on the baseline. Two y axes keep
-                    both readable in a single plot; each axis is tinted with its
-                    series colour, because with independent scales the only thing
-                    saying which line belongs to which numbers is that pairing. The
+                    both readable in a single plot; the Revenue axis is
+                    teal like its line, the Orders axis on the right is grey (champagne
+                    is too pale to read as type). The
                     crossing point of the lines means nothing — do not read it. */}
                 <YAxis
                   yAxisId="revenue"
@@ -98,7 +104,7 @@ export function SalesChart({ data, loading }: { data: DailySalesData[]; loading?
                   orientation="right"
                   width={Y_WIDTH}
                   allowDecimals={false}
-                  tick={{ fontSize: 11, fill: ORDERS }}
+                  tick={{ fontSize: 11, fill: AXIS }}
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={compact}
@@ -109,19 +115,20 @@ export function SalesChart({ data, loading }: { data: DailySalesData[]; loading?
                     name === 'Revenue' ? [`Rs.${value.toLocaleString()}`, name] : [value.toLocaleString(), name]
                   }
                 />
-                <Legend wrapperStyle={{ fontSize: '12px' }} />
+                <Legend wrapperStyle={{ fontSize: '12px' }}  formatter={(v) => <span className="text-foreground">{v}</span>} />
                 {/* Animation off, and not for taste. Recharts derives the mount
                     "draw-on" stroke-dasharray from the path length measured on the
                     FIRST render, when ResponsiveContainer still reports a near-zero
                     width. The path `d` is recomputed once the container is laid out;
                     the dasharray is not — leaving a ~65px dash on an ~1130px line, so
                     the series renders as a stub and reads as "the chart is broken". */}
-                <Line
+                <Area
                   yAxisId="revenue"
                   type="monotone"
                   dataKey="Revenue"
                   stroke={REVENUE}
-                  strokeWidth={2}
+                  strokeWidth={2.5}
+                  fill="url(#sales-area)"
                   dot={dot}
                   activeDot={{ r: 4 }}
                   isAnimationActive={false}
@@ -130,9 +137,8 @@ export function SalesChart({ data, loading }: { data: DailySalesData[]; loading?
                     two series are strongly correlated — and two auto-ranged axes
                     each stretch their series across the same vertical band, so the
                     lines land almost exactly on top of each other and read as one
-                    line with a shadow. Colour alone does not separate them (in
-                    light mode --chart-2 is a dark brown a hair from --chart-1's
-                    orange; in dark mode it inverts to near-white). The dash pattern
+                    line with a shadow. Colour alone does not separate them (teal
+                    and champagne). The dash pattern
                     survives both themes, the accent-colour overrides, and a
                     colour-blind reader. Recharts draws it in the legend swatch too. */}
                 <Line
@@ -146,7 +152,7 @@ export function SalesChart({ data, loading }: { data: DailySalesData[]; loading?
                   activeDot={{ r: 4 }}
                   isAnimationActive={false}
                 />
-              </LineChart>
+              </ComposedChart>
             </ResponsiveContainer>
           </div>
         )}

@@ -62,7 +62,7 @@ export function CategoriesPage() {
   return (
     <div className="space-y-6 max-w-xl">
       <div>
-        <h2 className="text-lg font-semibold">Categories</h2>
+        <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Categories</h2>
         <p className="text-sm text-muted-foreground">Manage product categories</p>
       </div>
 

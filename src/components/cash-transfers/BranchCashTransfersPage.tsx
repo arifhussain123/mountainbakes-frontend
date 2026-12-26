@@ -201,7 +201,7 @@ export function BranchCashTransfersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Cash Transfer Details</h2>
+          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Cash Transfer Details</h2>
           <p className="text-sm text-muted-foreground">
             Cash, Easypaisa and bank money this branch handed to the company · last 90 days ·
             {' '}Finance approves each transfer and posts the receipt

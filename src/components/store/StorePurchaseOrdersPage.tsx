@@ -116,7 +116,7 @@ export function StorePurchaseOrdersPage() {
                     className={cn('w-full rounded-2xl border px-4 py-3.5 text-left', on ? cn('border-transparent', heroBg) : 'border-border bg-card text-foreground hover:border-primary/50')}>
                     <span className="flex items-baseline justify-between gap-2 font-bold"><span className="truncate">{x.supplierName}</span><span className="whitespace-nowrap text-sm tabular-nums">{totalText(x)}</span></span>
                     <span className={cn('block text-[15px]', on ? 'text-white/90' : 'text-muted-foreground')}>{x.poNo}, {statusText(x.status)}</span>
-                    {late(x, today) && <span className={cn('block text-sm font-bold', on ? 'text-[#f8b92b]' : 'text-red-700 dark:text-red-400')}>Late, expected {fd(x.expectedDate)}</span>}
+                    {late(x, today) && <span className={cn('block text-sm font-bold', on ? 'text-[#d8b26a]' : 'text-red-700 dark:text-red-400')}>Late, expected {fd(x.expectedDate)}</span>}
                   </button>
                 </li>
               );
@@ -195,7 +195,7 @@ function OrderDetail({ o, token, isAdmin, today }: { o: StorePurchaseOrder; toke
 
       <div className="flex flex-col gap-5 p-5 sm:p-6">
         {o.expectedDate && open && (
-          <p className={cn('rounded-xl px-4 py-3 text-[15px] font-semibold', late(o, today) ? 'bg-red-50 text-red-800 dark:bg-red-500/10 dark:text-red-300' : 'bg-[#fcebbf] text-[#4a2c00]')}>
+          <p className={cn('rounded-xl px-4 py-3 text-[15px] font-semibold', late(o, today) ? 'bg-red-50 text-red-800 dark:bg-red-500/10 dark:text-red-300' : 'bg-[#f5e8c9] text-[#4a2c00]')}>
             {late(o, today) ? `This is late. It was expected ${fd(o.expectedDate)}.` : `Expected ${o.expectedDate === today ? 'today' : fd(o.expectedDate)}.`}
           </p>
         )}

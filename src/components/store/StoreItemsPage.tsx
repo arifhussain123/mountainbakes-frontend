@@ -564,7 +564,7 @@ const SHORT = { ok: 'In stock', low: 'Low', out: 'Out', inactive: 'Inactive' } a
 /** One item in the list: name, what is in store and how full that is, and its status. */
 function ItemRow({ item, on, onOpen }: { item: StoreItem; on: boolean; onOpen: () => void }) {
   const t = stockTone(item.status, item.availableQty, item.minStock);
-  const bar = t.tone === 'green' ? 'bg-[#1c7449]' : t.tone === 'amber' ? 'bg-[#f8b92b]' : t.tone === 'red' ? 'bg-primary' : 'bg-muted-foreground';
+  const bar = t.tone === 'green' ? 'bg-[#1c7449]' : t.tone === 'amber' ? 'bg-[#d8b26a]' : t.tone === 'red' ? 'bg-primary' : 'bg-muted-foreground';
   return (
     <li className="border-b border-border last:border-b-0">
       <button type="button" onClick={onOpen} aria-pressed={on} aria-label={`Detail of ${item.name}`}

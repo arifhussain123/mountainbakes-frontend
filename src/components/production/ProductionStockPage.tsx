@@ -256,7 +256,7 @@ export function ProductionStockPage() {
       cell: (i) => {
         const v = i.getValue();
         if (!v) return <span className="tabular-nums text-muted-foreground">—</span>;
-        return <span className="font-medium tabular-nums text-orange-600 dark:text-orange-400">−{v}</span>;
+        return <span className="font-medium tabular-nums text-amber-700 dark:text-amber-400">−{v}</span>;
       },
     }),
     col.accessor('totalStock', { header: 'Total Stock', meta: { align: 'center' }, cell: (i) => <span className="font-medium tabular-nums">{i.getValue()}</span> }),
@@ -340,7 +340,7 @@ export function ProductionStockPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-lg font-semibold">Production Stock</h2>
+          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Production Stock</h2>
           <p className="text-sm text-muted-foreground">
             Central production pool — {isToday ? 'today' : formatDate(date)}. Opening, Total
             Stock and Branch Demand count month by month from the 1st; what {prevMonth} left

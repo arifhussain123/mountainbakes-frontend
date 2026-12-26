@@ -117,7 +117,7 @@ export function MonthStatementView({
               {isIncome ? <Wallet className="h-5 w-5" /> : <Receipt className="h-5 w-5" />}
             </span>
             <div>
-              <h2 className="text-lg font-semibold">{title} — {label}</h2>
+              <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">{title} — {label}</h2>
               <p className="text-xs text-muted-foreground">
                 {isIncome ? 'Receipt Vouchers (RV): money received' : 'Payment Vouchers (PV): money paid out'} in {label}.
               </p>

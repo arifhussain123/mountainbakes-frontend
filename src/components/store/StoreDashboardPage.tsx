@@ -112,8 +112,8 @@ function HowLong({ plan, className }: { plan: StorePlan; className?: string }) {
             <li key={p.itemId} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 text-[15px] sm:grid-cols-[150px_minmax(0,1fr)_110px]">
               <Link href={`${ROUTES.STORE_LEDGER}?item=${p.itemId}`} className="truncate font-bold hover:underline">{titleCase(p.name)}</Link>
               <span className="relative h-5 max-sm:order-3 max-sm:col-span-2" aria-hidden>
-                <span className="absolute inset-0 overflow-hidden rounded-md bg-[#fbe7db] dark:bg-white/10">
-                  <span className={cn('block h-full rounded-md', st === 'out' || st === 'now' ? 'bg-[#c8102e]' : st === 'soon' ? 'bg-[#f8b92b]' : 'bg-[#d9b7a4]')} style={{ width: `${share * 100}%` }} />
+                <span className="absolute inset-0 overflow-hidden rounded-md bg-[#e4f1ef] dark:bg-white/10">
+                  <span className={cn('block h-full rounded-md', st === 'out' || st === 'now' ? 'bg-[#0b5d5a]' : st === 'soon' ? 'bg-[#d8b26a]' : 'bg-[#b9cbc9]')} style={{ width: `${share * 100}%` }} />
                 </span>
                 <span className="absolute -inset-y-1 w-0.5 bg-foreground" style={{ left: `${(STORE_ORDER_NOW_DAYS / FULL_DAYS) * 100}%` }} />
               </span>
@@ -184,7 +184,7 @@ function DoFirst({ d, plan, role, canPlan, canDecide }: { d: StoreDashboard; pla
       <ul className="mt-3 divide-y divide-border border-t border-border">
         {jobs.map((j) => (
           <li key={j.title} className="flex items-center gap-3 py-3.5">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#fcebbf] text-[#7c0a20]"><j.icon aria-hidden className="size-5" /></span>
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#f5e8c9] text-[#084744]"><j.icon aria-hidden className="size-5" /></span>
             <span className="min-w-0 flex-1">
               <b className="block text-[15px] leading-snug">{j.title}</b>
               <span className="block text-sm text-muted-foreground">{j.sub}</span>
@@ -215,16 +215,16 @@ function Week({ rows, from, className }: { rows: StoreDashboard['movement']; fro
           <p className="text-[15px] text-muted-foreground">{quiet ? 'Nothing came in or went out.' : `Value in rupees. The tallest bar is ${rs(max)}.`}</p>
         </div>
         <div className="flex gap-4 text-sm font-semibold">
-          <span className="flex items-center gap-1.5"><i className="size-3 rounded-sm bg-[#f8b92b]" />Received</span>
-          <span className="flex items-center gap-1.5"><i className="size-3 rounded-sm bg-[#c8102e]" />Issued</span>
+          <span className="flex items-center gap-1.5"><i className="size-3 rounded-sm bg-[#d8b26a]" />Received</span>
+          <span className="flex items-center gap-1.5"><i className="size-3 rounded-sm bg-[#0b5d5a]" />Issued</span>
         </div>
       </div>
       <ul className="mt-5 grid grid-cols-7 gap-1">
         {days.map((x) => (
           <li key={x.k} title={`${fd(x.k)}: received ${rs(x.received)}, issued ${rs(x.issued)}`} className="flex flex-col items-center gap-2">
             <span className="flex h-28 items-end gap-1" aria-hidden>
-              <i className="w-3.5 rounded-t bg-[#f8b92b] sm:w-4" style={{ height: `${(x.received / max) * 100}%` }} />
-              <i className="w-3.5 rounded-t bg-[#c8102e] sm:w-4" style={{ height: `${(x.issued / max) * 100}%` }} />
+              <i className="w-3.5 rounded-t bg-[#d8b26a] sm:w-4" style={{ height: `${(x.received / max) * 100}%` }} />
+              <i className="w-3.5 rounded-t bg-[#0b5d5a] sm:w-4" style={{ height: `${(x.issued / max) * 100}%` }} />
             </span>
             <span className="text-sm text-muted-foreground">{day(x.k)}</span>
             <span className="sr-only">Received {rs(x.received)}, issued {rs(x.issued)}</span>
@@ -249,7 +249,7 @@ function Expiring({ plan, className }: { plan: StorePlan; className?: string }) 
               <span className="text-sm text-muted-foreground">{qty(b.remainingQty, b.baseUnit)}, batch {b.batchNo}</span>
             </span>
             <span className="whitespace-nowrap text-right">
-              <b className={cn('block text-[15px]', b.daysLeft <= STORE_ORDER_SOON_DAYS ? 'text-[#a00d25] dark:text-red-300' : '')}>{b.daysLeft < 0 ? 'Expired' : b.daysLeft === 0 ? 'Today' : plural(b.daysLeft, 'day')}</b>
+              <b className={cn('block text-[15px]', b.daysLeft <= STORE_ORDER_SOON_DAYS ? 'text-[#084f4c] dark:text-red-300' : '')}>{b.daysLeft < 0 ? 'Expired' : b.daysLeft === 0 ? 'Today' : plural(b.daysLeft, 'day')}</b>
               <span className="text-sm text-muted-foreground">{fd(b.expiryDate)}</span>
             </span>
           </li>
