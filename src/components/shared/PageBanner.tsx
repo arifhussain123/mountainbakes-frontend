@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { getPageTitle } from '@/utils/pageTitles';
 
-const PHOTOS = ['cake', 'bread', 'patties', 'cream-rolls', 'biscuits', 'pastry', 'gulab-jamun', 'sandwich'];
+const PHOTOS = ['cake', 'bread', 'patties', 'cream-rolls', 'biscuits', 'pastry', 'gulab-jamun', 'sandwich', 'celebration-cake', 'macarons', 'cupcakes', 'fruit-tarts'];
 
 let lastPhoto = -1;
 
