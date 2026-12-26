@@ -7,6 +7,8 @@ import { useBranches } from '@/lib/queries';
 import type { Expense, FilterConfig } from '@mb/shared';
 import { EXPENSE_CATEGORIES, businessDateStr, businessMonthStartStr } from '@mb/shared';
 import { Button } from '@/components/ui/button';
+import { BANNER_MAIN_BUTTON, BANNER_WHITE_BUTTON, PageBanner } from '@/components/shared/PageBanner';
+import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ExpandableText } from '@/components/shared/ExpandableText';
 import { Fab } from '@/components/shared/Fab';
@@ -112,28 +114,22 @@ export function ExpensesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Shop Expenses</h2>
-          <p className="text-sm text-muted-foreground">
-            {windowLabel}
-            {total !== null && ` · ${total.toLocaleString()} ${total === 1 ? 'expense' : 'expenses'}`}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
+      <PageBanner
+        title="Shop Expenses"
+        note={`${windowLabel}${total !== null ? ` · ${total.toLocaleString()} ${total === 1 ? 'expense' : 'expenses'}` : ''}`}
+        actions={<>
+          {/* Mobile gets this as a FAB instead — see the bottom of this component. */}
+          <Button className={cn('hidden md:inline-flex', BANNER_MAIN_BUTTON)} onClick={() => setShowForm(true)}>
+            <Plus aria-hidden /> Shop Expense
+          </Button>
           {/* The dated workbook export (Excel/CSV over a chosen window) stays
               as it was; the table's own Export menu below covers the filtered
               set. */}
-          <Button variant="outline" size="sm" className="h-9" onClick={() => setShowExport(true)}>
-            <FileSpreadsheet className="h-4 w-4 md:mr-1" />
-            <span className="hidden md:inline">Export sheet</span>
+          <Button variant="outline" className={BANNER_WHITE_BUTTON} onClick={() => setShowExport(true)}>
+            <FileSpreadsheet aria-hidden /> Export sheet
           </Button>
-          {/* Mobile gets this as a FAB instead — see the bottom of this component. */}
-          <Button className="hidden md:inline-flex" onClick={() => setShowForm(true)}>
-            <Plus className="h-4 w-4 mr-1" /> Shop Expense
-          </Button>
-        </div>
-      </div>
+        </>}
+      />
 
       <KeyFigures
         label="Expense figures"

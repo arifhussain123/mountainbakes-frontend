@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { apiCall } from '@/utils/api';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { BANNER_WHITE_BUTTON, PageBanner } from '@/components/shared/PageBanner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import dynamic from 'next/dynamic';
 import { KeyFigures, Panel, PanelEmpty, Segmented } from '@/components/dashboard/branch-v2/parts';
@@ -59,21 +60,16 @@ export function ReportsPage() {
 
   return (
     <div className="space-y-6 print-area">
-      {/* Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Reports &amp; Analytics</h2>
-          <p className="text-sm text-muted-foreground">
-            {summary ? `${summary.from?.slice(0, 10)} – ${summary.to?.slice(0, 10)}` : 'Loading…'}
-          </p>
-        </div>
-        <div className="flex items-center gap-2 flex-wrap no-print">
-          <Button variant="outline" size="sm" className="h-9" onClick={() => handleExport('pdf')}>PDF</Button>
-          <Button variant="outline" size="sm" className="h-9" onClick={() => handleExport('excel')}>Excel</Button>
-          <Button variant="outline" size="sm" className="h-9" onClick={() => handleExport('csv')}>CSV</Button>
-          <PrintButton variant="outline" size="sm" buttonClassName="h-9" />
-        </div>
-      </div>
+      <PageBanner
+        title="Reports &amp; Analytics"
+        note={summary ? `${summary.from?.slice(0, 10)} – ${summary.to?.slice(0, 10)}` : 'Loading…'}
+        actions={<>
+          <Button variant="outline" className={BANNER_WHITE_BUTTON} onClick={() => handleExport('pdf')}>PDF</Button>
+          <Button variant="outline" className={BANNER_WHITE_BUTTON} onClick={() => handleExport('excel')}>Excel</Button>
+          <Button variant="outline" className={BANNER_WHITE_BUTTON} onClick={() => handleExport('csv')}>CSV</Button>
+          <PrintButton variant="outline" size="sm" buttonClassName={BANNER_WHITE_BUTTON} />
+        </>}
+      />
 
       <Segmented
         label="Period"

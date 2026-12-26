@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { WifiOff } from 'lucide-react';
+import Link from 'next/link';
+import { ClipboardList, Plus, WifiOff } from 'lucide-react';
 import { businessDateStr, type ReportSummary } from '@mb/shared';
 
 import { useAuth } from '@/hooks/useAuth';
@@ -11,6 +12,9 @@ import { useReportSummary, useSalesAnalytics } from '@/lib/queries';
 import { formatTime } from '@/utils/date';
 import { logger } from '@/utils/logger';
 import { cn } from '@/lib/utils';
+import { ROUTES } from '@/utils/routes';
+import { buttonVariants } from '@/components/ui/button';
+import { BANNER_MAIN_BUTTON, BANNER_WHITE_BUTTON, PageBanner, greeting, useNow } from '@/components/shared/PageBanner';
 import { GeofenceStatusCard } from '@/components/geofence/GeofenceStatusCard';
 import { LoginHistoryCard } from '@/components/dashboard/LoginHistoryCard';
 
@@ -50,6 +54,7 @@ export function BranchDashboard() {
   const { token, user } = useAuth();
   const { settings } = useSettings();
   const online = useOnline();
+  const now = useNow();
   const [period, setPeriod] = useState<DashboardPeriod>('daily');
   const [compare, setCompare] = useState(true);
 
@@ -104,10 +109,28 @@ export function BranchDashboard() {
 
   return (
     <div className="mx-auto flex max-w-[1400px] flex-col gap-4 tabular-nums">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <PageBanner
+        title={user?.displayName ? `${greeting(now)}, ${user.displayName}` : greeting(now)}
+        note={
+          summary && !summaryStale
+            ? `${branchName} · ${meta.summaryLabel}: ${summary.totalPending.toLocaleString()} ${summary.totalPending === 1 ? 'order' : 'orders'} waiting`
+            : branchName
+        }
+        actions={
+          <>
+            <Link href={`${ROUTES.BRANCH_SALES}?new=1`} className={cn(buttonVariants(), BANNER_MAIN_BUTTON)}>
+              <Plus aria-hidden /> New sale
+            </Link>
+            <Link href={ROUTES.BRANCH_NEW_ORDERS} className={cn(buttonVariants({ variant: 'outline' }), BANNER_WHITE_BUTTON)}>
+              <ClipboardList aria-hidden /> New order
+            </Link>
+          </>
+        }
+      />
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">{branchName}</h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {meta.summaryLabel} at a glance · {dayLabel(today)} {today.slice(0, 4)}
           </p>
           {showingCache && (
