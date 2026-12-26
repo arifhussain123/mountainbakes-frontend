@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { createColumnHelper } from '@tanstack/react-table';
 import { toast } from 'sonner';
 import { ArrowLeft, Camera, Check, CheckCircle2, Copy, Eye, Minus, PackageOpen, Plus, Trash2 } from 'lucide-react';
-import type { Attachment, StoreItem, StorePrice, StoreReceipt, StoreReceiptInput } from '@mb/shared';
-import { StoreReceiptInputSchema } from '@mb/shared';
+import type { Attachment, StoreItem, StorePrice, StorePurchaseOrder, StoreReceipt, StoreReceiptInput } from '@mb/shared';
+import { STORE_PO_OPEN, StoreReceiptInputSchema, poMissing } from '@mb/shared';
 import { ApiError } from '@/lib/api/client';
 import { AttachmentGallery } from '@/components/shared/AttachmentGallery';
 import { DataTable } from '@/components/shared/DataTable';
@@ -18,7 +18,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import {
-  newSubmissionKey, useAddStoreSupplier, useReceiveStock, useStoreItems, useStoreLookups, useStorePlan, useStorePrices, useStoreReceipt, useStoreReceipts, useStoreSuppliers,
+  newSubmissionKey, useAddStoreSupplier, useReceiveStock, useStoreItems, useStoreLookups, useStorePlan, useStorePrices, useStorePurchaseOrder, useStorePurchaseOrders, useStoreReceipt, useStoreReceipts, useStoreSuppliers,
 } from '@/lib/store';
 import { ROUTES } from '@/utils/routes';
 import {
@@ -63,11 +63,13 @@ interface Form {
   remarks: string;
   photos: Attachment[];
   lines: Line[];
+  /** The purchase order this delivery is for. */
+  po: { id: string; poNo: string } | null;
 }
 
 let lineSeq = 0;
 const newLine = (): Line => ({ key: `l${++lineSeq}`, itemId: '', priceId: '', pkgName: '', pkgQty: '', pkgs: '', override: null, reason: '', batch: '', expiry: '' });
-const emptyForm = (): Form => ({ date: null, vendor: '', newName: '', invoiceNo: '', remarks: '', photos: [], lines: [newLine()] });
+const emptyForm = (): Form => ({ date: null, vendor: '', newName: '', invoiceNo: '', remarks: '', photos: [], lines: [newLine()], po: null });
 
 /**
  * The prices an item can be received at on `day`: the API's rule
@@ -114,6 +116,9 @@ export function StoreReceivingPage() {
   const historyQ = useStoreReceipts(token, { limit: 100 });
   const planQ = useStorePlan(token);
   const planById = useMemo(() => new Map((planQ.data?.items ?? []).map((p) => [p.itemId, p])), [planQ.data]);
+  const [askedPo, setAskedPo] = useState<string | null>(null);
+  const askedPoQ = useStorePurchaseOrder(token, askedPo);
+  const openPosQ = useStorePurchaseOrders(token, { status: [...STORE_PO_OPEN], limit: 200 });
   const receiveM = useReceiveStock(token);
   const addSupplierM = useAddStoreSupplier(token);
   /** Saved from this page; shown until the refetched list has them. */
@@ -217,6 +222,27 @@ export function StoreReceivingPage() {
     toast.success(`${plural(copied.length, 'item')} copied from ${lastDelivery.receiptNo}${left ? `, ${left} left out` : ''}. Check the amounts and prices.`);
   };
 
+  /** What is still missing on the order. Prices are the order's; the bill decides. */
+  const fillFrom = (o: StorePurchaseOrder) => {
+    const missing = o.lines.filter((l) => poMissing(l) > 0);
+    const filled = missing.flatMap((l): Line[] => {
+      const it = itemById.get(l.itemId);
+      if (!it) return [];
+      const P = activePricesOn(prices, it.id, date || today).find((p) => p.packageName === l.packageName && Number(p.packageQty) === Number(l.packageQty));
+      if (!P && !canOverride) return [];
+      return [{
+        ...newLine(), itemId: it.id, priceId: P?.id ?? '', pkgName: P ? '' : l.packageName, pkgQty: P ? '' : String(Number(l.packageQty)),
+        pkgs: String(Math.ceil(poMissing(l) / l.packageQty)), override: canOverride && l.expectedPrice > 0 ? String(l.expectedPrice) : null,
+      }];
+    });
+    if (!filled.length) { toast.error(`Nothing on ${o.poNo} can be received.`); return; }
+    setAdded((x) => [...x.filter((a) => a.id !== o.supplierId), { id: o.supplierId, name: o.supplierName }]);
+    setF((x) => ({ ...x, vendor: o.supplierId, lines: filled, po: { id: o.id, poNo: o.poNo } }));
+    setOpenKey('');
+    if (filled.length < missing.length) toast.warning(`${plural(missing.length - filled.length, 'item')} on ${o.poNo} cannot be received here.`);
+  };
+  const openPo = !f.po && f.vendor && f.vendor !== NEW ? openPosQ.data?.rows.find((o) => o.supplierId === f.vendor) : undefined;
+
   const activeKey = openKey ?? f.lines[f.lines.length - 1].key;
   const itemsBad = anyLine || dupLine;
 
@@ -244,6 +270,9 @@ export function StoreReceivingPage() {
   useEffect(() => {
     if (!ready || prefilled.current) return;
     prefilled.current = true;
+    const po = new URLSearchParams(window.location.search).get('po');
+    const ask = () => setAskedPo(po);
+    if (po) { ask(); return; }
     const id = new URLSearchParams(window.location.search).get('item');
     if (!id || !itemById.has(id)) return;
     const ps = activePricesOn(prices, id, today);
@@ -251,6 +280,16 @@ export function StoreReceivingPage() {
       ? { ...x, lines: [{ ...x.lines[0], itemId: id, priceId: ps.length === 1 ? ps[0].id : '' }] } : x));
     fill();
   }, [ready, itemById, prices, today]);
+
+  // "Receive delivery" on a purchase order: ?po=<id>. Once, when the order is here.
+  const poFilled = useRef(false);
+  useEffect(() => {
+    if (!askedPoQ.data || poFilled.current) return;
+    poFilled.current = true;
+    const o = askedPoQ.data;
+    const fill = () => (STORE_PO_OPEN.includes(o.status) ? fillFrom(o) : toast.error(`${o.poNo} is not open for delivery.`));
+    fill();
+  });
 
   const toTop = () => document.querySelector('main')?.scrollTo(0, 0);
   const go = (n: 1 | 2 | 3) => { setStep(n); setTried(false); toTop(); };
@@ -311,6 +350,7 @@ export function StoreReceivingPage() {
       invoiceNo: f.invoiceNo.trim() || null,
       remarks: f.remarks.trim() || null,
       attachmentIds: f.photos.map((p) => p.id),
+      ...(f.po ? { poId: f.po.id } : {}),
       ...(dup && confirmDup ? { confirmDuplicate: true } : {}),
       lines: lines.map((x) => ({
         itemId: x.l.itemId,
@@ -432,7 +472,7 @@ export function StoreReceivingPage() {
               <div className="grid gap-4 sm:grid-cols-2 min-[1400px]:grid-cols-3">
                 <Field label="Supplier" required error={vendorErr}
                   hint={suppliersQ.isError ? 'Could not load the supplier list. Reload the page to try again.' : undefined}>
-                  <select className={inputCls(!!vendorErr && f.vendor !== NEW)} value={f.vendor}
+                  <select className={inputCls(!!vendorErr && f.vendor !== NEW)} value={f.vendor} disabled={!!f.po}
                     onChange={(e) => { const v = e.target.value; setF((x) => ({ ...x, vendor: v })); setDup(null); setConfirmDup(false); }}>
                     <option value="">{suppliersQ.isLoading ? 'Loading suppliers…' : 'Select supplier'}</option>
                     {suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -459,6 +499,18 @@ export function StoreReceivingPage() {
                     onChange={(e) => { const v = e.target.value; setF((x) => ({ ...x, invoiceNo: v })); }} />
                 </Field>
               </div>
+              {askedPoQ.isError && <Problem>The order could not be loaded. {errorMessage(askedPoQ.error)}</Problem>}
+              {f.po ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#fcebbf] px-4 py-3 text-[15px] text-[#4a2c00]">
+                  <span>For order <b>{f.po.poNo}</b>. The items still missing are filled in. Change what did not come.</span>
+                  <button type="button" className="min-h-9 font-bold underline-offset-2 hover:underline" onClick={() => setF((x) => ({ ...x, po: null }))}>Not for this order</button>
+                </div>
+              ) : openPo && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#fcebbf] px-4 py-3 text-[15px] text-[#4a2c00]">
+                  <span><b>{openPo.poNo}</b> from this supplier is still open.</span>
+                  <button type="button" className="min-h-9 font-bold underline-offset-2 hover:underline" onClick={() => fillFrom(openPo)}>Fill in from the order</button>
+                </div>
+              )}
               <div className="flex items-start gap-3.5 rounded-xl bg-muted px-4 py-3.5">
                 <Camera aria-hidden className="mt-0.5 size-6 shrink-0 text-primary" />
                 {f.vendor && f.vendor !== NEW ? (
@@ -628,7 +680,7 @@ export function StoreReceivingPage() {
               <li className="pb-3">
                 <b className="block text-[15px]">{supplier ?? 'No supplier yet'}</b>
                 <span className="text-[13px] text-muted-foreground">
-                  {fd(date)}{f.invoiceNo.trim() ? `, bill ${f.invoiceNo.trim()}` : ''}{f.photos.length ? `, ${plural(f.photos.length, 'picture')}` : ''}
+                  {fd(date)}{f.po ? `, order ${f.po.poNo}` : ''}{f.invoiceNo.trim() ? `, bill ${f.invoiceNo.trim()}` : ''}{f.photos.length ? `, ${plural(f.photos.length, 'picture')}` : ''}
                 </span>
               </li>
               {lines.filter((x) => x.it).map((x) => (
