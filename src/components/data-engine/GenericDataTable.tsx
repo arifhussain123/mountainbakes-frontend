@@ -21,7 +21,7 @@
  * same `DataTable` with the same `ColumnDef`s and mobile card hints.
  */
 import { useEffect, useMemo } from 'react';
-import type { ColumnDef, SortingState } from '@tanstack/react-table';
+import type { ColumnDef, Row, SortingState } from '@tanstack/react-table';
 import type { FilterConfig, FilterOption, FilterValue, PageSize, PaginatedResponse, SortState } from '@mb/shared';
 import { DataTable } from '@/components/shared/DataTable';
 import { EmptyState } from '@/components/shared/EmptyState';
@@ -66,6 +66,8 @@ export interface GenericDataTableProps<TData> {
   empty?: React.ReactNode;
   emptyTitle?: string;
   mobileLayout?: 'cards' | 'table';
+  /** The page's own phone rendering of a row (see DataTable). */
+  mobileCard?: (row: Row<TData>) => React.ReactNode;
   columnVisibility?: Record<string, boolean>;
   /** Bump to force a refetch (after a write elsewhere on the page). */
   refreshKey?: number;
@@ -103,6 +105,7 @@ export function GenericDataTable<TData>({
   empty,
   emptyTitle = 'No results found',
   mobileLayout,
+  mobileCard,
   columnVisibility,
   refreshKey,
   onPage,
@@ -223,6 +226,7 @@ export function GenericDataTable<TData>({
           pager={false}
           sortable
           mobileLayout={mobileLayout}
+          mobileCard={mobileCard}
           columnVisibility={columnVisibility}
           empty={emptyNode}
           manual={{

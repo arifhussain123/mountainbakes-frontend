@@ -1,64 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
-import type { Order } from '@mb/shared';
 
-import { OrderStatusBadge } from '@/components/orders/OrderStatusBadge';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useNotifications } from '@/hooks/useNotifications';
-import { useResourceList } from '@/lib/data-engine/useResource';
-import { defaultListState } from '@/lib/data-engine/listState';
-import { ROUTES } from '@/utils/routes';
 import { cn } from '@/lib/utils';
 
-import { Panel, PanelEmpty, SectionError } from './parts';
-
-const RECENT = 6;
-
-const LINK =
-  'rounded text-[13px] font-semibold text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-md:py-2';
-
-const NEWEST = defaultListState({ sort: { key: 'createdAt', direction: 'desc' } });
-
-export function RecentOrders({ money }: { money: (n: number) => string }) {
-  const q = useResourceList<Order>('orders', NEWEST);
-  const rows = (q.data?.data ?? []).slice(0, RECENT);
-
-  if (q.isError && !q.data) {
-    return <SectionError what="recent orders" onRetry={() => q.refetch()} retrying={q.isFetching} />;
-  }
-  return (
-    <Panel
-      title="Recent orders"
-      note="The newest first"
-      aside={<Link className={LINK} href={ROUTES.BRANCH_ORDERS}>All orders</Link>}
-      bodyClassName="px-0 pb-0"
-    >
-      {q.isPending ? (
-        <div className="px-4 pb-4"><Rows n={RECENT} /></div>
-      ) : rows.length === 0 ? (
-        <PanelEmpty>No orders yet.</PanelEmpty>
-      ) : (
-        <ul className="divide-y border-t">
-          {rows.map((o) => (
-            <li key={o.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 text-[13px] md:grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)_100px_110px]">
-              <div className="min-w-0">
-                <p className="truncate font-medium">{o.customerName}</p>
-                <p className="truncate text-xs text-muted-foreground">{o.orderNumber}</p>
-              </div>
-              <span className="text-xs text-muted-foreground max-md:hidden">
-                {o.createdAt ? formatDistanceToNow(new Date(o.createdAt), { addSuffix: true }) : ''}
-              </span>
-              <span className="max-md:order-last max-md:col-start-2 max-md:justify-self-end"><OrderStatusBadge status={o.status} /></span>
-              <span className="text-right font-semibold tabular-nums">{money(o.grandTotal ?? 0)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Panel>
-  );
-}
+import { Panel, PanelEmpty } from './parts';
 
 export function LatestNotes() {
   const { notifications, markAsRead } = useNotifications();
@@ -92,13 +39,5 @@ export function LatestNotes() {
         </ul>
       )}
     </Panel>
-  );
-}
-
-function Rows({ n }: { n: number }) {
-  return (
-    <div className="space-y-3">
-      {Array.from({ length: n }).map((_, i) => <Skeleton key={i} className="h-9 w-full" />)}
-    </div>
   );
 }

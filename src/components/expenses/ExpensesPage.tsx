@@ -21,6 +21,7 @@ import { GenericDataTable } from '@/components/data-engine';
 import { useListQueryState } from '@/lib/data-engine/useListQueryState';
 import { useInvalidateResource, useResourceAggregate } from '@/lib/data-engine/useResource';
 import { ExpenseForm } from './ExpenseForm';
+import { ExpensePhoneTable } from './ExpensePhoneTable';
 import { ExpenseExportModal } from './ExpenseExportModal';
 import { Plus, FileSpreadsheet } from 'lucide-react';
 import { createColumnHelper } from '@tanstack/react-table';
@@ -98,13 +99,13 @@ export function ExpensesPage() {
     from && to ? `${from} to ${to}` : from ? `Since ${from}` : to ? `Up to ${to}` : 'All time';
 
   const columns = [
-    col.accessor('expenseNumber', { header: 'ID', meta: { mobile: 'subtitle' }, cell: (i) => <span className="font-mono text-xs text-muted-foreground">{i.getValue()}</span> }),
+    col.accessor('expenseNumber', { header: 'ID', cell: (i) => <span className="font-mono text-xs text-muted-foreground">{i.getValue()}</span> }),
     col.accessor('date', { id: 'businessDate', header: 'Date', cell: (i) => <span className="text-sm">{i.getValue()}</span> }),
-    col.accessor('category', { header: 'Category', meta: { mobile: 'title' }, cell: (i) => <span className="font-medium">{i.getValue()}</span> }),
-    col.accessor('description', { header: 'Description', enableSorting: false, meta: { mobileFull: true }, cell: (i) => <ExpandableText text={i.getValue()} lines={2} className="text-sm" /> }),
+    col.accessor('category', { header: 'Category', cell: (i) => <span className="font-medium">{i.getValue()}</span> }),
+    col.accessor('description', { header: 'Description', enableSorting: false, cell: (i) => <ExpandableText text={i.getValue()} lines={2} className="text-sm" /> }),
     col.accessor('paymentMethod', { header: 'Payment', cell: (i) => <span>{PAYMENT_METHOD_LABELS[i.getValue()] ?? i.getValue()}</span> }),
     col.accessor('amount', { header: 'Amount', cell: (i) => <span className="font-semibold">{cur}{i.getValue()?.toLocaleString()}</span> }),
-    col.accessor('remarks', { header: 'Remarks', enableSorting: false, meta: { mobileFull: true }, cell: (i) => <ExpandableText text={i.getValue()} lines={2} className="text-sm text-muted-foreground" /> }),
+    col.accessor('remarks', { header: 'Remarks', enableSorting: false, cell: (i) => <ExpandableText text={i.getValue()} lines={2} className="text-sm text-muted-foreground" /> }),
   ];
 
   function afterWrite() {
@@ -173,6 +174,7 @@ export function ExpensesPage() {
         resource="expenses"
         list={list}
         columns={columns}
+        mobileCard={(row) => <ExpensePhoneTable expense={row.original} currency={cur} />}
         filters={filters}
         filterOptions={filterOptions}
         searchPlaceholder="Search expenses…"
