@@ -1,13 +1,10 @@
-import { businessDateStr, type SalesAnalyticsDay } from '@mb/shared';
-import { addDays } from '../daily-sales/ranges';
-
 /**
  * Branch Dashboard v2 — the pure half.
  *
  * Nothing here is a financial calculation. Every headline figure on the screen
- * is printed as the API returned it; this file only decides which window to ask
- * for, how to group the server's dense day series into bars, and how to turn two
- * server figures into a bar width or a percentage caption.
+ * is printed as the API returned it; this file only names days and turns two
+ * server figures into a bar width or a percentage caption. What the graphs need
+ * is in `graph-model.ts`.
  */
 
 export type DashboardPeriod = 'daily' | 'weekly' | 'monthly';
@@ -18,66 +15,8 @@ export const PERIODS: { value: DashboardPeriod; label: string }[] = [
   { value: 'monthly', label: 'Monthly' },
 ];
 
-/** How many calendar months the Monthly trend reaches back, this month included. */
-const TREND_MONTHS = 6;
-
-export interface PeriodMeta {
-  /** Names the key figures' window — the window `/api/reports/summary` answers for. */
-  summaryLabel: string;
-  /** Names the trend's window — the window `/api/sales-analytics` answers for. */
-  trendLabel: string;
-  /** What one bar on the trend chart stands for. */
-  bucketNoun: 'day' | 'week' | 'month';
-  chartTitle: string;
-  /** Business dates, inclusive. */
-  from: string;
-  to: string;
-}
-
-/**
- * Resolve a period against today's BUSINESS date (2 AM Karachi rollover) — the
- * column the API groups on. See `daily-sales/ranges.ts` for why nothing here
- * goes through a local `Date`.
- */
-export function periodMeta(period: DashboardPeriod, today: string = businessDateStr()): PeriodMeta {
-  switch (period) {
-    case 'daily':
-      return {
-        summaryLabel: 'Today',
-        trendLabel: 'Last 7 days',
-        bucketNoun: 'day',
-        chartTitle: 'Sales by day',
-        // Inclusive of today, so seven bars and not eight.
-        from: addDays(today, -6),
-        to: today,
-      };
-    case 'weekly':
-      return {
-        summaryLabel: 'This week',
-        trendLabel: 'Last 4 weeks',
-        bucketNoun: 'week',
-        chartTitle: 'Sales by week',
-        from: addDays(today, -27),
-        to: today,
-      };
-    case 'monthly':
-      return {
-        summaryLabel: 'This month',
-        trendLabel: `Last ${TREND_MONTHS} months`,
-        bucketNoun: 'month',
-        chartTitle: 'Sales by month',
-        from: monthsBack(today, TREND_MONTHS - 1),
-        to: today,
-      };
-  }
-}
-
-/** First day of the month `n` months before the one `dateStr` falls in. */
-function monthsBack(dateStr: string, n: number): string {
-  const [y, m] = dateStr.split('-').map(Number);
-  const d = new Date(Date.UTC(y!, m! - 1 - n, 1));
-  return d.toISOString().slice(0, 10);
-}
+/** Names the days a period covers: today, or from Monday or the 1st until today. */
+export const PERIOD_LABEL: Record<DashboardPeriod, string> = { daily: 'Today', weekly: 'This week', monthly: 'This month' };
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -115,72 +54,6 @@ export function rangeLabel(from: string, to: string): string {
   return from === to ? fullDate(to) : `${shortDate(from)} – ${fullDate(to)}`;
 }
 
-export interface TrendBucket {
-  key: string;
-  /** Under the bar. */
-  label: string;
-  /** In the hover note. */
-  title: string;
-  sales: number;
-  transactions: number;
-  /** The bucket holding today's business date — drawn in dark teal. */
-  current: boolean;
-}
-
-/**
- * Group the API's day series into the bars the chart draws.
- *
- * Daily is one bar per day, untouched. Weekly and Monthly SUM consecutive days —
- * the series is dense (a closed day is a zero, not a gap) so the groups are
- * complete, and the sum of the bars is the API's own `totalSales`.
- *
- * Weeks are counted back from the last day rather than aligned to a calendar
- * week, so the newest bar is always a full seven days and never a stub.
- */
-export function bucketTrend(
-  daily: readonly SalesAnalyticsDay[],
-  period: DashboardPeriod,
-  today: string = businessDateStr(),
-): TrendBucket[] {
-  if (period === 'daily') {
-    return daily.map((d) => ({
-      key: d.date,
-      label: weekday(d.date),
-      title: dayLabel(d.date),
-      sales: d.sales,
-      transactions: d.transactions,
-      current: d.date === today,
-    }));
-  }
-
-  const groups: SalesAnalyticsDay[][] = [];
-  if (period === 'weekly') {
-    for (let end = daily.length; end > 0; end -= 7) {
-      groups.unshift(daily.slice(Math.max(0, end - 7), end));
-    }
-  } else {
-    for (const d of daily) {
-      const last = groups[groups.length - 1];
-      if (last && last[0]!.date.slice(0, 7) === d.date.slice(0, 7)) last.push(d);
-      else groups.push([d]);
-    }
-  }
-
-  return groups.map((g) => {
-    const first = g[0]!.date;
-    const last = g[g.length - 1]!.date;
-    const p = parts(first);
-    return {
-      key: first,
-      label: period === 'weekly' ? shortDate(first) : p ? MONTHS[p.m - 1]! : first,
-      title: period === 'weekly' ? rangeLabel(first, last) : p ? `${MONTHS[p.m - 1]} ${p.y}` : first,
-      sales: g.reduce((sum, d) => sum + d.sales, 0),
-      transactions: g.reduce((sum, d) => sum + d.transactions, 0),
-      current: first <= today && today <= last,
-    };
-  });
-}
-
 /**
  * A round axis maximum at or above `value`, with four equal steps under it.
  * 51,650 → 60,000 (ticks every 15,000), which is what the design draws.
@@ -199,6 +72,11 @@ export function compact(n: number): string {
   if (abs >= 1_000_000) return `${trim(n / 1_000_000)}M`;
   if (abs >= 1_000) return `${trim(n / 1_000)}k`;
   return String(Math.round(n));
+}
+
+/** 187110 → '187k'. For a caption with no room for a decimal. */
+export function compactShort(n: number): string {
+  return compact(Math.abs(n) >= 1_000 && Math.abs(n) < 1_000_000 ? Math.round(n / 1_000) * 1_000 : n);
 }
 
 function trim(n: number): string {

@@ -1,10 +1,7 @@
 'use client';
 
 import { FileSpreadsheet, FileText, Loader2, Download } from 'lucide-react';
-import type { SalesAnalytics } from '@mb/shared';
 
-import { Skeleton } from '@/components/ui/skeleton';
-import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,97 +11,129 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { PAYMENT_METHOD_LABELS } from '@/utils/constants';
-import { cn } from '@/lib/utils';
+import { useDayOrders, useExpensesByDay, useSalesAnalytics } from '@/lib/queries';
 
-import { dayCount } from '../daily-sales/ranges';
+import { addDays } from '../daily-sales/ranges';
 import { useSalesExport } from '../daily-sales/useSalesExport';
-import { KeyFigures, Panel, PanelEmpty, SectionError, SectionHeading, type KeyFigure } from './parts';
-import { BarList, PART_COLORS, TrendGraph } from './charts';
-import { bucketTrend, dayLabel, pctText, rangeLabel, share, type DashboardPeriod, type PeriodMeta } from './model';
+import { PERIOD_LABEL, dayLabel } from './model';
+import {
+  averageOf,
+  beforeSoFar,
+  changeText,
+  expenseGroups,
+  historyStart,
+  hourPoints,
+  hourTotals,
+  monthPoints,
+  salesUntil,
+  spanStart,
+  topPoint,
+  weekPoints,
+  type GraphSettings,
+} from './graph-model';
+import { SalesGraphPanel, type GraphStat } from './SalesGraphPanel';
+import { BestSellers, ExpenseHalfRing, LowStock, MonthCalendar, PaymentSquares, SalesAndExpenses } from './GraphCards';
 
 const TOP_LIMIT = 5;
 
 /**
- * The sales half of the dashboard: the graph beside the lowest stock, six
- * figures about the same days, then orders, payment mix and best sellers.
- * Everything but the panels the composer hands in is one
- * `/api/sales-analytics` answer.
+ * The graphs (Figma page "New Graphs", 2026-12-27).
+ *
+ * Two `/api/sales-analytics` answers carry them: every day since the 1st of
+ * last month, and the chosen period's payments and best sellers. Expenses are
+ * summed by day and category in the database. The one figure with no API total
+ * is sales by hour, which is added up here from the day's own orders.
  */
 export function SalesSection({
   token,
-  period,
-  meta,
   today,
-  branchName,
-  analytics,
-  loading,
-  failed,
-  stale,
-  retrying,
-  onRetry,
-  compare,
-  onCompareChange,
+  now,
+  settings,
+  onSettings,
   money,
-  orders,
-  lowStock,
-  recentOrders,
 }: {
   token: string;
-  period: DashboardPeriod;
-  meta: PeriodMeta;
+  /** Business date. */
   today: string;
-  branchName: string;
-  analytics: SalesAnalytics | null;
-  loading: boolean;
-  failed: boolean;
-  /** Showing the previous period's answer while the new one loads. */
-  stale: boolean;
-  retrying: boolean;
-  onRetry: () => void;
-  compare: boolean;
-  onCompareChange: (next: boolean) => void;
+  now: Date;
+  settings: GraphSettings;
+  onSettings: (next: GraphSettings) => void;
   money: (n: number) => string;
-  /** The Orders panel — summary data, so the composer owns it. */
-  orders: React.ReactNode;
-  lowStock: React.ReactNode;
-  recentOrders: React.ReactNode;
 }) {
-  const { exporting, exportReport } = useSalesExport(token, {
-    from: meta.from,
-    to: meta.to,
-    topLimit: TOP_LIMIT,
-    compare,
-  });
+  const { span, compare } = settings;
+  const from = spanStart(span, today);
+  const label = PERIOD_LABEL[span];
+  const byHour = span === 'daily';
+  const otherDay = compare === 'before' ? addDays(today, -1) : compare === 'lastWeek' ? addDays(today, -7) : null;
 
-  const windowLabel = analytics ? rangeLabel(analytics.from, analytics.effectiveTo) : rangeLabel(meta.from, meta.to);
-  // "No sales" means no money AND no unpaid staff sales — see DailySalesSection.
-  const isEmpty = !!analytics && analytics.totalTransactions === 0 && analytics.staffCount === 0;
+  const daysQ = useSalesAnalytics(token, { from: historyStart(today), to: today, topLimit: TOP_LIMIT, compare: false });
+  const windowQ = useSalesAnalytics(token, { from, to: today, topLimit: TOP_LIMIT, compare: false });
+  const expensesQ = useExpensesByDay(token, historyStart(today));
+  const todayQ = useDayOrders(token, byHour ? today : null, true);
+  const otherQ = useDayOrders(token, byHour ? otherDay : null, false);
+  const { exporting, exportReport } = useSalesExport(token, { from, to: today, topLimit: TOP_LIMIT, compare: compare !== 'none' });
 
-  const c = analytics?.comparison ?? null;
+  const days = daysQ.data?.daily ?? [];
+  const expenses = expensesQ.data ?? [];
+  const comparing = compare !== 'none';
+
+  const points = byHour
+    ? hourPoints(hourTotals(todayQ.data ?? []), otherQ.data ? hourTotals(otherQ.data) : null, now.getTime())
+    : span === 'weekly'
+      ? weekPoints(days, today, comparing)
+      : monthPoints(days, today, comparing);
+  const top = topPoint(points);
+
+  const otherName = byHour ? (compare === 'lastWeek' ? `last ${dayLabel(otherDay!).slice(0, 3)}` : 'yesterday') : span === 'weekly' ? 'last week' : 'last month';
+  const otherLabel = otherName.charAt(0).toUpperCase() + otherName.slice(1);
+  // The server's own total for the period, never the sum of the bars.
+  const total = windowQ.data?.totalSales ?? null;
+  // A day half gone is measured against the same half of the other day.
+  const otherSoFar = byHour ? salesUntil(otherQ.data ?? [], now.getTime() - (compare === 'lastWeek' ? 7 : 1) * 86_400_000) : beforeSoFar(points);
+  const change = comparing && total !== null ? changeText(total, otherSoFar, byHour ? `${otherName} by this time` : `the same days of ${otherName}`) : null;
+
+  const stats: GraphStat[] = [
+    { label: byHour ? 'Busiest hour' : 'Best day', value: top ? top.title : '—', note: top ? money(top.value ?? 0) : undefined },
+    { label: byHour ? 'Average an hour' : 'Average a day', value: points.length ? money(averageOf(points)) : '—' },
+  ];
+  if (byHour && otherDay) {
+    // The dense day list reaches back to last month, so the day is always in it.
+    const whole = days.find((d) => d.date === otherDay);
+    stats.push({ label: `${otherLabel}, whole day`, value: whole ? money(whole.sales) : '—' });
+  } else if (comparing) {
+    stats.push({ label: `${otherLabel}, same days`, value: points.length ? money(otherSoFar) : '—' });
+  } else {
+    stats.push({ label: 'Number of sales', value: windowQ.data ? windowQ.data.totalTransactions.toLocaleString() : '—' });
+  }
+
+  const graphQs = byHour ? [windowQ, todayQ, ...(otherDay ? [otherQ] : [])] : [windowQ, daysQ];
+  const failed = graphQs.some((q) => q.isError && !q.data);
+  const loading = graphQs.some((q) => q.isPending);
 
   return (
     <>
-      <SectionHeading title="Sales" note={`${meta.trendLabel} · ${windowLabel} · ${branchName}`}>
-        <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant={compare ? 'secondary' : 'outline'}
-            className={cn('h-9', compare && 'bg-accent text-accent-foreground hover:bg-accent')}
-            aria-pressed={compare}
-            onClick={() => onCompareChange(!compare)}
-          >
-            Compare
-          </Button>
+      <SalesGraphPanel
+        title={byHour ? 'Sales today' : `Sales ${label.toLowerCase()}`}
+        total={total === null ? null : money(total)}
+        change={loading || failed ? null : change}
+        stats={loading || failed ? [] : stats}
+        points={points}
+        names={{ value: label, top: byHour ? 'Busiest hour' : 'Best day', before: comparing ? otherLabel : null }}
+        settings={settings}
+        onSettings={onSettings}
+        money={money}
+        loading={loading}
+        failed={failed}
+        retrying={graphQs.some((q) => q.isFetching)}
+        onRetry={() => graphQs.forEach((q) => void q.refetch())}
+        aside={
           <DropdownMenu>
             <DropdownMenuTrigger
               disabled={!!exporting}
               aria-label="Export sales report"
-              render={<Button size="sm" variant="outline" className="h-9" />}
+              className="grid size-9 place-items-center rounded-lg bg-white text-[#11211f] hover:bg-[#e4f1ef] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b5d5a] focus-visible:outline-none disabled:opacity-60 max-md:size-11"
             >
               {exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
-              Export
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuGroup>
@@ -119,233 +148,43 @@ export function SalesSection({
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
+        }
+      />
+
+      {!(daysQ.isError && !daysQ.data) && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <MonthCalendar days={days} today={today} money={money} loading={daysQ.isPending} />
+          <SalesAndExpenses
+            days={days}
+            expenses={expenses}
+            today={today}
+            money={money}
+            loading={daysQ.isPending || expensesQ.isPending}
+            failed={expensesQ.isError && !expensesQ.data}
+            retrying={expensesQ.isFetching}
+            onRetry={() => expensesQ.refetch()}
+          />
         </div>
-      </SectionHeading>
-
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        {failed ? (
-          <SectionError what="sales figures" onRetry={onRetry} retrying={retrying} />
-        ) : (
-          <Panel
-            title={meta.chartTitle}
-            className={cn('transition-opacity', stale && 'opacity-60')}
-            aside={
-              !loading && analytics && (
-                <div className="text-right">
-                  <p className="text-xl leading-6 font-semibold tracking-[-0.02em] tabular-nums">{money(analytics.totalSales)}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {/* No percentage against a period that took nothing. */}
-                    {c && c.changePct !== null ? (
-                      <>
-                        <span className={cn('font-semibold', changeTone(c.direction))}>{signed(c.changePct)}</span> than before
-                      </>
-                    ) : c ? 'No sales in the previous period' : 'Total sales'}
-                  </p>
-                </div>
-              )
-            }
-          >
-            {loading ? (
-              <Skeleton className="h-[270px] w-full" />
-            ) : isEmpty || !analytics ? (
-              <PanelEmpty>No sales recorded for this period.</PanelEmpty>
-            ) : (
-              <SalesGraph analytics={analytics} period={period} meta={meta} today={today} money={money} />
-            )}
-          </Panel>
-        )}
-        {lowStock}
-      </div>
-
-      {!failed && (
-        <KeyFigures
-          plain
-          label="Sales figures"
-          loading={loading}
-          className={cn('transition-opacity', stale && 'opacity-60')}
-          items={salesFigures(analytics, today, money)}
-        />
       )}
 
-      <div className={cn('grid gap-4 lg:grid-cols-2 transition-opacity', !failed && 'wide:grid-cols-3', stale && 'opacity-60')}>
-        {orders}
-        {!failed && (
-          <>
-            <Panel title="Payment methods" note={meta.trendLabel}>
-              {loading ? (
-                <div className="space-y-3">
-                  <Skeleton className="h-3 w-full" />
-                  <Skeleton className="h-9 w-full" />
-                  <Skeleton className="h-9 w-full" />
-                </div>
-              ) : !analytics || analytics.paymentMethods.length === 0 ? (
-                <PanelEmpty>No payments in this period yet.</PanelEmpty>
-              ) : (
-                <PaymentMix analytics={analytics} money={money} />
-              )}
-            </Panel>
-            <Panel title="Top selling products" note={meta.trendLabel} className="lg:max-wide:col-span-2">
-              {loading ? (
-                <div className="space-y-3">
-                  {Array.from({ length: TOP_LIMIT }).map((_, i) => <Skeleton key={i} className="h-8 w-full" />)}
-                </div>
-              ) : !analytics || analytics.topProducts.length === 0 ? (
-                <PanelEmpty>Nothing sold in this period yet.</PanelEmpty>
-              ) : (
-                <BarList
-                  rows={analytics.topProducts.map((p) => ({
-                    key: p.productId || p.productName,
-                    label: p.productName,
-                    value: p.sales,
-                    text: money(p.sales),
-                    note: `${p.qty.toLocaleString()} sold`,
-                  }))}
-                />
-              )}
-            </Panel>
-          </>
-        )}
-      </div>
+      {!(windowQ.isError && !windowQ.data) && (
+        <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+          <PaymentSquares methods={windowQ.data?.paymentMethods ?? []} note={label} money={money} loading={windowQ.isPending} />
+          <ExpenseHalfRing
+            groups={expenseGroups(expenses, from)}
+            sales={total ?? 0}
+            note={label}
+            money={money}
+            loading={windowQ.isPending || expensesQ.isPending}
+            failed={expensesQ.isError && !expensesQ.data}
+            retrying={expensesQ.isFetching}
+            onRetry={() => expensesQ.refetch()}
+          />
+          <BestSellers products={windowQ.data?.topProducts ?? []} note={label} money={money} loading={windowQ.isPending} className="lg:max-xl:col-span-2" />
+        </div>
+      )}
 
-      {recentOrders}
-    </>
-  );
-}
-
-function signed(pct: number): string {
-  return `${pct > 0 ? '+' : ''}${pct}%`;
-}
-
-function changeTone(direction: string): string {
-  if (direction === 'up') return 'text-emerald-700 dark:text-emerald-400';
-  if (direction === 'down') return 'text-red-700 dark:text-red-400';
-  return 'text-muted-foreground';
-}
-
-function salesFigures(a: SalesAnalytics | null, today: string, money: (n: number) => string): KeyFigure[] {
-  const c = a?.comparison ?? null;
-  return [
-    { label: "Today's sales", value: money(a?.todaySales ?? 0), note: dayLabel(today) },
-    {
-      label: 'Average a day',
-      value: money(a?.averageDailySales ?? 0),
-      note: a ? `Over ${dayCount(a.from, a.effectiveTo)} days` : undefined,
-    },
-    // An em dash rather than Rs. 0 when nothing sold: there is no best or worst
-    // day without a day. Lowest is over TRADING days only.
-    {
-      label: 'Highest day',
-      value: a?.highestDay ? money(a.highestDay.sales) : '—',
-      note: a?.highestDay
-        ? `${dayLabel(a.highestDay.date)} · ${a.highestDay.transactions.toLocaleString()} sales`
-        : 'No sales yet',
-    },
-    {
-      label: 'Lowest day',
-      value: a?.lowestDay ? money(a.lowestDay.sales) : '—',
-      note: a?.lowestDay ? dayLabel(a.lowestDay.date) : 'No sales yet',
-    },
-    {
-      label: 'Number of sales',
-      value: (a?.totalTransactions ?? 0).toLocaleString(),
-      note: a ? rangeLabel(a.from, a.effectiveTo) : undefined,
-    },
-    {
-      label: 'Previous period',
-      value: c ? money(c.sales) : '—',
-      note: !c
-        ? 'Turn on Compare to see it'
-        : c.changePct === null
-          ? 'No sales then'
-          : `${signed(c.changePct)} since then`,
-    },
-  ];
-}
-
-function SalesGraph({
-  analytics,
-  period,
-  meta,
-  today,
-  money,
-}: {
-  analytics: SalesAnalytics;
-  period: DashboardPeriod;
-  meta: PeriodMeta;
-  today: string;
-  money: (n: number) => string;
-}) {
-  const buckets = bucketTrend(analytics.daily, period, today);
-  // Per day it is the API's own average. Per week / month it is the same total
-  // spread over the bars drawn, which is what a line across those bars means.
-  const average =
-    period === 'daily' ? analytics.averageDailySales : buckets.length ? analytics.totalSales / buckets.length : 0;
-
-  return (
-    <>
-      <div className="mb-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        <span className="flex items-center gap-1.5">
-          <span aria-hidden className="h-0.5 w-4 rounded-full bg-chart-1" />
-          Sales
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span aria-hidden className="w-4 border-t border-dashed border-[#a8bab8]" />
-          Average {money(average)}
-        </span>
-      </div>
-      <TrendGraph
-        kind={period === 'daily' ? 'line' : 'bars'}
-        label={`${meta.chartTitle}, ${rangeLabel(analytics.from, analytics.effectiveTo)}`}
-        average={average}
-        format={money}
-        points={buckets.map((b) => ({
-          key: b.key,
-          label: b.label,
-          title: b.title,
-          value: b.sales,
-          detail: `${b.transactions.toLocaleString()} sales`,
-          current: b.current,
-        }))}
-      />
-    </>
-  );
-}
-
-function PaymentMix({ analytics, money }: { analytics: SalesAnalytics; money: (n: number) => string }) {
-  // The rows sum exactly to `totalSales` (staff sales are excluded from both).
-  const total = analytics.totalSales;
-  const methods = analytics.paymentMethods.map((m, i) => ({
-    ...m,
-    name: PAYMENT_METHOD_LABELS[m.method] ?? m.method,
-    pct: share(m.total, total) ?? 0,
-    color: PART_COLORS[i % PART_COLORS.length]!,
-  }));
-
-  return (
-    <>
-      <div
-        role="img"
-        aria-label={methods.map((m) => `${m.name} ${pctText(m.pct)}`).join(', ')}
-        className="flex h-3 gap-0.5 overflow-hidden rounded-full bg-muted"
-      >
-        {methods.filter((m) => m.pct > 0).map((m) => (
-          <div key={m.method} className="h-full" style={{ width: `${m.pct}%`, background: m.color }} />
-        ))}
-      </div>
-      <ul className="mt-3 divide-y">
-        {methods.map((m) => (
-          <li key={m.method} className="flex items-center gap-2.5 py-2.5 last:pb-0">
-            <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: m.color }} />
-            <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-medium">{m.name}</p>
-              <p className="text-xs text-muted-foreground tabular-nums">
-                {m.count.toLocaleString()} sales · {pctText(m.pct)}
-              </p>
-            </div>
-            <span className="text-[13px] font-semibold tabular-nums">{money(m.total)}</span>
-          </li>
-        ))}
-      </ul>
+      <LowStock token={token} />
     </>
   );
 }

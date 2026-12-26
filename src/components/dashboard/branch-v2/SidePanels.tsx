@@ -9,67 +9,15 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useNotifications } from '@/hooks/useNotifications';
 import { useResourceList } from '@/lib/data-engine/useResource';
 import { defaultListState } from '@/lib/data-engine/listState';
-import { useStockRows } from '@/lib/queries';
 import { ROUTES } from '@/utils/routes';
 import { cn } from '@/lib/utils';
 
 import { Panel, PanelEmpty, SectionError } from './parts';
-import { barPct } from './model';
 
-const LOWEST = 6;
 const RECENT = 6;
 
 const LINK =
   'rounded text-[13px] font-semibold text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-md:py-2';
-
-/**
- * The products with the fewest pieces left. There is no "low" mark in the
- * records to compare against, so this ranks what is there and says how much of
- * today's stock remains; it does not claim that a product is low.
- */
-export function LowestStock({ token }: { token: string }) {
-  const q = useStockRows(token);
-  const rows = (q.data ?? [])
-    // On sale, and held or moved today: a product the shop does not keep is not "nearly out".
-    .filter((r) => r.isActive && (r.opening > 0 || r.newQty > 0 || r.balance > 0))
-    .sort((a, b) => a.balance - b.balance)
-    .slice(0, LOWEST);
-
-  if (q.isError && !q.data) {
-    return <SectionError what="stock" onRetry={() => q.refetch()} retrying={q.isFetching} />;
-  }
-  return (
-    <Panel title="Lowest stock" note="Fewest pieces left today" aside={<Link className={LINK} href={ROUTES.BRANCH_STOCK}>All stock</Link>}>
-      {q.isPending ? (
-        <Rows n={LOWEST} />
-      ) : rows.length === 0 ? (
-        <PanelEmpty>No stock in the shop yet today.</PanelEmpty>
-      ) : (
-        <ul className="divide-y">
-          {rows.map((r) => {
-            const had = r.opening + r.newQty;
-            return (
-              <li key={r.productId} className="py-2.5 first:pt-0 last:pb-0">
-                <div className="flex items-baseline justify-between gap-3 text-[13px]">
-                  <span className="min-w-0 truncate font-medium" title={r.productName}>{r.productName}</span>
-                  <span className={cn('shrink-0 font-semibold tabular-nums', r.balance <= 0 && 'text-destructive')}>
-                    {r.balance <= 0 ? 'None left' : `${r.balance.toLocaleString()} left`}
-                  </span>
-                </div>
-                <div className="mt-1.5 flex items-center gap-3">
-                  <div aria-hidden className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                    <div className="h-full rounded-full bg-chart-3" style={{ width: `${barPct(r.balance, had)}%`, minWidth: r.balance > 0 ? 4 : 0 }} />
-                  </div>
-                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">of {had.toLocaleString()}</span>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </Panel>
-  );
-}
 
 const NEWEST = defaultListState({ sort: { key: 'createdAt', direction: 'desc' } });
 
