@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Banknote, Boxes, Receipt, ShoppingCart, TrendingUp } from 'lucide-react';
@@ -156,13 +157,10 @@ export function BranchClosingPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">{branchName} — Closing</h2>
-          <p className="text-sm text-muted-foreground">
-            End-of-day summary. This is a read of the day, not a lock on it.
-          </p>
-        </div>
+      <PageBanner
+        title={<>{branchName} — Closing</>}
+        note={<>End-of-day summary. This is a read of the day, not a lock on it.</>}
+        actions={<>
         <div className="flex flex-wrap items-end gap-2">
           <div className="space-y-1">
             <Label className="text-xs">Business date</Label>
@@ -192,7 +190,8 @@ export function BranchClosingPage() {
             print={(hooks) => printBranchClosing(closingDoc, { paper: hooks.paper, onJobUpdate: hooks.onJobUpdate })}
           />
         </div>
-      </div>
+        </>}
+      />
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
         <StatCard title="Sales" value={isLoading ? '…' : money(totals.sales)} icon={ShoppingCart} color="green" loading={isLoading} />

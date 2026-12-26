@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { format, parseISO } from 'date-fns';
@@ -248,13 +249,10 @@ export function ProductionReturnSummaryPage() {
         <Button variant="ghost" size="sm" className="-ml-2 h-11 md:h-8" onClick={() => router.push(ROUTES.PRODUCTION_RETURNS)}>
           <ArrowLeft className="mr-1.5 h-4 w-4" /> Product Returns
         </Button>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="min-w-0">
-            <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Production Return Summary</h2>
-            <p className="text-sm text-muted-foreground">
-              {data ? `${longDate(data.from)} – ${longDate(data.to)} · business days · every branch` : 'Every branch, one month at a time'}
-            </p>
-          </div>
+        <PageBanner
+          title="Production Return Summary"
+          note={<>{data ? `${longDate(data.from)} – ${longDate(data.to)} · business days · every branch` : 'Every branch, one month at a time'}</>}
+          actions={<>
           <div className="flex items-center gap-1 self-start sm:self-auto" role="group" aria-label="Reporting month">
             <Button
               variant="outline"
@@ -285,7 +283,8 @@ export function ProductionReturnSummaryPage() {
               </Button>
             )}
           </div>
-        </div>
+          </>}
+        />
       </div>
 
       {q.isError && !data ? (

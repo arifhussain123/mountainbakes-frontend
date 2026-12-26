@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useState } from 'react';
 import { restrictionDmy } from '@mb/shared';
 import { useAuth } from '@/hooks/useAuth';
@@ -50,14 +51,13 @@ export function RestrictionRulesPage() {
 
   return (
     <div className="flex w-full max-w-[1120px] flex-col gap-[18px] text-[13px]">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex max-w-[620px] flex-col gap-1.5">
-          <h1 className="text-[22px] font-bold tracking-tight">Restriction Rules</h1>
-          <p className="leading-normal text-pretty text-muted-foreground">
-            Control branch demand, sales, cash-deposit, ledger and company-share operations. Rules are enforced by the
-            server; branch users see the result inside the popup where they attempt the action.
-          </p>
-        </div>
+      <PageBanner
+        title="Restriction Rules"
+        note={<>
+          Control branch demand, sales, cash-deposit, ledger and company-share operations. Rules are enforced by the
+          server; branch users see the result inside the popup where they attempt the action.
+        </>}
+        actions={<>
         {state && (
           <div className="flex flex-wrap gap-2">
             <HeaderFact label="Business date" value={restrictionDmy(state.businessDate)} mono />
@@ -65,7 +65,8 @@ export function RestrictionRulesPage() {
             <HeaderFact label="Day closes" value={time12(state.closingTime)} />
           </div>
         )}
-      </div>
+        </>}
+      />
 
       <div role="tablist" aria-label="Restriction Rules sections" className="flex gap-1 overflow-x-auto border-b [scrollbar-width:none]">
         {TABS.map(([key, label]) => (

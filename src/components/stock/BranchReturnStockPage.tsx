@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useEffect, useMemo, useState } from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { FilterConfig, ProductionReturn } from '@mb/shared';
@@ -372,15 +373,13 @@ export function BranchReturnStockPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Return Stock</h2>
-          <p className="text-sm text-muted-foreground">
-            Stock this branch has sent back to production · last 90 days ·
-            {' '}change or delete a return until production reviews it
-          </p>
-        </div>
-      </div>
+      <PageBanner
+        title="Return Stock"
+        note={<>
+          Stock this branch has sent back to production · last 90 days ·
+          {' '}change or delete a return until production reviews it
+        </>}
+      />
 
       <MonthlyReturnsSummary
         summary={summaryQ.data}

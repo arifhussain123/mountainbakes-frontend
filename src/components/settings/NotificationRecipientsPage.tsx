@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { apiCall } from '@/utils/api';
@@ -157,13 +158,10 @@ export function NotificationRecipientsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Notification Recipients</h2>
-          <p className="text-sm text-muted-foreground">
-            Who receives the 2:00 AM closing summary. Each branch number gets only that branch’s figures.
-          </p>
-        </div>
+      <PageBanner
+        title="Notification Recipients"
+        note={<>Who receives the 2:00 AM closing summary. Each branch number gets only that branch’s figures.</>}
+        actions={<>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => setShowLogs(true)}>
             <ScrollText className="h-4 w-4 mr-1" /> Delivery Log
@@ -175,7 +173,8 @@ export function NotificationRecipientsPage() {
             <Plus className="h-4 w-4 mr-1" /> Add Recipient
           </Button>
         </div>
-      </div>
+        </>}
+      />
 
       {provider && !provider.live && (
         <Card className="border-amber-500/40 bg-amber-500/5">

@@ -702,7 +702,7 @@ export function ProductionOrdersPage() {
           table the generic search can't reach. */}
       <div>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Orders</h2>
+          <h2 className="text-lg leading-7 font-semibold">All orders</h2>
           {/* Not wired to the table's own export: that exports the table you are
               looking at, and this is a different question — a window of
               deliveries and what is owed on them, which needs its own branch and

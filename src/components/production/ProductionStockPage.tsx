@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useMemo, useState } from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
 import { businessDateStr, type ProductionStockRow, type ProductionStockStatus } from '@mb/shared';
@@ -338,16 +339,9 @@ export function ProductionStockPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Production Stock</h2>
-          <p className="text-sm text-muted-foreground">
-            Central production pool — {isToday ? 'today' : formatDate(date)}. Opening, Total
-            Stock and Branch Demand count month by month from the 1st; what {prevMonth} left
-            is shown separately as {prevMonth} Balance and {prevMonth} Demand. Balance is the
-            real shelf, including {prevMonth}. Every figure is folded out of the stock ledger.
-          </p>
-        </div>
+      <PageBanner
+        title="Production Stock"
+        actions={<>
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-end">
           <div className="space-y-1">
             <label className="text-xs font-medium text-muted-foreground">Date</label>
@@ -385,7 +379,14 @@ export function ProductionStockPage() {
             </Button>
           )}
         </div>
-      </div>
+        </>}
+      />
+      <p className="max-w-4xl text-sm text-muted-foreground">
+        Central production pool — {isToday ? 'today' : formatDate(date)}. Opening, Total
+        Stock and Branch Demand count month by month from the 1st; what {prevMonth} left
+        is shown separately as {prevMonth} Balance and {prevMonth} Demand. Balance is the
+        real shelf, including {prevMonth}. Every figure is folded out of the stock ledger.
+      </p>
 
       {staleApi && (
         <div className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950/40">

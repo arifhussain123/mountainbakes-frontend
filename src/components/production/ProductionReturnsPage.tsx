@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useMemo, useState } from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
 import { RETURN_DISPOSITION_LABELS, type FilterConfig, type ProductionReturn, type ProductionReturnDisposition, type ProductionReturnStatus } from '@mb/shared';
@@ -312,13 +313,10 @@ export function ProductionReturnsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Product Returns</h2>
-          <p className="text-sm text-muted-foreground">
-            Last 30 days by default · open a return to approve it, reject it, or send it back to the branch to correct
-          </p>
-        </div>
+      <PageBanner
+        title="Product Returns"
+        note={<>Last 30 days by default · open a return to approve it, reject it, or send it back to the branch to correct</>}
+        actions={<>
         {/* Full width under the heading on a phone, where they are the things to
             tap; beside it from `sm` up. */}
         <div className="flex flex-col gap-2 sm:flex-row sm:shrink-0">
@@ -333,7 +331,8 @@ export function ProductionReturnsPage() {
             <Plus className="mr-1.5 h-4 w-4" /> Record Return
           </Button>
         </div>
-      </div>
+        </>}
+      />
 
       <MonthlyReturnsSummary
         summary={summaryQ.data}

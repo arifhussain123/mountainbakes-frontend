@@ -1,5 +1,6 @@
 ﻿'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
@@ -177,13 +178,10 @@ export function ProductsPage() {
         </TabsList>
 
         <TabsContent value="products" className="mt-4 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Products</h2>
-              <p className="text-sm text-muted-foreground">
-                {total === null ? 'Loading…' : `${total.toLocaleString()} products in catalog`}
-              </p>
-            </div>
+          <PageBanner
+            title="Products"
+            note={<>{total === null ? 'Loading…' : `${total.toLocaleString()} products in catalog`}</>}
+            actions={<>
             {/* Mobile gets this as the FAB below instead. */}
             <Button
               className="hidden md:inline-flex"
@@ -191,7 +189,8 @@ export function ProductsPage() {
             >
               + Add Product
             </Button>
-          </div>
+            </>}
+          />
 
           <GenericDataTable<Product>
             resource="products"

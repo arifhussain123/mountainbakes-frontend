@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useSettings } from '@/hooks/useSettings';
@@ -235,7 +236,7 @@ export function StatusBadge({
 // Layout
 // ---------------------------------------------------------------------------
 
-/** Page header with an optional right-hand action cluster. */
+/** Page header: the photo banner, with an optional action cluster. */
 export function FinancePageHeader({
   title,
   description,
@@ -246,13 +247,7 @@ export function FinancePageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-      <div className="min-w-0">
-        <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">{title}</h2>
-        {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
-      </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-    </div>
+    <PageBanner title={title} note={description} actions={actions} />
   );
 }
 

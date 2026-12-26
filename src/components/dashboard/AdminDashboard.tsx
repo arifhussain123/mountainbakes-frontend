@@ -1,5 +1,6 @@
 ﻿'use client';
 
+import { PageBanner, greeting, useNow } from '@/components/shared/PageBanner';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useIsFetching, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
@@ -138,7 +139,8 @@ function WhenVisible({ children, placeholder }: { children: React.ReactNode; pla
  * `admin-dash-theme` class re-points to the brand palette (globals.css).
  */
 export function AdminDashboard() {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
+  const now = useNow();
   const { format, symbol } = useMoney();
   // Business date, not the browser's calendar — the day rolls at 02:00 Karachi.
   const today = businessDateStr();
@@ -255,13 +257,14 @@ export function AdminDashboard() {
 
   return (
     <div className="admin-dash-theme print-area flex min-w-0 flex-col gap-5">
-      {/* ---------------- Heading & filters ---------------- */}
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <PageBanner
+        title={user?.displayName ? `${greeting(now)}, ${user.displayName}` : greeting(now)}
+        note={`Admin Dashboard · ${context}`}
+      />
+
+      {/* ---------------- Filters ---------------- */}
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="text-xl font-bold sm:text-2xl max-md:text-[32px] max-md:leading-[38px] max-md:font-semibold max-md:tracking-[-1px]">Admin Dashboard</h1>
-          <p className="text-sm text-muted-foreground">
-            Sales, branch, production &amp; finance summary · {context}
-          </p>
           <p className="text-xs text-muted-foreground no-print" aria-live="polite">
             {updating
               ? 'Updating…'

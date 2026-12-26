@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useEffect, useState } from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
 import { useAuth } from '@/hooks/useAuth';
@@ -141,15 +142,13 @@ export function PackingMaterialsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Packing Materials</h2>
-          <p className="text-sm text-muted-foreground">
-            {materials.length} item{materials.length === 1 ? '' : 's'} · supplied with branch demands, not sold
-          </p>
-        </div>
+      <PageBanner
+        title="Packing Materials"
+        note={<>{materials.length} item{materials.length === 1 ? '' : 's'} · supplied with branch demands, not sold</>}
+        actions={<>
         <Button onClick={() => { setEditMaterial(null); setShowForm(true); }}>+ Add Packing Material</Button>
-      </div>
+        </>}
+      />
 
       <DataTable
         columns={columns}

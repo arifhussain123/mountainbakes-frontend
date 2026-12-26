@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -225,17 +226,15 @@ export function HelpDeskPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Help Desk</h2>
-          <p className="text-sm text-muted-foreground">
-            Detected an issue with a record? Forward it to admin — it stays here until resolved.
-          </p>
-        </div>
+      <PageBanner
+        title="Help Desk"
+        note={<>Detected an issue with a record? Forward it to admin — it stays here until resolved.</>}
+        actions={<>
         <Button onClick={() => { setNewKey((k) => k + 1); setShowNew(true); }}>
           <Plus className="h-4 w-4 mr-1" /> New Query
         </Button>
-      </div>
+        </>}
+      />
 
       {loading ? (
         <p className="text-sm text-muted-foreground">Loading…</p>

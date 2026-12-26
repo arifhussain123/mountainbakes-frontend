@@ -1,5 +1,6 @@
 ﻿'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { apiCall } from '@/utils/api';
@@ -196,13 +197,13 @@ export function BranchesPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Branches</h2>
-          <p className="text-sm text-muted-foreground">{branches.length} branches</p>
-        </div>
+      <PageBanner
+        title="Branches"
+        note={<>{branches.length} branches</>}
+        actions={<>
         <Button onClick={() => { setEditBranch(null); form.reset(); setSharePct(INHERIT); setShowForm(true); }}>+ Add Branch</Button>
-      </div>
+        </>}
+      />
 
       <DataTable columns={columns} data={branches} loading={loading} searchPlaceholder="Search branches…" sortable />
 

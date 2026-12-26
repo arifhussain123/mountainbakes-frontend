@@ -1,5 +1,6 @@
 ﻿'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useMemo, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { apiCall } from '@/utils/api';
@@ -230,15 +231,13 @@ export function UsersPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Users</h2>
-          <p className="text-sm text-muted-foreground">
-            {total === null ? 'Loading…' : `${total.toLocaleString()} total users`}
-          </p>
-        </div>
+      <PageBanner
+        title="Users"
+        note={<>{total === null ? 'Loading…' : `${total.toLocaleString()} total users`}</>}
+        actions={<>
         <Button onClick={() => setShowForm(true)}>+ Add User</Button>
-      </div>
+        </>}
+      />
 
       <Tabs defaultValue="all">
         <TabsList>

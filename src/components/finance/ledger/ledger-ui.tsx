@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import type { ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
 import {
@@ -90,21 +91,11 @@ export function LedgerHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div className="min-w-0 space-y-1">
-        <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xl font-bold tracking-tight sm:text-2xl max-md:text-[28px] max-md:leading-[34px] max-md:font-semibold max-md:tracking-[-0.8px]">
-          <span>
-            {title}
-            {year !== null && <span className="text-primary"> — {year}</span>}
-          </span>
-          <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold tracking-normal text-muted-foreground">
-            Read-only
-          </span>
-        </h2>
-        <p className="text-sm text-pretty text-muted-foreground">{description}</p>
-      </div>
-      {actions && <div className="no-print flex flex-wrap items-center gap-2">{actions}</div>}
-    </div>
+    <PageBanner
+      title={<>{title}{year !== null && <span className="text-primary"> — {year}</span>}</>}
+      note={<>{description} <span className="font-semibold">Read-only.</span></>}
+      actions={actions}
+    />
   );
 }
 

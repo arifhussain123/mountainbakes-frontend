@@ -1,5 +1,10 @@
 'use client';
 
+import Link from 'next/link';
+import { Boxes, ClipboardList } from 'lucide-react';
+import { BANNER_MAIN_BUTTON, BANNER_WHITE_BUTTON, PageBanner, greeting, useNow } from '@/components/shared/PageBanner';
+import { buttonVariants } from '@/components/ui/button';
+import { ROUTES } from '@/utils/routes';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { parseISO, format } from 'date-fns';
 import dynamic from 'next/dynamic';
@@ -220,7 +225,8 @@ function Recent({ rows }: { rows: ProductionWeek['recent'] }) {
  * keeps a single Login History card of its own at the foot of the page.
  */
 export function ProductionDashboard({ embedded = false }: { embedded?: boolean } = {}) {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
+  const now = useNow();
   const qc = useQueryClient();
   const [branchId, setBranchId] = useBranchParam();
   const [period, setPeriod] = useState<ProductionPeriod>('week');
@@ -325,6 +331,20 @@ export function ProductionDashboard({ embedded = false }: { embedded?: boolean }
     // `mb-font`: on a phone the redesign's Urbanist replaces this page's own
     // Plus Jakarta (globals.css). Desktop keeps Jakarta.
     <div className={cn(jakarta.variable, 'mb-font min-w-0 space-y-4 font-sans')}>
+      <PageBanner
+        title={user?.displayName ? `${greeting(now)}, ${user.displayName}` : greeting(now)}
+        note={data ? `Production Dashboard · ${scope}: ${fmt(demand)} units requested ${per.name}` : 'Production Dashboard'}
+        actions={
+          <>
+            <Link href={ROUTES.PRODUCTION_ORDERS} className={cn(buttonVariants(), BANNER_MAIN_BUTTON)}>
+              <ClipboardList aria-hidden /> Orders
+            </Link>
+            <Link href={ROUTES.PRODUCTION_STOCK} className={cn(buttonVariants({ variant: 'outline' }), BANNER_WHITE_BUTTON)}>
+              <Boxes aria-hidden /> Production stock
+            </Link>
+          </>
+        }
+      />
       {/* Live indicator, branch in view, period switch, refresh */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="mr-auto flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
