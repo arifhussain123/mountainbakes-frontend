@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useMemo, useState } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -126,15 +127,10 @@ export function ProductionReturnStockPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold">Return Stock</h2>
-          <p className="max-w-2xl text-sm text-muted-foreground">
-            Every item branches have returned. Return Stock is kept separate: it is not added to
-            the Production Stock balance and not added back to branch stock.
-          </p>
-        </div>
-        <div className="flex items-end gap-2">
+      <PageBanner
+        title="Return Stock"
+        note="Every item branches have returned. Kept separate: not added to the Production Stock balance or back to branch stock."
+        actions={<>
           <div className="space-y-1">
             <label className="text-xs text-muted-foreground">Day</label>
             <Input type="date" value={date} max={today} className="h-9"
@@ -143,8 +139,8 @@ export function ProductionReturnStockPage() {
           {!isToday && (
             <Button variant="outline" className="h-9" onClick={() => setDate(today)}>Back to today</Button>
           )}
-        </div>
-      </div>
+        </>}
+      />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <StatCard

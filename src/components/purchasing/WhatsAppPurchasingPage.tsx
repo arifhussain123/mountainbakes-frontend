@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useMemo, useState } from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
 import {
@@ -204,13 +205,10 @@ export function WhatsAppPurchasingPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">WhatsApp Purchasing</h2>
-          <p className="text-sm text-muted-foreground">
-            Demands to suppliers over the Production WhatsApp number — quotations, bills, delivery, goods receipt and payment
-          </p>
-        </div>
+      <PageBanner
+        title="WhatsApp Purchasing"
+        note={<>Demands to suppliers over the Production WhatsApp number — quotations, bills, delivery, goods receipt and payment</>}
+        actions={<>
         <div className="flex gap-2">
           <Button variant="outline" className="h-11 sm:h-9" onClick={refreshAll} aria-label="Refresh" disabled={demandsQ.isFetching}>
             <RefreshCw className={cn('h-4 w-4', demandsQ.isFetching && 'animate-spin')} />
@@ -225,7 +223,8 @@ export function WhatsAppPurchasingPage() {
             <Plus className="mr-1.5 h-4 w-4" /> New Demand
           </Button>
         </div>
-      </div>
+        </>}
+      />
 
       <ConnectionPanel status={statusQ.data} isLoading={statusQ.isLoading} isError={statusQ.isError} onRetry={() => void statusQ.refetch()} />
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { usePriceHistory } from '@/lib/queries';import { exportPriceHistory, formatBusinessDate } from '@/utils/productPrice';
@@ -95,11 +96,10 @@ export function PriceHistoryPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Price History</h2>
-          <p className="text-sm text-muted-foreground">Every price change, permanently recorded. Read-only — cannot be edited or deleted.</p>
-        </div>
+      <PageBanner
+        title="Price History"
+        note={<>Every price change, permanently recorded. Read-only — cannot be edited or deleted.</>}
+        actions={<>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => handleExport('excel')} disabled={exporting || !rows.length}>
             <FileSpreadsheet className="mr-1.5 h-4 w-4" /> Excel
@@ -108,7 +108,8 @@ export function PriceHistoryPage() {
             <FileText className="mr-1.5 h-4 w-4" /> CSV
           </Button>
         </div>
-      </div>
+        </>}
+      />
       <DataTable
         columns={columns}
         data={rows}

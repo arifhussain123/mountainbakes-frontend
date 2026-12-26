@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useMemo, useState } from 'react';
 import {
   formatDistanceKm,
@@ -130,6 +131,7 @@ export function BranchLocationsPage() {
 
   return (
     <div className="space-y-4 p-4 md:p-6">
+      <PageBanner />
       {/* Geofencing off globally is the single most important thing to say on this
           screen: every location below is configured but inert until it is on. */}
       {data && !data.geofencingEnabled && (

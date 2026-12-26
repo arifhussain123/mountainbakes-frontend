@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useState } from 'react';
 import type { LoginSession } from '@mb/shared';
 import { useAuth } from '@/hooks/useAuth';
@@ -51,13 +52,13 @@ export function SecurityPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-xl font-semibold">Security</h1>
-        <p className="text-sm text-muted-foreground">
+      <PageBanner
+        title="Security"
+        note={<>
           Who is signed in, from where, and on what. Locations are resolved from the sign-in
           IP address and are approximate.
-        </p>
-      </div>
+        </>}
+      />
 
       <Tabs defaultValue="active">
         <TabsList>

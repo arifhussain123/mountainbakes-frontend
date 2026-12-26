@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useMemo, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useBranches } from '@/lib/queries';
@@ -89,15 +90,13 @@ export function CustomersPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Customers</h2>
-          <p className="text-sm text-muted-foreground">
-            {total === null ? 'Loading…' : `${total.toLocaleString()} ${total === 1 ? 'customer' : 'customers'}`}
-          </p>
-        </div>
+      <PageBanner
+        title="Customers"
+        note={<>{total === null ? 'Loading…' : `${total.toLocaleString()} ${total === 1 ? 'customer' : 'customers'}`}</>}
+        actions={<>
         <Button onClick={() => { setEditCustomer(null); setShowForm(true); }}>+ Add Customer</Button>
-      </div>
+        </>}
+      />
 
       <GenericDataTable<Customer>
         resource="customers"

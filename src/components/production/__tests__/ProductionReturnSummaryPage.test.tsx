@@ -14,7 +14,7 @@ import { ProductionReturnSummaryPage } from '../ProductionReturnSummaryPage';
 vi.mock('@/lib/queries', () => ({ useProductionReturnMonthSummary: vi.fn() }));
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ token: 't' }) }));
 const push = vi.fn();
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }), usePathname: () => '/production-returns/summary' }));
 const useMonth = vi.mocked(useProductionReturnMonthSummary);
 
 const NOW = new Date('2026-10-18T10:00:00+05:00');

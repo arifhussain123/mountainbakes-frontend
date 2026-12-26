@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useEffect, useMemo, useState } from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
 import {
@@ -199,18 +200,18 @@ export function BranchCashTransfersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Cash Transfer Details</h2>
-          <p className="text-sm text-muted-foreground">
-            Cash, Easypaisa and bank money this branch handed to the company · last 90 days ·
-            {' '}Finance approves each transfer and posts the receipt
-          </p>
-        </div>
+      <PageBanner
+        title="Cash Transfer Details"
+        note={<>
+          Cash, Easypaisa and bank money this branch handed to the company · last 90 days ·
+          {' '}Finance approves each transfer and posts the receipt
+        </>}
+        actions={<>
         <Button onClick={openDeposit}>
           <Plus className="mr-1.5 h-4 w-4" /> Cash Deposit
         </Button>
-      </div>
+        </>}
+      />
 
       <MonthlyCashTransferSummary
         summary={summaryQ.data}

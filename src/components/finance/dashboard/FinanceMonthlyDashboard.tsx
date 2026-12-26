@@ -173,7 +173,7 @@ export function FinanceMonthlyDashboard() {
       {/* ---------------- Header & filters ---------------- */}
       {/* Phone (light): `mb-ink mb-inset` turn the full-bleed band into the
           redesign's deep-indigo rounded panel inside the page gutter. */}
-      <div className="mb-ink mb-inset -mx-4 -mt-4 flex flex-wrap items-end justify-end gap-x-7 gap-y-4 bg-fin-ink px-4 py-4 text-fin-ink-foreground sm:-mx-6 sm:-mt-6 sm:px-6 print:mx-0 print:mt-0">
+      <div className="mb-ink mb-inset flex flex-wrap items-end justify-end gap-x-7 gap-y-4 rounded-2xl bg-fin-ink px-4 py-4 text-fin-ink-foreground sm:px-6">
         <div className="flex w-full flex-wrap items-end justify-end gap-3 print:hidden">
           <label className={labelCls}>
             MONTH

@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { apiCall } from '@/utils/api';
@@ -472,14 +473,10 @@ export function SupportCenterPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Support Center</h2>
-          <p className="text-sm text-muted-foreground">
-            Queries raised from branches, production and Finance — all of them land here.
-          </p>
-        </div>
-      </div>
+      <PageBanner
+        title="Support Center"
+        note={<>Queries raised from branches, production and Finance — all of them land here.</>}
+      />
 
       {/* §5's Source filter.
           

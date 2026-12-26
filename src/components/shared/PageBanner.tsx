@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { isBranchRole } from '@mb/shared';
-import { useAuth } from '@/hooks/useAuth';
+import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { getPageTitle } from '@/utils/pageTitles';
 
 const PHOTOS = ['cake', 'bread', 'patties', 'cream-rolls', 'biscuits', 'pastry', 'gulab-jamun', 'sandwich'];
 
@@ -42,18 +42,28 @@ export function useNow(): Date {
 export const BANNER_WHITE_BUTTON =
   'h-10 rounded-xl border-transparent bg-white px-4 font-semibold text-black shadow-sm hover:bg-white/90 hover:text-black dark:border-transparent dark:bg-white dark:text-black dark:hover:bg-white/90';
 
+/**
+ * The buttons' corner. Secondary buttons turn white with black text wherever
+ * they come from; a cluster that also carries text or fields (a date picker, a
+ * total) gets a solid panel, so it reads over any photo.
+ */
+const ACTIONS = cn(
+  'no-print flex min-w-0 flex-wrap items-end gap-2.5 empty:hidden @4xl:max-w-[58%] @4xl:justify-end',
+  '[&_[data-variant=outline]]:border-transparent [&_[data-variant=outline]]:bg-white [&_[data-variant=outline]]:text-black [&_[data-variant=outline]]:shadow-sm',
+  'has-[p,label,input,select,[aria-live]]:rounded-xl has-[p,label,input,select,[aria-live]]:border has-[p,label,input,select,[aria-live]]:bg-card has-[p,label,input,select,[aria-live]]:p-2.5',
+  'has-[p,label,input,select,[aria-live]]:[&_[data-variant=outline]]:border-border',
+);
+
 /** The banner's main button. */
 export const BANNER_MAIN_BUTTON = 'h-10 rounded-xl px-4 font-semibold shadow-sm';
 
 /**
- * The top of a Branch page (Figma "Page banner"): the date, the page's heading,
+ * The top of a page, for every login (Figma "Page banner"): the date, the page's heading,
  * one line of news and its main buttons, over a bakery photo that is different
  * each time a page opens.
  *
  * Sized by its own width, not the window's, because the side menu opens and
  * closes: photo on top when narrow, photo on the right when wide.
- *
- * Admin and Production share some of these pages; they get a plain heading.
  */
 export function PageBanner({
   title,
@@ -61,27 +71,16 @@ export function PageBanner({
   actions,
   className,
 }: {
-  title: ReactNode;
+  /** The page's name in the menu when left out. */
+  title?: ReactNode;
   note?: ReactNode;
   actions?: ReactNode;
   className?: string;
 }) {
-  const { user } = useAuth();
   const now = useNow();
+  const name = getPageTitle(usePathname() ?? '');
   const [photo] = useState(nextPhoto);
   const [loaded, setLoaded] = useState(false);
-
-  if (user && !isBranchRole(user.role)) {
-    return (
-      <div className={cn('flex flex-wrap items-center justify-between gap-3', className)}>
-        <div className="min-w-0">
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">{title}</h2>
-          {note && <div className="text-sm text-muted-foreground">{note}</div>}
-        </div>
-        {actions && <div className="no-print flex flex-wrap items-center gap-2 [&_[data-variant=outline]]:border-border">{actions}</div>}
-      </div>
-    );
-  }
 
   return (
     <section className={cn('@container relative overflow-hidden rounded-2xl border bg-accent', className)}>
@@ -91,6 +90,10 @@ export function PageBanner({
         src={photo}
         alt=""
         decoding="async"
+        // A photo already in the browser's cache can finish before onLoad is listened to.
+        ref={(img) => {
+          if (img?.complete && img.naturalWidth > 0) setLoaded(true);
+        }}
         onLoad={() => setLoaded(true)}
         className={cn(
           'pointer-events-none absolute top-0 right-0 h-36 w-full object-cover transition-opacity duration-500 select-none print:hidden',
@@ -107,10 +110,10 @@ export function PageBanner({
             <span aria-hidden className="size-1.5 rounded-full bg-primary" />
             {bannerClock(now)}
           </p>
-          <h2 className="mt-2.5 text-[28px] leading-9 font-bold tracking-[-0.02em] text-balance break-words">{title}</h2>
+          <h2 className="mt-2.5 text-[28px] leading-9 font-bold tracking-[-0.02em] text-balance break-words">{title ?? name}</h2>
           {note && <div className="mt-1 text-sm text-muted-foreground">{note}</div>}
         </div>
-        {actions && <div className="no-print flex flex-wrap items-center gap-2.5">{actions}</div>}
+        {actions && <div className={ACTIONS}>{actions}</div>}
       </div>
     </section>
   );

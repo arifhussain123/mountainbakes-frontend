@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -193,13 +194,7 @@ export function StorePage({
   const name = getPageTitle(usePathname());
   return (
     <div className="flex min-w-0 flex-col gap-4 store:gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="store-title text-2xl font-extrabold leading-tight tracking-tight sm:text-[28px]">{title ?? name}</h1>
-          <p className="mt-1 max-w-[75ch] text-[15px] text-muted-foreground">{subtitle}</p>
-        </div>
-        {actions && me.data?.can[needs] ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
-      </div>
+      <PageBanner title={<span className="store-title">{title ?? name}</span>} note={subtitle} actions={me.data?.can[needs] ? actions : null} />
       {me.isLoading ? (
         <div className="grid gap-3">
           <Skeleton className="h-24 w-full rounded-2xl" />

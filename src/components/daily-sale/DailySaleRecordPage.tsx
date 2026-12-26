@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useMemo, useState } from 'react';
 import type { ColumnDef } from '@tanstack/react-table';
 import {
@@ -216,17 +217,13 @@ export function DailySaleRecordPage({ admin = false }: { admin?: boolean }) {
   return (
     <div className="space-y-6">
       {/* ── Heading + the one action that starts the day ── */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">
-            {admin ? 'Daily Sale Records' : `${user?.branchName || 'Branch'} — Daily Sale Record`}
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            The day&apos;s takings against what was physically counted. Sales and expenses are
-            never changed by this screen.
-          </p>
-        </div>
-
+      <PageBanner
+        title={<>{admin ? 'Daily Sale Records' : `${user?.branchName || 'Branch'} — Daily Sale Record`}</>}
+        note={<>
+          The day&apos;s takings against what was physically counted. Sales and expenses are
+          never changed by this screen.
+        </>}
+        actions={<>
         <div className="flex flex-wrap items-center gap-2">
           {admin && (
             <Button variant="outline" size="sm" className="h-9" onClick={() => setLocksOpen(true)}>
@@ -263,7 +260,8 @@ export function DailySaleRecordPage({ admin = false }: { admin?: boolean }) {
             <Plus className="mr-1.5 h-4 w-4" /> Manual Feed
           </Button>
         </div>
-      </div>
+        </>}
+      />
 
       {/* ── Summary cards (§18) ── */}
       <DailySaleSummaryCards summary={summary} isLoading={isLoading} symbol={symbol} />

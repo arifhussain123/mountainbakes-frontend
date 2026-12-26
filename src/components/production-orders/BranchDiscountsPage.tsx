@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useEffect, useMemo, useState } from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { BranchDiscount, BranchDiscountStatus, FilterConfig } from '@mb/shared';
@@ -277,15 +278,13 @@ export function BranchDiscountsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Discounts</h2>
-          <p className="text-sm text-muted-foreground">
-            Money this branch has claimed back against a demand · last 90 days ·
-            {' '}change or withdraw a claim until production reviews it
-          </p>
-        </div>
-      </div>
+      <PageBanner
+        title="Discounts"
+        note={<>
+          Money this branch has claimed back against a demand · last 90 days ·
+          {' '}change or withdraw a claim until production reviews it
+        </>}
+      />
 
       <MonthlyDiscountSummary
         summary={summaryQ.data}

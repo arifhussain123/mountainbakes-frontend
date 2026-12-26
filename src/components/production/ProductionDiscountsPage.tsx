@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useMemo, useState } from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { BranchDiscount, BranchDiscountStatus, FilterConfig } from '@mb/shared';
@@ -291,12 +292,10 @@ export function ProductionDiscountsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Discounts</h2>
-        <p className="text-sm text-muted-foreground">
-          Last 30 days by default · open a claim to approve it, reject it, or send it back to the branch to correct
-        </p>
-      </div>
+      <PageBanner
+        title="Discounts"
+        note={<>Last 30 days by default · open a claim to approve it, reject it, or send it back to the branch to correct</>}
+      />
 
       <MonthlyDiscountSummary
         summary={summaryQ.data}

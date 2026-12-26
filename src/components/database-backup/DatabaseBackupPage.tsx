@@ -1,5 +1,6 @@
 'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useState } from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
 import { toast } from 'sonner';
@@ -183,14 +184,13 @@ export function DatabaseBackupPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">Database Backup</h1>
-          <p className="text-sm text-muted-foreground">
-            PostgreSQL dumps of the production database, encrypted in S3
-            {status ? ` at s3://${status.storage.bucket}/${status.storage.prefix}/ (${status.schedule.timezone})` : ''}. Only a verified backup counts.
-          </p>
-        </div>
+      <PageBanner
+        title="Database Backup"
+        note={<>
+          PostgreSQL dumps of the production database, encrypted in S3
+          {status ? ` at s3://${status.storage.bucket}/${status.storage.prefix}/ (${status.schedule.timezone})` : ''}. Only a verified backup counts.
+        </>}
+        actions={<>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => void manualRefresh()} disabled={refreshing}>
             <RefreshCw className={cn('h-4 w-4 mr-1', refreshing && 'animate-spin')} /> Refresh
@@ -199,7 +199,8 @@ export function DatabaseBackupPage() {
             <HardDriveDownload className="h-4 w-4 mr-1" /> Create backup
           </Button>
         </div>
-      </div>
+        </>}
+      />
 
       {notConfigured && (
         <Card className="border-amber-300">

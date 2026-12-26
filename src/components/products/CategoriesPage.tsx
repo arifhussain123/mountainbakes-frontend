@@ -1,5 +1,6 @@
 ﻿'use client';
 
+import { PageBanner } from '@/components/shared/PageBanner';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
@@ -61,10 +62,10 @@ export function CategoriesPage() {
 
   return (
     <div className="space-y-6 max-w-xl">
-      <div>
-        <h2 className="text-2xl leading-8 font-semibold tracking-[-0.02em]">Categories</h2>
-        <p className="text-sm text-muted-foreground">Manage product categories</p>
-      </div>
+      <PageBanner
+        title="Categories"
+        note={<>Manage product categories</>}
+      />
 
       {/* Add new */}
       <div className="flex gap-2">
