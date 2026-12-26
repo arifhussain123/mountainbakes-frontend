@@ -457,6 +457,59 @@ export function useBranchSales(token: string, range: { from: string; to: string 
   });
 }
 
+/** The most rows the server's database layer returns to one read. */
+const ORDERS_PER_READ = 1000;
+
+/**
+ * Every order of one business day of the caller's branch, for the sales-by-hour
+ * graph: the only figure on the dashboard the API has no total for. Read on
+ * from the oldest order until a short answer comes back, because one read stops
+ * at `ORDERS_PER_READ` without saying so.
+ */
+export function useDayOrders(token: string, date: string | null, live: boolean) {
+  return useQuery({
+    queryKey: [...qk.dataResource('orders'), 'day', date],
+    queryFn: async ({ signal }) => {
+      const { fromISO, toISO } = businessDayBounds(date!);
+      const seen = new Map<string, Order>();
+      let to = toISO;
+      for (;;) {
+        const { orders } = await apiCall<{ orders: Order[] }>(
+          `/api/orders?from=${encodeURIComponent(fromISO)}&to=${encodeURIComponent(to)}`,
+          { signal },
+          token,
+        );
+        const before = seen.size;
+        for (const o of orders) seen.set(o.id, o);
+        if (orders.length < ORDERS_PER_READ || seen.size === before) break;
+        to = orders[orders.length - 1]!.createdAt;
+      }
+      // Only what the graph reads: a day of whole orders is a lot to keep.
+      return [...seen.values()].map(({ createdAt, status, paymentMethod, grandTotal }) => ({ createdAt, status, paymentMethod, grandTotal }));
+    },
+    enabled: !!token && !!date,
+    staleTime: live ? LIVE_STALE_TIME : 5 * 60_000,
+  });
+}
+
+/** The caller's branch expenses from a business date on, summed in the database by day and category. */
+export function useExpensesByDay(token: string, from: string) {
+  const params = new URLSearchParams({ metrics: 'sum:amount', groupBy: 'businessDate,category', 'businessDate.gte': from });
+  const query = params.toString();
+  return useQuery({
+    queryKey: qk.dataAggregate('expenses', query),
+    queryFn: ({ signal }) => apiCall<AggregateResponse>(`/api/data/expenses/aggregate?${query}`, { signal }, token),
+    select: (r) =>
+      r.rows.map((row) => ({
+        date: String(row.group?.businessDate ?? '').slice(0, 10),
+        category: String(row.group?.category ?? ''),
+        amount: Number(row.values['sum:amount'] ?? 0) || 0,
+      })),
+    enabled: !!token,
+    staleTime: LIVE_STALE_TIME,
+  });
+}
+
 /**
  * Daily Sales analytics for the dashboard card.
  *
