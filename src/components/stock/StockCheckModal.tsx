@@ -168,7 +168,8 @@ export function StockCheckModal({
       <DialogContent className="flex flex-col md:max-w-3xl">
         <DialogHeader>
           <DialogTitle>Stock Check</DialogTitle>
-          <DialogDescription>
+          {/* Phones: not shown, so the list starts higher; still read out by screen readers. */}
+          <DialogDescription className="max-md:sr-only">
             {branchName ? `${branchName} · ` : ''}
             {businessDateStr()} · count what is on the shelf, then Verify. Only stock held today is
             listed. Nothing on this screen is saved — it only compares your count against the balance.
