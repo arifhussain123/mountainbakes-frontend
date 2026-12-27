@@ -22,7 +22,6 @@ import { KeyFigures, Panel, SectionError, Segmented, type KeyFigure } from './br
 import { Ring } from './branch-v2/charts';
 import { SalesSection } from './branch-v2/SalesSection';
 import { StockSection } from './branch-v2/StockSection';
-import { LatestNotes } from './branch-v2/SidePanels';
 import { PERIODS, PERIOD_LABEL, dayLabel, pctText, share, type DashboardPeriod } from './branch-v2/model';
 import { readSettings, withSpan, type GraphSettings } from './branch-v2/graph-model';
 
@@ -43,8 +42,6 @@ import { readSettings, withSpan, type GraphSettings } from './branch-v2/graph-mo
  *   /api/orders?from&to           sale times, for the graph by hour
  *   /api/data/expenses/aggregate  expenses by day and category
  *   /api/stock/history            today's stock statement, seven-day table
- *
- * and the product balances and notifications in their panels.
  *
  * The period and the graph's "Show" setting are one choice, so the graphs and
  * the key figures always speak of the same days. Stock is always today: what is
@@ -110,17 +107,6 @@ export function BranchDashboard() {
   // refresh, the heading says when they were fetched.
   const showingCache = !!summary && (!online || summaryQ.isError);
 
-  const ordersPanel = (
-    <OrdersPanel
-      summary={summary}
-      note={periodLabel}
-      loading={summaryLoading}
-      failed={summaryFailed}
-      stale={summaryStale}
-      money={money}
-    />
-  );
-
   return (
     <div className="mx-auto flex max-w-[1400px] flex-col gap-4 tabular-nums">
       <PageBanner
@@ -173,10 +159,14 @@ export function BranchDashboard() {
 
       <SalesSection token={token} today={today} now={now} settings={graph} onSettings={changeGraph} money={money} />
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        {ordersPanel}
-        <LatestNotes />
-      </div>
+      <OrdersPanel
+        summary={summary}
+        note={periodLabel}
+        loading={summaryLoading}
+        failed={summaryFailed}
+        stale={summaryStale}
+        money={money}
+      />
 
       <StockSection token={token} branchId={branchId} today={today} money={money} />
 
