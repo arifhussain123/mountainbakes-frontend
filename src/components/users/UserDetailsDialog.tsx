@@ -7,6 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { userStatusLabel } from '@/lib/auth/accountStatus';
 import { Badge } from '@/components/ui/badge';
 
 function fmt(iso?: string | null): string {
@@ -50,8 +51,8 @@ export function UserDetailsDialog({
             <p className="font-medium">{user.displayName}</p>
             <p className="text-xs text-muted-foreground">{user.email}</p>
           </div>
-          <Badge variant={user.status === 'active' ? 'default' : 'secondary'} className="capitalize">
-            {user.status}
+          <Badge variant={user.status === 'active' ? 'default' : 'secondary'} >
+            {userStatusLabel(user.status)}
           </Badge>
         </div>
 

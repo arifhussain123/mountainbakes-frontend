@@ -1187,13 +1187,13 @@ export function AssignDialog({ ticket, onClose, onDone }: { ticket: FinanceTicke
 
   useEffect(() => {
     let cancelled = false;
-    apiCall<{ users: { id: string; name?: string; email: string; role: string; active?: boolean }[] }>('/api/users', {}, token)
+    apiCall<{ users: { id: string; displayName?: string | null; email: string; role: string }[] }>('/api/users?status=active', {}, token)
       .then((res) => {
         if (cancelled) return;
         setAdmins(
           (res.users ?? [])
-            .filter((u) => financeHelpDeskCan(u.role, 'respond') && u.active !== false)
-            .map((u) => ({ id: u.id, label: u.name || u.email })),
+            .filter((u) => financeHelpDeskCan(u.role, 'respond'))
+            .map((u) => ({ id: u.id, label: u.displayName || u.email })),
         );
       })
       .catch(() => {
@@ -1232,6 +1232,12 @@ export function AssignDialog({ ticket, onClose, onDone }: { ticket: FinanceTicke
           <Label htmlFor="as-admin">Assigned admin</Label>
           <select id="as-admin" value={assignedTo} onChange={(e) => setAssignedTo(e.target.value)} disabled={loading} className={selectClass}>
             <option value="">Unassigned</option>
+            {/* Still named while it is theirs, but not a choice any more. */}
+            {!loading && ticket.assignedTo && !admins.some((a) => a.id === ticket.assignedTo) && (
+              <option value={ticket.assignedTo} disabled>
+                {ticket.assignedToName ?? 'Former admin'} (deactivated)
+              </option>
+            )}
             {admins.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.label}

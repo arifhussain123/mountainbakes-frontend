@@ -13,13 +13,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ForgotPasswordDialog } from '@/components/auth/ForgotPasswordDialog';
+import { DeactivatedNotice } from '@/components/auth/DeactivatedNotice';
+import { ACCOUNT_INACTIVE, clearDeactivatedNotice, hasDeactivatedNotice } from '@/lib/auth/accountStatus';
 import { loginFailureReason, recordFailedLogin } from '@/lib/loginHistory';
 import { toast } from 'sonner';
 import { Eye, EyeOff, Loader2, Mail, Lock, AlertCircle, ShieldCheck } from 'lucide-react';
 
 const ERROR_MESSAGES: Record<string, string> = {
   invalid_credentials: 'Invalid email or password.',
-  account_inactive: 'This account has been deactivated. Contact your administrator.',
   rate_limited: 'Too many attempts. Please wait a few minutes and try again.',
   auth_not_configured: 'Sign-in is not available right now. Please contact your administrator.',
 };
@@ -31,6 +32,10 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  // Signed out because the account was deactivated, or refused here for it.
+  // Read lazily, never during the static prerender: RouteGuard shows its loader
+  // until the session has been read, so this first renders in the browser.
+  const [deactivated, setDeactivated] = useState(() => typeof window !== 'undefined' && hasDeactivatedNotice());
   const [showForgot, setShowForgot] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
 
@@ -50,6 +55,8 @@ export default function LoginPage() {
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setError('');
+    setDeactivated(false);
+    clearDeactivatedNotice();
 
     // Signing in is the one thing the app genuinely cannot do offline: only
     // the API can issue a session, and no cached anything substitutes for one.
@@ -103,7 +110,8 @@ export default function LoginPage() {
       const message = unreachable
         ? 'Could not reach the server. Check your connection and try again.'
         : ERROR_MESSAGES[code];
-      setError(message || msg || 'Login failed. Please try again.');
+      if (code === ACCOUNT_INACTIVE) setDeactivated(true);
+      else setError(message || msg || 'Login failed. Please try again.');
 
       // Tell the API a sign-in was refused, so Admin → Security can show it.
       //
@@ -141,6 +149,8 @@ export default function LoginPage() {
             Sign in to your {APP_NAME} account
           </p>
         </div>
+
+        {deactivated && <DeactivatedNotice />}
 
         {/* Error banner */}
         {error && (
