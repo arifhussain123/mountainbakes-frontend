@@ -1,15 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signIn, signOut, setRememberMe as persistRememberMeChoice } from '@/lib/auth/session';
 import { canAccessFinance } from '@/utils/roleHome';
 import { apiCall } from '@/utils/api';
 import { loginFailureReason, recordFailedLogin } from '@/lib/loginHistory';
-import { COMPANY_NAME } from '@/utils/constants';
-import { IMAGES } from '@/utils/images';
 import { ROUTES } from '@/utils/routes';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -159,26 +156,8 @@ export default function FinanceLoginPage() {
   }
 
   return (
-    <div className="mx-4 w-full max-w-[420px]">
-      <div className="mb-8 flex flex-col items-center gap-3 lg:hidden">
-        <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-primary shadow-lg">
-          <Image
-            src={IMAGES.logo}
-            alt={`${COMPANY_NAME} logo`}
-            width={56}
-            height={56}
-            className="h-full w-full object-contain"
-            priority
-            unoptimized
-          />
-        </div>
-        <div className="text-center">
-          <h1 className="text-xl font-bold text-foreground">{COMPANY_NAME}</h1>
-          <p className="text-sm text-muted-foreground">Finance Ledger</p>
-        </div>
-      </div>
-
-      <div className="overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xl">
+    <>
+      <div className="overflow-hidden rounded-3xl bg-card shadow-2xl">
         <div className="h-1 w-full bg-gradient-to-r from-emerald-500 via-emerald-400/70 to-emerald-300/30" />
 
         <div className="px-8 pt-8 pb-9">
@@ -203,7 +182,7 @@ export default function FinanceLoginPage() {
 
           <form onSubmit={handleCredentials} className="space-y-5">
             <div className="space-y-1.5">
-              <Label htmlFor="userId" className="text-sm font-medium">
+              <Label htmlFor="userId" className="text-sm font-semibold">
                 Finance User ID
               </Label>
               <div className="relative">
@@ -221,14 +200,14 @@ export default function FinanceLoginPage() {
                   autoFocus
                   autoCapitalize="none"
                   spellCheck={false}
-                  className="h-11 pl-10"
+                  className="h-12 rounded-xl pl-11 font-medium not-dark:border-[#a9bebb]!"
                   disabled={loading}
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="password" className="text-sm font-medium">
+              <Label htmlFor="password" className="text-sm font-semibold">
                 Password
               </Label>
               <div className="relative">
@@ -244,7 +223,7 @@ export default function FinanceLoginPage() {
                   }}
                   required
                   autoComplete="current-password"
-                  className="h-11 pr-10 pl-10"
+                  className="h-12 rounded-xl pr-11 pl-11 font-medium not-dark:border-[#a9bebb]!"
                   disabled={loading}
                 />
                 <button
@@ -259,18 +238,18 @@ export default function FinanceLoginPage() {
               </div>
             </div>
 
-            <label className="-my-2 flex cursor-pointer items-center gap-2 py-2 text-sm text-muted-foreground">
+            <label className="flex w-fit cursor-pointer items-center gap-2.5 py-1 text-sm font-medium text-muted-foreground">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="h-4 w-4 rounded border-input accent-primary"
+                className="size-[18px] cursor-pointer rounded border-border accent-primary"
                 disabled={loading}
               />
               Keep me signed in on this device
             </label>
 
-            <Button type="submit" size="lg" className="h-11 w-full" disabled={loading}>
+            <Button type="submit" className="h-12 w-full rounded-xl [background-image:none]! text-base font-bold shadow-none!" disabled={loading}>
               {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
               {loading ? 'Signing in…' : 'Sign in'}
             </Button>
@@ -288,9 +267,9 @@ export default function FinanceLoginPage() {
         </div>
       </div>
 
-      <p className="mt-5 text-center text-xs text-muted-foreground">
+      <p className="mt-4 text-center text-xs text-[#e4f1ef]">
         Access is restricted to Finance and Super Admin accounts.
       </p>
-    </div>
+    </>
   );
 }
