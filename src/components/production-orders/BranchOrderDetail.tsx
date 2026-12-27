@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { type Attachment, type BranchProductionOrder, rateOf } from '@mb/shared';
 import { liveItems, livePackingItems } from '@/utils/demandLines';
-import { formatCurrency as money } from '@/utils/currency';
+import { CURRENCY_SYMBOL, formatCurrency as money } from '@/utils/currency';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,6 +35,31 @@ function StatusPill({ status }: { status: string }) {
     </span>
   );
 }
+
+/** A column heading with a shorter word on phones, where six columns share the width. */
+function ShortHead({ full, short }: { full: string; short: string }) {
+  return (
+    <>
+      <span className="md:hidden">{short}</span>
+      <span className="max-md:hidden">{full}</span>
+    </>
+  );
+}
+
+/** Rupees in a table row. Phones drop the "Rs." so the figure fits its column. */
+function RowMoney({ value }: { value: number }) {
+  const full = money(value);
+  return (
+    <>
+      <span className="whitespace-nowrap md:hidden">{full.replace(`${CURRENCY_SYMBOL} `, '')}</span>
+      <span className="max-md:hidden">{full}</span>
+    </>
+  );
+}
+
+/** Phones: smaller type and tighter cells, so every column shows without a sideways scroll. */
+const PHONE_TABLE =
+  'w-full text-sm max-md:text-xs max-md:[&_th]:text-[11px] max-md:[&_:is(th,td)]:px-0.5 max-md:[&_:is(th,td):first-child]:pl-2 max-md:[&_:is(th,td):last-child]:pr-2';
 
 function digits(raw: string): string {
   return raw.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
@@ -302,7 +327,7 @@ export function BranchOrderDetail({
                   */}
                 {awaitingVerification ? (
                 <div className="overflow-x-auto rounded-lg border">
-                  <table className="w-full text-sm">
+                  <table className={PHONE_TABLE}>
                     <thead data-table-head className="text-left text-xs">
                       <tr>
                         {/* Every figure is centred under its heading, in both
@@ -312,8 +337,8 @@ export function BranchOrderDetail({
                             product name stays left. */}
                         <th className="px-3 py-2 font-medium">Product</th>
                         <th className="px-3 py-2 text-right font-medium">Rate</th>
-                        <th className="px-3 py-2 text-center font-medium">Requested</th>
-                        <th className="px-3 py-2 text-center font-medium">Approved</th>
+                        <th className="px-3 py-2 text-center font-medium"><ShortHead full="Requested" short="Request" /></th>
+                        <th className="px-3 py-2 text-center font-medium"><ShortHead full="Approved" short="Approve" /></th>
                         {awaitingVerification ? (
                           <th className="px-3 py-2 text-center font-medium">Verified Qty</th>
                         ) : (
@@ -346,7 +371,7 @@ export function BranchOrderDetail({
                                 badge is what tells the counter that this one was
                                 made to order rather than picked off the shelf. */}
                             {it.isSpecial && (
-                              <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-primary">
+                              <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-primary max-md:mt-0.5 max-md:ml-0 max-md:block max-md:w-fit">
                                 Special
                               </span>
                             )}
@@ -360,7 +385,7 @@ export function BranchOrderDetail({
                                 said once, in words, under the table. */}
                             {(() => {
                               const { rate } = rateFor(it);
-                              return rate === null ? '—' : money(rate);
+                              return rate === null ? '—' : <RowMoney value={rate} />;
                             })()}
                           </td>
                           <td className="px-3 py-2 text-center tabular-nums">{it.qty}</td>
@@ -377,7 +402,7 @@ export function BranchOrderDetail({
                                 onChange={(e) =>
                                   setVerifiedQtys((p) => ({ ...p, [it.productId]: digits(e.target.value) }))
                                 }
-                                className="mx-auto h-8 w-20 text-center tabular-nums"
+                                className="mx-auto h-8 w-20 text-center tabular-nums max-md:h-10 max-md:w-12 max-md:rounded-xl max-md:px-1"
                               />
                             </td>
                           ) : (
@@ -397,7 +422,7 @@ export function BranchOrderDetail({
                               const { rate } = rateFor(it);
                               return rate === null
                                 ? <span className="text-muted-foreground">—</span>
-                                : money(rate * qty);
+                                : <RowMoney value={rate * qty} />;
                             })()}
                           </td>
                         </tr>
@@ -443,7 +468,7 @@ export function BranchOrderDetail({
                         <tr>
                           <td className="px-3 py-2">
                             Total
-                            <span className="ml-2 text-xs font-normal text-muted-foreground">
+                            <span className="ml-2 text-xs font-normal text-muted-foreground max-md:ml-0 max-md:block">
                               {totals.products} product{totals.products === 1 ? '' : 's'}
                             </span>
                           </td>
@@ -613,13 +638,13 @@ export function BranchOrderDetail({
                 <div>
                   <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Packing Materials</h4>
                   <div className="overflow-x-auto rounded-lg border">
-                    <table className="w-full text-sm">
+                    <table className={PHONE_TABLE}>
                       <thead data-table-head className="text-left text-xs">
                         <tr>
                           {/* Same centring as the products table above. */}
                           <th className="px-3 py-2 font-medium">Material</th>
-                          <th className="px-3 py-2 text-center font-medium">Requested</th>
-                          <th className="px-3 py-2 text-center font-medium">Approved</th>
+                          <th className="px-3 py-2 text-center font-medium"><ShortHead full="Requested" short="Request" /></th>
+                          <th className="px-3 py-2 text-center font-medium"><ShortHead full="Approved" short="Approve" /></th>
                         </tr>
                       </thead>
                       <tbody>
