@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DEFAULT_GRAPH, beforeSoFar, changeText, expenseGroups, historyStart, hourPoints, hourSlot, hourTotals, mondayOf, monthCalendar,
-  monthPoints, readSettings, salesAndExpenses, salesUntil, spanStart, squares, sumOf, sumOfDays, topPoint, weekPoints, withSpan,
+  DEFAULT_GRAPH, beforeSoFar, changeText, expenseGroups, historyStart, hourPoints, hourSlot, hourTotals, mondayOf,
+  monthPoints, readSettings, salesAndExpenses, salesUntil, spanStart, squares, sumOf, topPoint, weekPoints, withSpan,
 } from './graph-model';
 
 const at = (karachi: string) => new Date(`${karachi}+05:00`).toISOString();
@@ -79,17 +79,6 @@ describe('sales by day', () => {
   it('reads back far enough for every graph, over a new year too', () => {
     expect(historyStart('2027-01-01')).toBe('2026-12-01');
     expect(mondayOf('2027-01-01') >= historyStart('2027-01-01')).toBe(true);
-  });
-
-  it('lays the month out from Sunday, with days to come empty', () => {
-    const c = monthCalendar(days, '2026-12-30');
-    expect(c.blanks).toBe(2);
-    expect(c.cells).toHaveLength(31);
-    expect(c.cells[0]).toMatchObject({ day: 1, sales: 100, level: 4 });
-    expect(c.cells[21]!.level).toBe(0);
-    expect(c.cells[1]!.level).toBeNull();
-    expect(c.cells[30]!.sales).toBeNull();
-    expect(sumOfDays(days, '2026-12-30')).toBe(245);
   });
 });
 

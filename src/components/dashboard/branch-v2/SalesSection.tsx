@@ -32,7 +32,7 @@ import {
   type GraphSettings,
 } from './graph-model';
 import { SalesGraphPanel, type GraphStat } from './SalesGraphPanel';
-import { BestSellers, ExpenseHalfRing, LowStock, MonthCalendar, PaymentSquares, SalesAndExpenses } from './GraphCards';
+import { BestSellers, ExpenseHalfRing, PaymentSquares, SalesAndExpenses } from './GraphCards';
 
 const TOP_LIMIT = 5;
 
@@ -151,9 +151,8 @@ export function SalesSection({
         }
       />
 
-      {!(daysQ.isError && !daysQ.data) && (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <MonthCalendar days={days} today={today} money={money} loading={daysQ.isPending} />
+      <div className="grid gap-4 lg:grid-cols-2">
+        {!(daysQ.isError && !daysQ.data) && (
           <SalesAndExpenses
             days={days}
             expenses={expenses}
@@ -164,27 +163,24 @@ export function SalesSection({
             retrying={expensesQ.isFetching}
             onRetry={() => expensesQ.refetch()}
           />
-        </div>
-      )}
-
-      {!(windowQ.isError && !windowQ.data) && (
-        <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-          <PaymentSquares methods={windowQ.data?.paymentMethods ?? []} note={label} money={money} loading={windowQ.isPending} />
-          <ExpenseHalfRing
-            groups={expenseGroups(expenses, from)}
-            sales={total ?? 0}
-            note={label}
-            money={money}
-            loading={windowQ.isPending || expensesQ.isPending}
-            failed={expensesQ.isError && !expensesQ.data}
-            retrying={expensesQ.isFetching}
-            onRetry={() => expensesQ.refetch()}
-          />
-          <BestSellers products={windowQ.data?.topProducts ?? []} note={label} money={money} loading={windowQ.isPending} className="lg:max-xl:col-span-2" />
-        </div>
-      )}
-
-      <LowStock token={token} />
+        )}
+        {!(windowQ.isError && !windowQ.data) && (
+          <>
+            <PaymentSquares methods={windowQ.data?.paymentMethods ?? []} note={label} money={money} loading={windowQ.isPending} />
+            <ExpenseHalfRing
+              groups={expenseGroups(expenses, from)}
+              sales={total ?? 0}
+              note={label}
+              money={money}
+              loading={windowQ.isPending || expensesQ.isPending}
+              failed={expensesQ.isError && !expensesQ.data}
+              retrying={expensesQ.isFetching}
+              onRetry={() => expensesQ.refetch()}
+            />
+            <BestSellers products={windowQ.data?.topProducts ?? []} note={label} money={money} loading={windowQ.isPending} />
+          </>
+        )}
+      </div>
     </>
   );
 }

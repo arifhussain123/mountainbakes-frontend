@@ -1,107 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
-import { LOW_STOCK_THRESHOLD, type SalesAnalyticsPaymentMethod, type SalesAnalyticsProduct } from '@mb/shared';
+import { type SalesAnalyticsPaymentMethod, type SalesAnalyticsProduct } from '@mb/shared';
 
 import { Skeleton } from '@/components/ui/skeleton';
-import { useStockRows } from '@/lib/queries';
 import { PAYMENT_METHOD_LABELS } from '@/utils/constants';
-import { ROUTES } from '@/utils/routes';
 import { cn } from '@/lib/utils';
 
 import { Panel, PanelEmpty, SectionError, Swatch } from './parts';
-import { barPct, compactShort, dayLabel, pctText, share } from './model';
-import { monthCalendar, salesAndExpenses, squares, sumOfDays, type DaySales, type ExpenseLine } from './graph-model';
+import { barPct, compactShort, pctText, share } from './model';
+import { salesAndExpenses, squares, type DaySales, type ExpenseLine } from './graph-model';
 
 /** Figma page "New Graphs" (2026-12-27), rows 2 to 4. */
-
-/** Light to dark; in dark mode dark to light, so "more" always stands out from the card. */
-const STEPS = [
-  'bg-[#e4f1ef] text-[#11211f] dark:bg-[#17322f] dark:text-[#e9f3f1]',
-  'bg-[#b9deda] text-[#11211f] dark:bg-[#1d4a46] dark:text-[#e9f3f1]',
-  'bg-[#84c4bd] text-[#11211f] dark:bg-[#1f6963] dark:text-white',
-  'bg-[#2f8a83] text-white dark:bg-[#4fada5] dark:text-[#081110]',
-  'bg-[#0b5d5a] text-white dark:bg-[#a3d3cd] dark:text-[#081110]',
-] as const;
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const monthName = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
-
-/** The month as a calendar: the darker the day, the more it sold. */
-export function MonthCalendar({ days, today, money, loading }: { days: DaySales[]; today: string; money: (n: number) => string; loading: boolean }) {
-  const [picked, setPicked] = useState<string | null>(null);
-  const c = monthCalendar(days, today);
-  const sold = c.cells.filter((d) => (d.sales ?? 0) > 0);
-  const best = sold.reduce<(typeof sold)[number] | null>((b, d) => (d.sales! > (b?.sales ?? 0) ? d : b), null);
-  const shown = c.cells.find((d) => d.date === picked) ?? best;
-
-  return (
-    <Panel
-      title={`${monthName(today)}, day by day`}
-      note={loading ? 'Loading' : `${money(sumOfDays(days, today))} in ${sold.length} ${sold.length === 1 ? 'day' : 'days'}`}
-    >
-      {loading ? (
-        <Skeleton className="h-[290px] w-full" />
-      ) : (
-        <>
-          <div aria-hidden className="grid grid-cols-7 gap-1 pb-1 text-center text-[11px] text-muted-foreground">
-            {WEEKDAYS.map((d) => <span key={d}>{d}</span>)}
-          </div>
-          <div className="grid grid-cols-7 gap-1">
-            {Array.from({ length: c.blanks }, (_, i) => <span key={`b${i}`} />)}
-            {c.cells.map((d) =>
-              d.sales === null ? (
-                <span key={d.date} aria-hidden className="grid h-11 place-items-center rounded-lg border border-dashed text-xs text-muted-foreground">
-                  {d.day}
-                </span>
-              ) : (
-                <button
-                  key={d.date}
-                  type="button"
-                  aria-label={`${dayLabel(d.date)}, ${d.sales > 0 ? money(d.sales) : 'no sales'}${d.date === today ? ', today' : ''}`}
-                  onMouseEnter={() => setPicked(d.date)}
-                  onMouseLeave={() => setPicked(null)}
-                  onFocus={() => setPicked(d.date)}
-                  onBlur={() => setPicked(null)}
-                  onClick={() => setPicked(d.date)}
-                  className={cn(
-                    'flex h-11 flex-col items-center justify-center rounded-lg text-xs leading-4 font-semibold tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    d.level === null ? 'border bg-card text-muted-foreground' : STEPS[d.level],
-                    d.date === today && 'shadow-[inset_0_0_0_3px_#d8b26a]',
-                  )}
-                >
-                  {d.day}
-                  {d.sales > 0 && <span className="text-[10px] leading-3 font-normal max-sm:hidden">{compactShort(d.sales)}</span>}
-                </button>
-              ),
-            )}
-          </div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <p aria-live="polite" className="min-h-4">
-              {shown ? (
-                <>
-                  {picked ? '' : 'Best day: '}
-                  <span className="font-medium text-foreground">{dayLabel(shown.date)}</span> · {shown.sales ? money(shown.sales) : 'no sales'}
-                </>
-              ) : (
-                'No sales yet this month.'
-              )}
-            </p>
-            {sold.length > 1 && (
-              <p className="flex items-center gap-1.5 tabular-nums">
-                {compactShort(c.low)}
-                <span aria-hidden className="flex gap-0.5">
-                  {STEPS.map((s) => <span key={s} className={cn('h-2.5 w-4 rounded-[3px]', s)} />)}
-                </span>
-                {compactShort(c.high)}
-              </p>
-            )}
-          </div>
-        </>
-      )}
-    </Panel>
-  );
-}
 
 /** Seven days: sales up from the line, expenses down, both on one scale. */
 export function SalesAndExpenses({
@@ -328,54 +238,6 @@ export function BestSellers({ products, note, money, loading, className }: { pro
                 <div className={cn('absolute top-0 size-3 rounded-full', i === 0 ? 'bg-chart-1' : 'bg-chart-3')} style={{ left: `calc((100% - 12px) * ${barPct(p.sales, max) / 100})` }} />
               </div>
               <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">{p.qty.toLocaleString()} sold</p>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Panel>
-  );
-}
-
-const LOW_SHOWN = 8;
-
-/**
- * Products under the limit the server itself warns at (`LOW_STOCK_THRESHOLD`),
- * fewest first. A product the shop neither held nor received today is not low.
- */
-export function LowStock({ token }: { token: string }) {
-  const q = useStockRows(token);
-  const low = (q.data ?? [])
-    .filter((r) => r.isActive && (r.opening > 0 || r.newQty > 0 || r.balance > 0) && r.balance < LOW_STOCK_THRESHOLD)
-    .sort((a, b) => a.balance - b.balance);
-
-  if (q.isError && !q.data) return <SectionError what="stock" onRetry={() => q.refetch()} retrying={q.isFetching} />;
-  return (
-    <Panel
-      title="Low stock"
-      note={q.isPending ? 'Pieces left today' : low.length === 0 ? `Every product has ${LOW_STOCK_THRESHOLD} or more left` : `${low.length} ${low.length === 1 ? 'product has' : 'products have'} fewer than ${LOW_STOCK_THRESHOLD} left`}
-      aside={
-        <Link href={ROUTES.BRANCH_STOCK} className="rounded text-[13px] font-semibold text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-md:py-2">
-          {low.length > LOW_SHOWN ? `All ${low.length}` : 'All stock'}
-        </Link>
-      }
-      bodyClassName={!q.isPending && low.length === 0 ? 'p-0 pb-4' : undefined}
-    >
-      {q.isPending ? (
-        <Skeleton className="h-16 w-full" />
-      ) : (
-        <ul className="grid gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-4">
-          {low.slice(0, LOW_SHOWN).map((r) => (
-            <li key={r.productId} className="min-w-0">
-              <div className="flex items-baseline justify-between gap-3 text-[13px]">
-                <span className="min-w-0 truncate font-medium" title={r.productName}>{r.productName}</span>
-                <span className="shrink-0 font-semibold tabular-nums">{r.balance <= 0 ? 'None left' : `${r.balance.toLocaleString()} left`}</span>
-              </div>
-              <div aria-hidden className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-muted">
-                <div className={cn('h-full rounded-full', r.balance <= LOW_STOCK_THRESHOLD / 2 ? 'bg-[#b98a2f]' : 'bg-chart-3')} style={{ width: `${barPct(r.balance, LOW_STOCK_THRESHOLD)}%` }} />
-              </div>
-              <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                {(LOW_STOCK_THRESHOLD - Math.max(0, r.balance)).toLocaleString()} below the limit of {LOW_STOCK_THRESHOLD}
-              </p>
             </li>
           ))}
         </ul>

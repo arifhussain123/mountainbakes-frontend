@@ -220,42 +220,6 @@ export function changeText(now: number, before: number, than: string): string | 
   return `${Math.abs(pct).toFixed(1)}% ${pct > 0 ? 'more' : 'less'} than ${than}`;
 }
 
-export interface CalendarDay {
-  date: string;
-  day: number;
-  /** Null for a day still to come. */
-  sales: number | null;
-  /** 0 to 4, light to dark. Null when nothing sold. */
-  level: number | null;
-}
-
-/** The month as a calendar starting on Sunday. `blanks` empty cells come before day 1. */
-export function monthCalendar(days: readonly DaySales[], today: string): { blanks: number; cells: CalendarDay[]; low: number; high: number } {
-  const m = byDate(days);
-  const [y, mo] = today.split('-').map(Number) as [number, number];
-  const length = new Date(Date.UTC(y, mo, 0)).getUTCDate();
-  const cells = Array.from({ length }, (_, i) => {
-    const date = `${today.slice(0, 7)}-${String(i + 1).padStart(2, '0')}`;
-    return { date, day: i + 1, sales: date <= today ? m.get(date) ?? 0 : null };
-  });
-  const sold = cells.flatMap((c) => (c.sales && c.sales > 0 ? [c.sales] : []));
-  const low = sold.length ? Math.min(...sold) : 0;
-  const high = sold.length ? Math.max(...sold) : 0;
-  return {
-    blanks: new Date(Date.UTC(y, mo - 1, 1)).getUTCDay(),
-    low,
-    high,
-    cells: cells.map((c) => ({
-      ...c,
-      level: !c.sales || c.sales <= 0 ? null : high === low ? 4 : Math.min(4, Math.floor(((c.sales - low) / (high - low)) * 5)),
-    })),
-  };
-}
-
-/** This month's sales up to today. */
-export const sumOfDays = (days: readonly DaySales[], today: string) =>
-  days.reduce((n, d) => n + (d.date.slice(0, 7) === today.slice(0, 7) && d.date <= today ? d.sales : 0), 0);
-
 export interface ExpenseLine {
   date: string;
   category: string;
