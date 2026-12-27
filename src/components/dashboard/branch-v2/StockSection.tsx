@@ -11,7 +11,7 @@ import { addDays } from '../daily-sales/ranges';
 import { logger } from '@/utils/logger';
 import { cn } from '@/lib/utils';
 
-import { KeyFigures, Panel, PanelEmpty, SectionError, SectionHeading, TEAL_FILL } from './parts';
+import { KeyFigures, Panel, PanelEmpty, SectionError, TEAL_FILL } from './parts';
 import { barPct, compact, fullDate, shortDate, weekday } from './model';
 
 /** The history table always reads a week — this is a dashboard card, not a report. */
@@ -35,11 +35,14 @@ export function StockSection({
   token,
   branchId,
   today,
+  beside,
   money,
 }: {
   token: string;
   branchId: string | null;
   today: string;
+  /** The card that shares the first row with today's stock figures. */
+  beside: React.ReactNode;
   money: (n: number) => string;
 }) {
   const dayQ = useBranchStockDay(token, { date: today, branchId });
@@ -55,48 +58,54 @@ export function StockSection({
 
   const row = dayQ.data?.row ?? null;
   const loading = dayQ.isPending;
+  const failed = dayQ.isError && !row;
 
   return (
     <>
-      <SectionHeading title="Stock" note={`Valued at current prices · ${fullDate(today)}`} />
+      <div className="grid gap-4 lg:grid-cols-2">
+        {beside}
+        <Panel title="Stock" note={`Valued at current prices · ${fullDate(today)}`} className="flex flex-col" bodyClassName="flex flex-1 flex-col">
+          {failed ? (
+            <SectionError what="today's stock" onRetry={() => dayQ.refetch()} retrying={dayQ.isFetching} />
+          ) : (
+            <KeyFigures
+              plain
+              label="Stock figures, today"
+              loading={loading}
+              className="flex-1 grid-cols-2 shadow-none sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2"
+              items={[
+                { label: 'Carried in', value: money(row?.openingAmount ?? 0), note: row ? `${qty(row.openingQty)} items` : undefined },
+                { label: 'New stock', value: money(row?.newAmount ?? 0), note: row ? `${qty(row.newQty)} items` : undefined },
+                { label: 'Sold', value: money(row?.soldAmount ?? 0), note: row ? `${qty(row.soldQty)} items` : undefined },
+                {
+                  label: 'Left now',
+                  value: money(row?.balanceAmount ?? 0),
+                  note: row ? `${qty(row.balanceQty)} items · ${qty(endDifference(row).qty)} difference` : undefined,
+                  valueClassName: 'text-primary',
+                },
+              ]}
+            />
+          )}
+        </Panel>
+      </div>
 
-      {dayQ.isError && !row ? (
-        <SectionError what="today's stock" onRetry={() => dayQ.refetch()} retrying={dayQ.isFetching} />
-      ) : (
-        <>
-          <KeyFigures
-            plain
-            label="Stock figures, today"
-            loading={loading}
-            items={[
-              { label: 'Carried in', value: money(row?.openingAmount ?? 0), note: row ? `${qty(row.openingQty)} items` : undefined },
-              { label: 'New stock', value: money(row?.newAmount ?? 0), note: row ? `${qty(row.newQty)} items` : undefined },
-              { label: 'Sold', value: money(row?.soldAmount ?? 0), note: row ? `${qty(row.soldQty)} items` : undefined },
-              {
-                label: 'Left now',
-                value: money(row?.balanceAmount ?? 0),
-                note: row ? `${qty(row.balanceQty)} items · ${qty(endDifference(row).qty)} difference` : undefined,
-                valueClassName: 'text-primary',
-              },
-            ]}
-          />
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Panel title="Stock detail" note="Today, line by line" bodyClassName="pt-2">
-              {loading || !row ? (
-                <div className="space-y-2 py-2">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Skeleton key={i} className="h-8 w-full" />
-                  ))}
-                </div>
-              ) : (
-                <StockLedger row={row} reconciliation={dayQ.data?.reconciliation ?? null} money={money} />
-              )}
-            </Panel>
-            <Panel title="Stock in and out" note="Number of items, today" className="flex flex-col" bodyClassName="flex-1">
-              {loading || !row ? <Skeleton className="h-[240px] w-full" /> : <StockFlow row={row} />}
-            </Panel>
-          </div>
-        </>
+      {!failed && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Panel title="Stock detail" note="Today, line by line" bodyClassName="pt-2">
+            {loading || !row ? (
+              <div className="space-y-2 py-2">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Skeleton key={i} className="h-8 w-full" />
+                ))}
+              </div>
+            ) : (
+              <StockLedger row={row} reconciliation={dayQ.data?.reconciliation ?? null} money={money} />
+            )}
+          </Panel>
+          <Panel title="Stock in and out" note="Number of items, today" className="flex flex-col" bodyClassName="flex-1">
+            {loading || !row ? <Skeleton className="h-[240px] w-full" /> : <StockFlow row={row} />}
+          </Panel>
+        </div>
       )}
 
       <Panel
