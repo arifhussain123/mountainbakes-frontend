@@ -482,7 +482,7 @@ export function FinanceHelpDeskPage({
   const filterOptions = useMemo(
     () => ({
       branchId: branches.map((b) => ({ value: b.id, label: b.name })),
-      raisedBy: users.map((u) => ({ value: u.id, label: u.name || u.email })),
+      raisedBy: users.map((u) => ({ value: u.id, label: u.displayName || u.email })),
     }),
     [branches, users],
   );

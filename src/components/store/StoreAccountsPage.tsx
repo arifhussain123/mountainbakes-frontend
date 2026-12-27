@@ -87,7 +87,7 @@ export function StoreAccountsPage() {
                   <div className="truncate font-semibold">{a.displayName}</div>
                   <div className="truncate text-xs text-muted-foreground">{a.userCode ?? '—'} · {a.email}{a.username ? ` · @${a.username}` : ''}</div>
                 </div>
-                <Pill tone={a.status === 'active' ? 'green' : 'muted'}>{a.status === 'active' ? 'Active' : a.status === 'suspended' ? 'Suspended' : 'Inactive'}</Pill>
+                <Pill tone={a.status === 'active' ? 'green' : 'muted'}>{a.status === 'active' ? 'Active' : 'Deactivated'}</Pill>
               </div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 <Fact k="Store ID" v={session.me.data?.store.storeCode ?? '—'} />

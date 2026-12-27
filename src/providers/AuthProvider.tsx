@@ -171,8 +171,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
 
     // …then keep in sync (sign-in, sign-out, token refresh).
-    const unsubscribe = onAuthStateChange((_event, session) => {
+    const unsubscribe = onAuthStateChange((event, session) => {
       applySession(session);
+      // Ended by the API (deactivated, signed out elsewhere) as well as by
+      // logout() below: the next person on this device must not be shown it.
+      if (event === 'SIGNED_OUT') queryClient.clear();
       setLoading(false);
     });
 
@@ -181,7 +184,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       window.clearTimeout(stalled);
       unsubscribe();
     };
-  }, []);
+  }, [queryClient]);
 
   /**
    * Turn a held identity back into a real session the moment the network is back.

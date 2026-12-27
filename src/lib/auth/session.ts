@@ -1,5 +1,7 @@
 import type { UserRole } from '@mb/shared';
 import { API_URL } from '@/lib/api/client';
+import { ACCOUNT_INACTIVE, clearDeactivatedNotice, noteDeactivated } from '@/lib/auth/accountStatus';
+import { forgetIdentity } from '@/lib/offline/lastSession';
 import { isStandalone } from '@/utils/pwa';
 
 /**
@@ -207,6 +209,7 @@ export async function signIn(identifier: string, password: string): Promise<Auth
   if (!res.ok) throw await refusal(res, 'Login failed. Please try again.');
   const session = toSession(await res.json());
   writeStored(session);
+  clearDeactivatedNotice();
   emit('SIGNED_IN', session);
   return session;
 }
@@ -226,6 +229,25 @@ export async function signOut(): Promise<void> {
       // on its own when its refresh token is never used again.
     }
   }
+  clearStored();
+  emit('SIGNED_OUT', null);
+}
+
+/**
+ * The API said this account is deactivated: drop everything that lets this
+ * browser act as it, and leave the reason for the login screen.
+ *
+ * The held identity goes too, and BEFORE the app is told — it is what would
+ * otherwise reopen the screens with no connection. The API is not told: it has
+ * already ended the session, and would refuse the call.
+ *
+ * Entries still on a form are not saved anywhere and nothing else on the device
+ * is deleted (the web app queues no offline writes; it refuses them).
+ */
+export function endDeactivatedSession(): void {
+  if (!readStored()) return; // already done, by another request refused at the same time
+  noteDeactivated();
+  forgetIdentity();
   clearStored();
   emit('SIGNED_OUT', null);
 }
@@ -282,6 +304,10 @@ export function refreshSession(): Promise<RefreshOutcome> {
       return { session, rejected: false };
     }
     if (res.status === 401 || res.status === 403) {
+      if ((await refusal(res, '')).code === ACCOUNT_INACTIVE) {
+        endDeactivatedSession();
+        return { session: null, rejected: true };
+      }
       clearStored();
       emit('SIGNED_OUT', null);
       return { session: null, rejected: true };

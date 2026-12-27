@@ -27,6 +27,7 @@ import { encodeGeoPosition, GEO_POSITION_HEADER } from '@mb/shared';
 // every `navigator` access behind a typeof check, so it survives the static
 // prerender where this file is also evaluated.
 import { getLastPosition } from '@/lib/geo/position';
+import { isAccountInactive } from '@/lib/auth/accountStatus';
 
 const EXPLICIT_API_URL = (process.env.NEXT_PUBLIC_API_URL || '').trim();
 
@@ -176,6 +177,22 @@ export function endDeadSession(): void {
 }
 
 /**
+ * The API refused a request because the account is deactivated.
+ *
+ * Unlike a 401 there is nothing to renew or retry, and unlike endDeadSession it
+ * does not wait for a connection: the API has answered, so this is certain.
+ */
+async function leaveDeactivatedAccount(): Promise<void> {
+  if (typeof window === 'undefined') return;
+  const { endDeactivatedSession, hasStoredSession } = await import('@/lib/auth/session');
+  if (!hasStoredSession()) return;
+  endDeactivatedSession();
+  // A hard navigation, as in endDeadSession: it drops every screen and cached
+  // figure built on the account.
+  window.location.replace('/login');
+}
+
+/**
  * Attach the freshest known device position, when there is one.
  *
  * A header set in ONE place rather than a `geo` field threaded through every
@@ -312,6 +329,8 @@ async function request<T>(
       }
     }
 
+    if (response.status === 403 && token && isAccountInactive(details)) await leaveDeactivatedAccount();
+
     // Log the full URL, not just the path: a 404 caused by the wrong base URL is
     // indistinguishable from a genuinely missing route unless the origin is visible.
     console.error(
@@ -429,6 +448,7 @@ async function uploadRequest<T>(
   }
 
   const { message, details } = errorFromBody(raw, status);
+  if (status === 403 && token && isAccountInactive(details)) await leaveDeactivatedAccount();
   console.error(`[api] POST ${API_URL}${endpoint} → ${status}`, message);
   throw new ApiError(message, status, details);
 }

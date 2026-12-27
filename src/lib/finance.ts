@@ -1069,8 +1069,9 @@ export function useFinanceTicketStats() {
 }
 
 /**
- * The people a query can be filtered by — everyone who may raise one, plus the
- * admins who answer. Admin-only in practice (the filter is not offered to a
+ * The people a query can be filtered by — every ACTIVE account that may raise
+ * one, plus the admins who answer. A deactivated person's queries stay in the
+ * list under their name; only the choice goes. Admin-only in practice (the filter is not offered to a
  * raiser, whose queue is already their own), cached for the session.
  */
 export function useFinanceHelpDeskUsers(enabled: boolean) {
@@ -1080,8 +1081,8 @@ export function useFinanceHelpDeskUsers(enabled: boolean) {
     enabled: Boolean(token) && enabled,
     staleTime: 5 * 60_000,
     queryFn: async () =>
-      (await apiCall<{ users: { id: string; name?: string; email: string; role: string }[] }>(
-        '/api/users',
+      (await apiCall<{ users: { id: string; displayName?: string | null; email: string; role: string }[] }>(
+        '/api/users?status=active',
         {},
         token,
       )).users ?? [],

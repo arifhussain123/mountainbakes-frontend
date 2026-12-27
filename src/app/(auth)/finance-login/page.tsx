@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { signIn, signOut, setRememberMe as persistRememberMeChoice } from '@/lib/auth/session';
 import { canAccessFinance } from '@/utils/roleHome';
 import { apiCall } from '@/utils/api';
+import { DEACTIVATED_MESSAGE, DEACTIVATED_TITLE } from '@/lib/auth/accountStatus';
 import { loginFailureReason, recordFailedLogin } from '@/lib/loginHistory';
 import { ROUTES } from '@/utils/routes';
 import { Button } from '@/components/ui/button';
@@ -37,7 +38,7 @@ import { AlertCircle, ArrowLeft, Eye, EyeOff, IdCard, Loader2, Lock, ShieldCheck
 
 const ERROR_MESSAGES: Record<string, string> = {
   invalid_credentials: 'Incorrect User ID or password.',
-  account_inactive: 'This account has been deactivated. Contact your Finance Admin.',
+  account_inactive: `${DEACTIVATED_TITLE}. ${DEACTIVATED_MESSAGE}`,
   rate_limited: 'Too many attempts. Please wait a few minutes and try again.',
   auth_not_configured: 'Sign-in is not available right now. Please contact your administrator.',
 };

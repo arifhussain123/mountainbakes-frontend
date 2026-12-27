@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { apiCall } from '@/utils/api';
 import { useBranches } from '@/lib/queries';
+import { userStatusLabel } from '@/lib/auth/accountStatus';
 import { GenericDataTable } from '@/components/data-engine';
 import { useInvalidateResource } from '@/lib/data-engine/useResource';
 import { Button } from '@/components/ui/button';
@@ -58,7 +59,7 @@ const ROLE_COLORS: Record<UserRole, string> = {
 };
 
 export function UsersPage() {
-  const { token } = useAuth();
+  const { token, user: me } = useAuth();
   const invalidate = useInvalidateResource();
   const branchesQ = useBranches(token);
   const branches = useMemo(() => branchesQ.data ?? [], [branchesQ.data]);
@@ -95,8 +96,7 @@ export function UsersPage() {
         placement: 'bar',
         options: [
           { value: 'active', label: 'Active' },
-          { value: 'inactive', label: 'Inactive' },
-          { value: 'suspended', label: 'Suspended' },
+          { value: 'inactive', label: 'Deactivated' },
         ],
       },
       { key: 'branchId', label: 'Branch', type: 'select', placeholder: 'All Branches' },
@@ -120,7 +120,7 @@ export function UsersPage() {
   }
 
   async function handleDeactivate(id: string, name: string) {
-    if (!confirm(`Deactivate ${name}?`)) return;
+    if (!confirm(`Deactivate ${name}? They are signed out on every device and can no longer sign in. Records they created are kept.`)) return;
     try {
       await apiCall(`/api/users/${id}`, { method: 'DELETE' }, token);
       toast.success(`${name} deactivated`);
@@ -152,8 +152,9 @@ export function UsersPage() {
   }
 
   const columns = [
+    col.accessor('userCode', { header: 'User ID', enableSorting: false, cell: (info) => <span className="font-mono text-xs whitespace-nowrap">{info.getValue() || '—'}</span> }),
     col.accessor('displayName', {
-      header: 'User',
+      header: 'Employee',
       meta: { mobile: 'title' },
       cell: (info) => (
         <div>
@@ -178,8 +179,8 @@ export function UsersPage() {
       header: 'Status',
       meta: { mobile: 'badge' },
       cell: (info) => (
-        <Badge variant={info.getValue() === 'active' ? 'default' : 'secondary'} className="capitalize">
-          {info.getValue()}
+        <Badge variant={info.getValue() === 'active' ? 'default' : 'secondary'}>
+          {userStatusLabel(info.getValue())}
         </Badge>
       ),
     }),
@@ -189,6 +190,17 @@ export function UsersPage() {
       cell: ({ row }) => {
         const u = row.original;
         return (
+          <div className="flex items-center gap-1">
+          {u.status === 'active' ? (
+            // Your own account cannot be deactivated; the API refuses it too.
+            <Button size="sm" variant="outline" className="text-destructive" disabled={u.id === me?.uid} onClick={() => handleDeactivate(u.id, u.displayName)}>
+              <UserX className="h-4 w-4" /> Deactivate
+            </Button>
+          ) : (
+            <Button size="sm" variant="outline" onClick={() => handleActivate(u.id, u.displayName)}>
+              <UserCheck className="h-4 w-4" /> Activate
+            </Button>
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger
               aria-label="User actions"
@@ -206,15 +218,6 @@ export function UsersPage() {
               <DropdownMenuItem onClick={() => { setSelectedUser(u); setDialog('email'); }}>
                 <Mail className="h-4 w-4" /> Change Email Address
               </DropdownMenuItem>
-              {u.status === 'active' ? (
-                <DropdownMenuItem onClick={() => handleDeactivate(u.id, u.displayName)}>
-                  <UserX className="h-4 w-4" /> Deactivate
-                </DropdownMenuItem>
-              ) : (
-                <DropdownMenuItem onClick={() => handleActivate(u.id, u.displayName)}>
-                  <UserCheck className="h-4 w-4" /> Activate
-                </DropdownMenuItem>
-              )}
               <DropdownMenuItem onClick={() => { setSelectedUser(u); setDialog('details'); }}>
                 <Eye className="h-4 w-4" /> View Details
               </DropdownMenuItem>
@@ -224,6 +227,7 @@ export function UsersPage() {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+          </div>
         );
       },
     }),

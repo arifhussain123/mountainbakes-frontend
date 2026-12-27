@@ -26,8 +26,7 @@ const ROLE_ITEMS = [
 ];
 const STATUS_ITEMS = [
   { value: 'active', label: 'Active' },
-  { value: 'inactive', label: 'Inactive' },
-  { value: 'suspended', label: 'Suspended' },
+  { value: 'inactive', label: 'Deactivated' },
 ];
 
 export function EditUserDialog({
@@ -51,7 +50,7 @@ export function EditUserDialog({
   const [phone, setPhone] = useState(user?.phone ?? '');
   const [role, setRole] = useState<UserRole>(user?.role ?? 'branch_manager');
   const [branchId, setBranchId] = useState<string | null>(user?.branchId ?? null);
-  const [status, setStatus] = useState<UserStatus>(user?.status ?? 'active');
+  const [status, setStatus] = useState<UserStatus>(!user || user.status === 'active' ? 'active' : 'inactive');
   const [submitting, setSubmitting] = useState(false);
 
   if (!user) return null;
