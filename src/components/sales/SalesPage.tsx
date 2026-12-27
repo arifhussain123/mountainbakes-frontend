@@ -813,21 +813,37 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
               </div>
 
               {/* Items — five columns cannot hold their shape inside a sheet on a
-                  360px screen, so each line becomes its own small block. */}
-              <ul className="divide-y rounded-lg border md:hidden">
-                {viewOrder.items.map((it, idx) => (
-                  <li key={idx} className="space-y-1 p-3">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <span className="min-w-0 font-medium">{it.productName}</span>
-                      <span className="shrink-0 font-semibold tabular-nums">{cur}{it.lineTotal.toLocaleString()}</span>
-                    </div>
-                    <p className="text-xs text-muted-foreground tabular-nums">
-                      {it.qty} × {cur}{it.unitPrice.toLocaleString()}
-                      {it.discount ? ` · discount -${cur}${it.discount.toLocaleString()}` : ''}
-                    </p>
-                  </li>
-                ))}
-              </ul>
+                  360px screen, so a phone gets four compact ones, with any
+                  discount under the product name. */}
+              <div className="overflow-hidden rounded-lg border md:hidden">
+                <table aria-label="Sale items" className="w-full border-collapse text-[13px] leading-[17px]">
+                  <thead data-table-head className="text-left text-[11px] leading-[14px]">
+                    <tr>
+                      <th scope="col" className="px-2 py-1.5 font-semibold">Product</th>
+                      <th scope="col" className="px-1.5 py-1.5 text-right font-semibold">Qty</th>
+                      <th scope="col" className="px-1.5 py-1.5 text-right font-semibold">Rate</th>
+                      <th scope="col" className="px-2 py-1.5 text-right font-semibold">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {viewOrder.items.map((it, idx) => (
+                      <tr key={idx} className="border-t align-top">
+                        <td className="px-2 py-1.5 [overflow-wrap:anywhere]">
+                          {it.productName}
+                          {it.discount ? (
+                            <span className="block text-[11px] leading-[15px] text-muted-foreground tabular-nums">
+                              Discount -{cur}{it.discount.toLocaleString()}
+                            </span>
+                          ) : null}
+                        </td>
+                        <td className="px-1.5 py-1.5 text-right tabular-nums">{it.qty}</td>
+                        <td className="px-1.5 py-1.5 text-right whitespace-nowrap tabular-nums">{it.unitPrice.toLocaleString()}</td>
+                        <td className="px-2 py-1.5 text-right font-semibold whitespace-nowrap tabular-nums">{cur}{it.lineTotal.toLocaleString()}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
               <div className="hidden overflow-x-auto rounded-lg border md:block">
                 <table className="w-full text-sm">
