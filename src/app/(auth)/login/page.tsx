@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { signIn, signOut, setRememberMe as persistRememberMeChoice } from '@/lib/auth/session';
 import { isValidRole } from '@/utils/roleHome';
 import { ROUTES } from '@/utils/routes';
-import { COMPANY_NAME, APP_NAME } from '@/utils/constants';
+import { APP_NAME } from '@/utils/constants';
 import { IMAGES } from '@/utils/images';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,7 +15,7 @@ import { Label } from '@/components/ui/label';
 import { ForgotPasswordDialog } from '@/components/auth/ForgotPasswordDialog';
 import { loginFailureReason, recordFailedLogin } from '@/lib/loginHistory';
 import { toast } from 'sonner';
-import { Eye, EyeOff, Loader2, Mail, Lock, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Mail, Lock, AlertCircle, ShieldCheck } from 'lucide-react';
 
 const ERROR_MESSAGES: Record<string, string> = {
   invalid_credentials: 'Invalid email or password.',
@@ -122,162 +122,138 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="w-full max-w-[420px] mx-4">
+    <>
+      <div className="rounded-3xl bg-card px-6 py-8 shadow-2xl sm:px-10 sm:py-9">
+        <Image
+          src={IMAGES.logo}
+          alt=""
+          width={64}
+          height={64}
+          className="hidden size-16 scale-[1.14] object-contain lg:block"
+          priority
+          unoptimized
+        />
 
-      {/* Mobile brand header */}
-      <div className="flex lg:hidden flex-col items-center gap-3 mb-8">
-        <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center shadow-lg overflow-hidden">
-          <Image
-            src={IMAGES.logo}
-            alt={`${COMPANY_NAME} logo`}
-            width={56}
-            height={56}
-            className="w-full h-full object-contain"
-            priority
-            unoptimized
-          />
+        {/* Heading */}
+        <div className="mb-6 lg:mt-4">
+          <h2 className="text-[31px] leading-tight font-bold tracking-tight text-foreground">Welcome back</h2>
+          <p className="mt-1 text-base font-medium text-muted-foreground">
+            Sign in to your {APP_NAME} account
+          </p>
         </div>
-        <div className="text-center">
-          <h1 className="text-xl font-bold text-foreground">{COMPANY_NAME}</h1>
-          <p className="text-sm text-muted-foreground">ERP Management System</p>
-        </div>
-      </div>
 
-      {/* Card */}
-      <div className="bg-card rounded-2xl shadow-xl border border-border/60 overflow-hidden">
+        {/* Error banner */}
+        {error && (
+          <div className="flex items-start gap-2.5 bg-destructive/8 border border-destructive/20 text-destructive rounded-xl px-4 py-3 mb-5 text-sm">
+            <AlertCircle className="h-4 w-4 flex-shrink-0 mt-0.5" />
+            <span>{error}</span>
+          </div>
+        )}
 
-        {/* Card top accent */}
-        <div className="h-1 w-full bg-gradient-to-r from-primary via-primary/70 to-primary/30" />
-
-        <div className="px-8 pt-8 pb-9">
-          {/* Heading */}
-          <div className="mb-7">
-            <h2 className="text-2xl font-bold text-foreground tracking-tight">Welcome back</h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              Sign in to your {APP_NAME} account
-            </p>
+        <form onSubmit={handleLogin} className="space-y-5">
+          {/* Email */}
+          <div className="space-y-1.5">
+            <Label htmlFor="email" className="text-sm font-semibold">
+              Email address
+            </Label>
+            <div className="relative">
+              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                id="email"
+                type="email"
+                placeholder="you@mountainbakes.com"
+                value={email}
+                onChange={(e) => { setEmail(e.target.value); setError(''); }}
+                required
+                autoComplete="email"
+                autoFocus
+                className="h-12 rounded-xl pl-11 font-medium not-dark:border-[#a9bebb]!"
+                disabled={loading}
+              />
+            </div>
           </div>
 
-          {/* Error banner */}
-          {error && (
-            <div className="flex items-start gap-2.5 bg-destructive/8 border border-destructive/20 text-destructive rounded-xl px-4 py-3 mb-5 text-sm">
-              <AlertCircle className="h-4 w-4 flex-shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleLogin} className="space-y-5">
-            {/* Email */}
-            <div className="space-y-1.5">
-              <Label htmlFor="email" className="text-sm font-medium">
-                Email address
-              </Label>
-              <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@mountainbakes.com"
-                  value={email}
-                  onChange={(e) => { setEmail(e.target.value); setError(''); }}
-                  required
-                  autoComplete="email"
-                  autoFocus
-                  className="pl-10 h-11"
-                  disabled={loading}
-                />
-              </div>
-            </div>
-
-            {/* Password */}
-            <div className="space-y-1.5">
-              <Label htmlFor="password" className="text-sm font-medium">
-                Password
-              </Label>
-              <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => { setPassword(e.target.value); setError(''); }}
-                  required
-                  autoComplete="current-password"
-                  className="pl-10 pr-10 h-11"
-                  disabled={loading}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-0.5 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-                  tabIndex={-1}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-            </div>
-
-            {/* Remember me + forgot password */}
-            <div className="flex items-center justify-between -mt-2">
-              <label
-                htmlFor="remember-me"
-                className="-my-2.5 flex items-center gap-2 py-2.5 text-xs font-medium text-muted-foreground cursor-pointer select-none"
-              >
-                <input
-                  id="remember-me"
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  disabled={loading}
-                  className="h-4 w-4 rounded border-border accent-primary cursor-pointer"
-                />
-                Remember me
-              </label>
+          {/* Password */}
+          <div className="relative space-y-1.5">
+            <Label htmlFor="password" className="text-sm font-semibold">
+              Password
+            </Label>
+            <div className="relative">
+              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => { setPassword(e.target.value); setError(''); }}
+                required
+                autoComplete="current-password"
+                className="h-12 rounded-xl pr-11 pl-11 font-medium not-dark:border-[#a9bebb]!"
+                disabled={loading}
+              />
               <button
                 type="button"
-                onClick={() => setShowForgot(true)}
-                className="-my-2.5 py-2.5 text-xs font-medium text-primary hover:underline"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute right-0.5 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+                tabIndex={-1}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
-                Forgot Password?
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
-
-            {/* Submit */}
-            <Button
-              type="submit"
-              className="w-full h-11 text-sm font-semibold mt-1"
-              disabled={loading || !email || !password}
+            {/* Sits beside the label, but after the field so Tab goes email → password. */}
+            <button
+              type="button"
+              onClick={() => setShowForgot(true)}
+              className="absolute -top-[7px] right-0 py-2.5 text-sm leading-none font-semibold text-primary hover:underline"
             >
-              {loading ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                  Signing in…
-                </>
-              ) : (
-                'Sign In'
-              )}
-            </Button>
-          </form>
-
-          {/* Footer note */}
-          <div className="mt-6 pt-5 border-t border-border/60">
-            <p className="text-xs text-center text-muted-foreground">
-              Access is restricted to authorised staff only.
-              <br />
-              Contact your administrator to request access.
-            </p>
+              Forgot password?
+            </button>
           </div>
+
+          {/* Remember me */}
+          <label
+            htmlFor="remember-me"
+            className="flex w-fit cursor-pointer items-center gap-2.5 py-1 text-sm font-medium text-muted-foreground select-none"
+          >
+            <input
+              id="remember-me"
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+              disabled={loading}
+              className="size-[18px] cursor-pointer rounded border-border accent-primary"
+            />
+            Remember me
+          </label>
+
+          {/* Submit */}
+          <Button
+            type="submit"
+            className="h-12 w-full rounded-xl [background-image:none]! text-base font-bold shadow-none!"
+            disabled={loading || !email || !password}
+          >
+            {loading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                Signing in…
+              </>
+            ) : (
+              'Sign in'
+            )}
+          </Button>
+        </form>
+
+        {/* Footer note */}
+        <div className="mt-6 flex gap-3 border-t border-border pt-5 text-sm font-medium text-muted-foreground">
+          <ShieldCheck className="size-5 shrink-0" />
+          <p>
+            Access is restricted to authorised staff only. Contact your administrator to request access.
+          </p>
         </div>
       </div>
 
-      {/* Copyright */}
-      <p className="text-center text-[11px] text-muted-foreground/60 mt-6">
-        &copy; {new Date().getFullYear()} {COMPANY_NAME}. All rights reserved.
-      </p>
-
       <ForgotPasswordDialog open={showForgot} onOpenChange={setShowForgot} />
-    </div>
+    </>
   );
 }
