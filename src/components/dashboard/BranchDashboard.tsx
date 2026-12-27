@@ -159,16 +159,22 @@ export function BranchDashboard() {
 
       <SalesSection token={token} today={today} now={now} settings={graph} onSettings={changeGraph} money={money} />
 
-      <OrdersPanel
-        summary={summary}
-        note={periodLabel}
-        loading={summaryLoading}
-        failed={summaryFailed}
-        stale={summaryStale}
+      <StockSection
+        token={token}
+        branchId={branchId}
+        today={today}
         money={money}
+        beside={
+          <OrdersPanel
+            summary={summary}
+            note={periodLabel}
+            loading={summaryLoading}
+            failed={summaryFailed}
+            stale={summaryStale}
+            money={money}
+          />
+        }
       />
-
-      <StockSection token={token} branchId={branchId} today={today} money={money} />
 
       {/* Not in the design, and last for that reason: it is a record to consult
           ("was that me?"), not part of the shop's trading. */}

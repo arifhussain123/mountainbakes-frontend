@@ -88,19 +88,6 @@ export function KeyFigures({
   );
 }
 
-/** Opens a half of the page: a heading, a quiet line, and its controls. */
-export function SectionHeading({ title, note, children }: { title: string; note?: React.ReactNode; children?: React.ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-end justify-between gap-3 pt-2">
-      <div>
-        <h3 className="text-lg leading-6 font-semibold tracking-[-0.01em]">{title}</h3>
-        {note && <p className="mt-0.5 text-[13px] text-muted-foreground">{note}</p>}
-      </div>
-      {children}
-    </div>
-  );
-}
-
 /** A white card with its heading on it. */
 export function Panel({
   title,
