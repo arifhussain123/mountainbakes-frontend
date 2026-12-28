@@ -124,7 +124,7 @@ function previousCollectionHtml(collection: PreviousCollection | null, symbol: s
 ${rule()}`;
   }
   return `<div class="section">Previous Order Balance</div>
-<div class="small">${kv('Order No', collection.reference)}${kv('Order Date', collection.dateText)}</div>
+<div class="small">${kv('Order No', collection.reference)}${kv('Required Date', collection.requiredDateText)}</div>
 ${kv('Previous Order', money(collection.orderedValue, symbol))}
 ${kv('Delivered Value', money(collection.deliveredValue, symbol))}
 ${kv('Company Share', money(collection.companyShare, symbol))}

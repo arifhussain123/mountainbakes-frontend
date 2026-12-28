@@ -482,7 +482,7 @@ function PreviewBody({
         : previousRef
           ? {
               reference: previousRef.demandNumber,
-              dateText: previousRef.date,
+              requiredDateText: previousRef.requiredDate ?? '—',
               orderedValue: prevBal?.orderedValue ?? 0,
               deliveredValue,
               companyShare: companyShareValue,
@@ -912,7 +912,8 @@ function PreviewBody({
               // Every step is shown, not just the total: this is collected in
               // cash at the counter, so the figure has to be checkable by hand.
               <div className="grid grid-cols-2 gap-x-6 gap-y-2 rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-xs sm:grid-cols-4">
-                <Field label="Previous Order" value={`${previousRef!.demandNumber} · ${previousRef!.date}`} />
+                <Field label="Previous Order" value={previousRef!.demandNumber} />
+                <Field label="Required Date" value={previousRef!.requiredDate ?? '—'} />
                 <Field label="Delivered Value" value={money(deliveredValue, sym)} />
                 <Field label="Company Share" value={money(companyShareValue, sym)} />
                 <Field label="Less Returns" value={returnsQty > 0 ? `${fmt(returnsQty)} · ${money(returnsAmount, sym)}` : '—'} />
@@ -1212,7 +1213,7 @@ function PrintCopy({
   printDate: string;
   printTime: string;
   /** The preceding delivered order this slip bills for; null if there isn't one. */
-  previousRef: { demandNumber: string; date: string } | null;
+  previousRef: { demandNumber: string; requiredDate?: string | null } | null;
   /** That order's delivered goods value (approved qty × unit price). */
   deliveredValue: number;
   /** deliveredValue × the branch's agreed company-share rate, computed server-side. */
@@ -1308,7 +1309,7 @@ function PrintCopy({
           // cash at the counter and has to be verifiable line by line.
           <div className="grid grid-cols-3 gap-x-4 text-[9px] leading-tight">
             <MetaKV k="Previous Order No" v={previousRef!.demandNumber} mono />
-            <MetaKV k="Previous Demand Date" v={previousRef!.date} />
+            <MetaKV k="Previous Required Date" v={previousRef!.requiredDate ?? ''} />
             <MetaKV k="Delivered Value" v={money(deliveredValue, sym)} />
             <MetaKV k="Company Share" v={money(companyShareValue, sym)} />
             <MetaKV k="Less Returns" v={returnsQty > 0 ? `${fmt(returnsQty)} · ${money(returnsAmount, sym)}` : '—'} />

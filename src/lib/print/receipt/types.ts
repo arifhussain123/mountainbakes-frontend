@@ -75,7 +75,8 @@ export interface ProductionOrderLine {
 export interface PreviousCollection {
   /** The previous demand's number, and when it was raised. */
   reference: string;
-  dateText: string;
+  /** `'—'` where that demand has no required date. Never faked from its order date. */
+  requiredDateText: string;
   /** What the previous demand ASKED for. Context only — nothing bills against it. */
   orderedValue: number;
   /** What that delivery was worth — the base the share is taken from. */

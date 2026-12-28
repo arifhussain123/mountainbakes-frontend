@@ -859,7 +859,7 @@ export function useProductionBalances(token: string, opts?: { branchId?: string 
 }
 
 export interface PreviousOrderBalance {
-  previous: { demandNumber: string; date: string } | null;
+  previous: { demandNumber: string; date: string; requiredDate?: string | null } | null;
   /** The previous demand's lines at REQUESTED quantity — context for deliveredValue. */
   orderedValue: number;
   deliveredValue: number;
