@@ -7,7 +7,7 @@ import { ROUTES, normalizePath } from './routes';
  * could be handed a `title` prop. It now lives once in the dashboard layout and
  * reads the title from here, which is why this map exists rather than the titles
  * being derived from `NAV_MAP`: several deliberately differ from their nav label
- * ("Orders" → "Production Orders", "Reports" → "Reports & Analytics"), and three routes
+ * ("Orders" → "Production Orders"), and three routes
  * (branch-orders, branch-customers, production-queue) have no nav entry at all.
  *
  * A route missing from this map renders no heading, which is the same thing the
@@ -26,7 +26,6 @@ export const PAGE_TITLES: Record<string, string> = {
   [ROUTES.BRANCH_LOCATIONS]: 'Branch Locations',
   [ROUTES.STOCK_CONTROL]: 'Branch Stock Control',
   [ROUTES.ADMIN_PRODUCTION_STOCK]: 'Production Stock',
-  [ROUTES.REPORTS]: 'Reports & Analytics',
   [ROUTES.SUPPORT_CENTER]: 'Support Center',
   [ROUTES.SECURITY]: 'Security',
   [ROUTES.DATABASE_BACKUP]: 'Database Backup',

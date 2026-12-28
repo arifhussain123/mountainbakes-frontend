@@ -2,6 +2,9 @@
   "hosting": {
     "public": "out",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "redirects": [
+      { "source": "/reports{,/**}", "destination": "/dashboard/", "type": 302 }
+    ],
     "rewrites": [
       {
         "source": "/special-events/*",

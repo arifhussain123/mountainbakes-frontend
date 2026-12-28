@@ -129,9 +129,7 @@ export const ADMIN_NAV: NavItem[] = [
   { label: 'Branch Stock',    href: ROUTES.STOCK_CONTROL,   icon: Boxes },
   { label: 'Production Stock', href: ROUTES.ADMIN_PRODUCTION_STOCK, icon: Factory },
   { label: 'Special Events',  href: ROUTES.SPECIAL_EVENTS,   icon: CalendarDays },
-  { label: 'Reports',         href: ROUTES.REPORTS,          icon: BarChart3 },
-  // Next to Reports rather than beside Branches: it is opened while looking at
-  // the money, and it is where a branch's disputed day gets unlocked or amended.
+  // Not beside Branches: it is opened while looking at the money, and it is where a branch's disputed day gets unlocked or amended.
   { label: 'Daily Sale Records', href: ROUTES.DAILY_SALE_RECORDS, icon: Scale },
   { label: 'Support Center',  href: ROUTES.SUPPORT_CENTER,   icon: LifeBuoy },
   { label: 'Recipients',      href: ROUTES.NOTIFICATION_RECIPIENTS, icon: Send },
@@ -282,7 +280,7 @@ const FINANCE_PRIMARY: string[] = [
 ];
 
 export const PRIMARY_NAV: Record<UserRole, string[]> = {
-  super_admin: [ROUTES.DASHBOARD, ROUTES.ORDERS, ROUTES.PRODUCTS, ROUTES.REPORTS],
+  super_admin: [ROUTES.DASHBOARD, ROUTES.ORDERS, ROUTES.PRODUCTS, ROUTES.STOCK_CONTROL],
   branch_manager: [
     ROUTES.BRANCH_DASHBOARD,
     ROUTES.BRANCH_SALES,

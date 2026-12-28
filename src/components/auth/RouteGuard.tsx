@@ -72,7 +72,6 @@ const ADMIN_PREFIXES = [
   '/categories',
   '/customers',
   '/orders',
-  '/reports',
   '/support',
   '/notification-recipients',
   '/special-events',

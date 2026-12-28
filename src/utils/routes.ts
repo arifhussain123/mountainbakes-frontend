@@ -36,7 +36,6 @@ export const ROUTES = {
    */
   ADMIN_PRODUCTION_STOCK: '/admin-production-stock',
   PRODUCTION_QUEUE: '/production-queue',
-  REPORTS: '/reports',
   SUPPORT_CENTER: '/support',
   /**
    * Admin → Security. Login History and Active Sessions in one screen.
