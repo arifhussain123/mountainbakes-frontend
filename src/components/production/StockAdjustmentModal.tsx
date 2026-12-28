@@ -148,7 +148,8 @@ export function StockAdjustmentModal({
         <div className="max-h-[65dvh] space-y-4 overflow-y-auto pr-1">
           <div className="space-y-1.5">
             <Label>Product</Label>
-            <Select value={productId} onValueChange={(v) => setProductId(v ?? '')}>
+            {/* `items` makes the closed box show the product's name, not its id. */}
+            <Select items={ordered.map((p) => ({ value: p.id, label: p.name }))} value={productId} onValueChange={(v) => setProductId(v ?? '')}>
               <SelectTrigger><SelectValue placeholder="Choose a product" /></SelectTrigger>
               <SelectContent>
                 {ordered.map((p) => (
@@ -182,7 +183,7 @@ export function StockAdjustmentModal({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label>Adjustment type</Label>
-              <Select value={type} onValueChange={(v) => setType((v ?? 'damage') as ProductionAdjustmentType)}>
+              <Select items={PRODUCTION_ADJUSTMENT_LABELS} value={type} onValueChange={(v) => setType((v ?? 'damage') as ProductionAdjustmentType)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {PRODUCTION_ADJUSTMENT_TYPES.map((t) => (

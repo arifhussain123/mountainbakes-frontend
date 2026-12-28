@@ -106,6 +106,9 @@ export function ProductionStockPage() {
   const [exportOpen, setExportOpen] = useState(false);
   const [adjustOpen, setAdjustOpen] = useState(false);
   const [adjustProductId, setAdjustProductId] = useState<string | null>(null);
+  // Counts openings. It keys the popup, so every opening starts fresh on the
+  // product it was opened for and never on the one adjusted before it.
+  const [adjustOpening, setAdjustOpening] = useState(0);
   /** The row whose full movement trail is open. Null when the dialog is closed. */
   const [detailRow, setDetailRow] = useState<ProductionStockRow | null>(null);
 
@@ -116,6 +119,7 @@ export function ProductionStockPage() {
 
   function openAdjust(productId?: string) {
     setAdjustProductId(productId ?? null);
+    setAdjustOpening((n) => n + 1);
     setAdjustOpen(true);
   }
 
@@ -493,6 +497,7 @@ export function ProductionStockPage() {
       />
 
       <StockAdjustmentModal
+        key={adjustOpening}
         open={adjustOpen}
         onOpenChange={setAdjustOpen}
         products={productsQ.data ?? []}
