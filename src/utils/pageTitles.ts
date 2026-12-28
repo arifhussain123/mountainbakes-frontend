@@ -25,6 +25,7 @@ export const PAGE_TITLES: Record<string, string> = {
   [ROUTES.BRANCHES]: 'Branches',
   [ROUTES.BRANCH_LOCATIONS]: 'Branch Locations',
   [ROUTES.STOCK_CONTROL]: 'Branch Stock Control',
+  [ROUTES.ADMIN_PRODUCTION_STOCK]: 'Production Stock',
   [ROUTES.REPORTS]: 'Reports & Analytics',
   [ROUTES.SUPPORT_CENTER]: 'Support Center',
   [ROUTES.SECURITY]: 'Security',

@@ -58,6 +58,8 @@ import type {
   LoginSessionState,
   RevokeSessionResult,
   ProductionStockRow,
+  AdminProductionStockRow,
+  AdminProductionStockSaveInput,
   ReturnStockRow,
   ReturnStockMovementRow,
   ReturnStockByBranch,
@@ -1476,6 +1478,69 @@ export function useProductionAdjustment(token: string) {
         token,
       ),
     onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['productionStock'] });
+      qc.invalidateQueries({ queryKey: ['productionOverview'] });
+    },
+  });
+}
+
+/**
+ * Admin → Production Stock: every active product on one business date. Never
+ * served stale, like `useAdminStockRows`: the reader is about to change a figure.
+ */
+export function useAdminProductionStock(token: string, date: string) {
+  return useQuery({
+    queryKey: qk.adminProductionStock(date),
+    queryFn: () =>
+      apiCall<{ rows: AdminProductionStockRow[]; date: string }>(`/api/production-stock/admin?date=${date}`, {}, token),
+    select: (r) => r.rows ?? [],
+    enabled: !!token,
+    staleTime: 0,
+  });
+}
+
+/** Stock added or adjusted by an admin, through the endpoints Production uses. */
+export type AdminProductionStockEntry =
+  | { kind: 'prepare'; productId: string; qty: number; date: string; remarks?: string; requestId: string }
+  | {
+      kind: 'adjustment'; productId: string; qty: number; date: string; adjustmentType: string;
+      reason: string; remarks?: string; requestId: string;
+    };
+
+export function useAddAdminProductionStock(token: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (entry: AdminProductionStockEntry) => {
+      if (entry.kind === 'prepare') {
+        const { productId, qty, date, remarks, requestId } = entry;
+        return apiCall<unknown>(
+          '/api/production-stock/prepare',
+          { method: 'POST', body: JSON.stringify({ items: [{ productId, qty }], date, remarks, requestId }) },
+          token,
+        );
+      }
+      const { kind: _kind, ...body } = entry;
+      return apiCall<unknown>('/api/production-stock/adjustment', { method: 'POST', body: JSON.stringify(body) }, token);
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['productionStock'] });
+      qc.invalidateQueries({ queryKey: ['productionOverview'] });
+    },
+  });
+}
+
+/** Set one product's figures for a day (PATCH /api/production-stock/admin). */
+export function useSaveAdminProductionStock(token: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: AdminProductionStockSaveInput) =>
+      apiCall<{ productName: string; applied: boolean; before: ProductionStockFigures; after: ProductionStockFigures }>(
+        '/api/production-stock/admin',
+        { method: 'PATCH', body: JSON.stringify(body) },
+        token,
+      ),
+    // Settled, not success: a save that failed half way may still have moved stock.
+    onSettled: () => {
       qc.invalidateQueries({ queryKey: ['productionStock'] });
       qc.invalidateQueries({ queryKey: ['productionOverview'] });
     },

@@ -40,6 +40,12 @@ describe('redirectFor — Production screens', () => {
     }
   });
 
+  test('the admin Production Stock page is for admins only', () => {
+    expect(redirectFor('/admin-production-stock', as('super_admin'))).toBeNull();
+    expect(redirectFor('/admin-production-stock', as('production_user'))).toBe('/production-dashboard');
+    expect(redirectFor('/admin-production-stock', as('branch_manager'))).toBe('/branch-dashboard');
+  });
+
   test('a production user keeps every Production screen', () => {
     expect(redirectFor('/production-dashboard', as('production_user'))).toBeNull();
     expect(redirectFor('/production-orders', as('production_user'))).toBeNull();

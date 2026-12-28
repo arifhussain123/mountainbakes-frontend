@@ -30,6 +30,11 @@ export const ROUTES = {
    * itself is taken by the branch's own read-only page.
    */
   STOCK_CONTROL: '/stock-control',
+  /**
+   * Admin → Production Stock. Not '/production-stock': RouteGuard keeps every
+   * '/production-' path for production_user. In ADMIN_PREFIXES.
+   */
+  ADMIN_PRODUCTION_STOCK: '/admin-production-stock',
   PRODUCTION_QUEUE: '/production-queue',
   REPORTS: '/reports',
   SUPPORT_CENTER: '/support',

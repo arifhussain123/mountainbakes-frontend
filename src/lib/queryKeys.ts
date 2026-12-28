@@ -172,6 +172,7 @@ export const qk = {
     ['productionOverview', 'section', section, period, branchId ?? 'all'] as const,
   productionQueue: () => ['productionQueue'] as const,
   productionStock: (date?: string | null) => ['productionStock', date ?? 'today'] as const,
+  adminProductionStock: (date: string) => ['productionStock', 'admin', date] as const,
   // Prefixed 'productionStock' so one invalidateQueries({ queryKey: ['productionStock'] })
   // after a prepare or an adjustment refreshes the table, the ledger and any open
   // product detail together — they are three views of one thing and must never

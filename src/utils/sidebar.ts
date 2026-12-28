@@ -127,6 +127,7 @@ export const ADMIN_NAV: NavItem[] = [
   { label: 'Branches',        href: ROUTES.BRANCHES,         icon: Store },
   { label: 'Branch Locations', href: ROUTES.BRANCH_LOCATIONS, icon: MapPin },
   { label: 'Branch Stock',    href: ROUTES.STOCK_CONTROL,   icon: Boxes },
+  { label: 'Production Stock', href: ROUTES.ADMIN_PRODUCTION_STOCK, icon: Factory },
   { label: 'Special Events',  href: ROUTES.SPECIAL_EVENTS,   icon: CalendarDays },
   { label: 'Reports',         href: ROUTES.REPORTS,          icon: BarChart3 },
   // Next to Reports rather than beside Branches: it is opened while looking at
