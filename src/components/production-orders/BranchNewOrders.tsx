@@ -33,6 +33,7 @@ import { cn } from '@/lib/utils';
 import { Fab } from '@/components/shared/Fab';
 import { NewOrderModal } from './NewOrderModal';
 import { SpecialOrdersPanel } from '@/components/special-orders/SpecialOrdersPanel';
+import { DemandPhoneTable } from './DemandPhoneTable';
 import { BranchOrderDetail } from './BranchOrderDetail';
 import { DiscountModal } from './DiscountModal';
 import { CashDepositModal } from '@/components/cash-transfers/CashDepositModal';
@@ -231,6 +232,43 @@ export function BranchNewOrders() {
     }
   }
 
+  /** View / Demand / Edit / Delete — the same buttons in the table row and the phone table. */
+  function rowActions(o: BranchProductionOrder) {
+    return (
+      <div className="flex flex-wrap items-center gap-1 max-md:gap-0 max-md:[&_button]:px-1.5">
+        <Button variant="ghost" size="sm" onClick={() => openView(o)}>
+          <Eye className="mr-1.5 h-4 w-4" /> View
+        </Button>
+        {/* One number, deliberately. View opens the whole demand — every
+            line, every quantity, the photos — which is more than someone
+            glancing down the list wants when the question is just "how much
+            is this one". */}
+        <Button variant="ghost" size="sm" onClick={() => setDemandFor(o)}>
+          <Package className="mr-1.5 h-4 w-4" /> Demand
+        </Button>
+        {/* Edit and Delete only while Production has not reviewed it.
+            Past 'pending' the goods are out of the door — and past
+            verification stock has already moved — so there is nothing
+            left to change or take back. */}
+        {o.status === 'pending' && (
+          <Button variant="ghost" size="sm" onClick={() => openView(o, true)}>
+            <Pencil className="mr-1.5 h-4 w-4" /> Edit
+          </Button>
+        )}
+        {o.status === 'pending' && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            onClick={() => openDelete(o)}
+          >
+            <Trash2 className="mr-1.5 h-4 w-4" /> Delete
+          </Button>
+        )}
+      </div>
+    );
+  }
+
   // One row per demand submission (matching how Production sees the same list) —
   // items are shown via the View dialog, not flattened into extra rows. Once a
   // demand is reviewed its items are locked (Production owns quantity edits), so
@@ -385,42 +423,7 @@ export function BranchNewOrders() {
       id: 'actions',
       header: '',
       enableSorting: false,
-      cell: (i) => {
-        const o = i.row.original;
-        return (
-          <div className="flex items-center gap-1">
-            <Button variant="ghost" size="sm" onClick={() => openView(o)}>
-              <Eye className="mr-1.5 h-4 w-4" /> View
-            </Button>
-            {/* One number, deliberately. View opens the whole demand — every
-                line, every quantity, the photos — which is more than someone
-                glancing down the list wants when the question is just "how much
-                is this one". */}
-            <Button variant="ghost" size="sm" onClick={() => setDemandFor(o)}>
-              <Package className="mr-1.5 h-4 w-4" /> Demand
-            </Button>
-            {/* Edit and Delete only while Production has not reviewed it.
-                Past 'pending' the goods are out of the door — and past
-                verification stock has already moved — so there is nothing
-                left to change or take back. */}
-            {o.status === 'pending' && (
-              <Button variant="ghost" size="sm" onClick={() => openView(o, true)}>
-                <Pencil className="mr-1.5 h-4 w-4" /> Edit
-              </Button>
-            )}
-            {o.status === 'pending' && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                onClick={() => openDelete(o)}
-              >
-                <Trash2 className="mr-1.5 h-4 w-4" /> Delete
-              </Button>
-            )}
-          </div>
-        );
-      },
+      cell: (i) => rowActions(i.row.original),
     }),
   ];
 
@@ -495,6 +498,14 @@ export function BranchNewOrders() {
         loading={ordersQ.isLoading}
         searchPlaceholder={tab === 'active' ? 'Search active demands…' : 'Search order history…'}
         sortable
+        mobileCard={(row) => (
+          <DemandPhoneTable
+            order={row.original}
+            status={<StatusPill status={row.original.status} />}
+            actions={rowActions(row.original)}
+            onView={() => openView(row.original)}
+          />
+        )}
         empty={
           rows.length === 0 && !ordersQ.isLoading ? (
             <div className="py-12 text-center">

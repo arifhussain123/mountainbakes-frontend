@@ -16,7 +16,7 @@ describe('SalePhoneTable', () => {
   it('holds the whole sale in one table', () => {
     render(<SalePhoneTable order={sale()} currency="Rs. " showAmount onView={() => {}} />);
     expect(screen.getAllByRole('table')).toHaveLength(1);
-    expect(heads()).toEqual(['Products', 'Quantity', 'Amount', 'Payment Method', 'Comment']);
+    expect(heads()).toEqual(['Products', 'Qty', 'Amount', 'Payment Method', 'Comment']);
     expect(cells()).toEqual(['Chocolate Balls', '1', 'Rs. 50', 'Cash', '—']);
     expect(screen.getByText('Walking Customer').nextSibling!.textContent).toBe('MB-011162 · 23:22');
   });

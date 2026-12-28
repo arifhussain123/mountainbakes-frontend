@@ -51,8 +51,8 @@ export function SalePhoneTable({ order, currency, showAmount, onView }: SalePhon
         </>
       }
       columns={[
-        { label: 'Products', width: 78 },
-        { label: 'Quantity', width: 56, right: true },
+        { label: 'Products', width: 96 },
+        { label: 'Qty', width: 38, right: true },
         ...(showAmount ? [{ label: 'Amount', width: 58, right: true }] : []),
         { label: 'Payment Method', width: 73 },
         // Without a comment all five columns fit a 360px phone.
