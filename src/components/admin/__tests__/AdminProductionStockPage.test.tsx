@@ -11,6 +11,16 @@ vi.mock('@/lib/queries', () => ({
   useSaveAdminProductionStock: vi.fn(),
   useProductionStockDetail: () => ({ data: undefined, isLoading: false }),
 }));
+// jsdom does not lay out the Combobox popup; a native select stands in for it.
+vi.mock('@/components/ui/combobox', () => ({
+  Combobox: ({ items, onValueChange }: { items: AdminProductionStockRow[]; onValueChange: (r: AdminProductionStockRow | null) => void }) => (
+    <select data-testid="product" onChange={(e) => onValueChange(items.find((i) => i.productId === e.target.value) ?? null)}>
+      <option value="" />
+      {items.map((i) => <option key={i.productId} value={i.productId}>{i.productName}</option>)}
+    </select>
+  ),
+  ComboboxContent: () => null, ComboboxEmpty: () => null, ComboboxInput: () => null, ComboboxItem: () => null, ComboboxList: () => null,
+}));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 
 const row = (over: Partial<AdminProductionStockRow>): AdminProductionStockRow => ({
@@ -24,9 +34,9 @@ const save = vi.fn();
 
 beforeEach(() => {
   add.mockReset().mockResolvedValue({});
-  save.mockReset().mockResolvedValue({ applied: true, before: { balance: 20 }, after: { balance: 25 } });
+  save.mockReset().mockResolvedValue({ changedCount: 1, saved: [{ productId: 'p1', productName: 'Bun', applied: true }], failed: [] });
   vi.mocked(useAdminProductionStock).mockReturnValue({
-    data: [row({}), row({ productId: 'p2', stockCode: 'STK-000002', productName: 'Cake', categoryId: 'c2', categoryName: 'Cakes', balance: 0, status: 'out' })],
+    data: [row({}), row({ productId: 'p2', stockCode: 'STK-000002', productName: 'Cake', categoryId: 'c2', categoryName: 'Cakes', openingStock: 0, preparedToday: 0, demandFulfilled: 0, soldToday: 0, balance: 0, status: 'out' })],
     isPending: false, isError: false, refetch: vi.fn(),
   } as never);
   vi.mocked(useAddAdminProductionStock).mockReturnValue({ mutateAsync: add, isPending: false } as never);
@@ -59,27 +69,56 @@ describe('Admin → Production Stock', () => {
     expect(names()[0]).toContain('Bun');
   });
 
-  test('Edit sends only the changed figure, after a reason and a confirmation', async () => {
+  const value = (label: string) => (screen.getAllByLabelText(label)[0] as HTMLInputElement).value;
+  const typeCell = (label: string, v: string) => fireEvent.change(screen.getAllByLabelText(label)[0]!, { target: { value: v } });
+
+  test('figures are typed in the table: Balance follows, and a typed Balance moves Adjustment', () => {
     render(<AdminProductionStockPage />);
-    click('Edit Bun');
-    type('Received (prepared)', '25');
-    expect((screen.getByRole('button', { name: 'Continue' }) as HTMLButtonElement).disabled).toBe(true);
-    type('Reason (required)', 'Batch missed');
-    click('Continue');
-    expect(save).not.toHaveBeenCalled();
-    expect(screen.getByText('Closing: 20 → 25')).toBeTruthy();
-    click('Confirm and save');
+    typeCell('Bun New', '25');
+    expect(value('Bun Balance')).toBe('25');
+    typeCell('Bun Balance', '22');
+    expect(value('Bun Adjustment')).toBe('-3');
+    expect(screen.getByRole('tab', { name: 'Edited 1' })).toBeTruthy();
+    click('Undo Bun');
+    expect(value('Bun New')).toBe('20');
+    expect(screen.getByRole('tab', { name: 'Edited 0' })).toBeTruthy();
+  });
+
+  test('one Save sends only the changed figures of every edited row, with a reason', async () => {
+    render(<AdminProductionStockPage />);
+    typeCell('Bun New', '25');
+    typeCell('Cake Opening', '4');
+    type('Search', 'bun'); // a filter must not drop the other edit
+    click('Save');
+    click('Save');
+    expect(save).not.toHaveBeenCalled(); // no reason yet
+    type('Reason (required)', 'Recount');
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
-    const body = save.mock.calls[0]![0];
-    expect(body).toMatchObject({ productId: 'p1', preparedToday: 25, reason: 'Batch missed' });
-    expect(body).not.toHaveProperty('soldToday');
-    expect(body).not.toHaveProperty('adjustment');
+    expect(save.mock.calls[0]![0]).toMatchObject({ reason: 'Recount' });
+    expect(save.mock.calls[0]![0].rows).toEqual([{ productId: 'p1', preparedToday: 25 }, { productId: 'p2', openingStock: 4 }]);
+    // Bun was accepted; Cake was not, so it keeps what was typed.
+    await waitFor(() => expect(screen.getByRole('tab', { name: 'Edited 1' })).toBeTruthy());
+  });
+
+  test('a balance below zero cannot be saved; Delete sets to zero with an adjustment', async () => {
+    render(<AdminProductionStockPage />);
+    typeCell('Bun Sold', '99');
+    click('Save');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    click('Undo Bun');
+    click('Delete Bun stock');
+    type('Reason (required)', 'Not stocked');
+    click('Set to zero');
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    expect(save.mock.calls[0]![0].rows).toEqual([{ productId: 'p1', adjustment: -20 }]);
   });
 
   test('a decrease is sent as a negative adjustment, and a retry reuses its id', async () => {
     add.mockRejectedValueOnce(new Error('network'));
     render(<AdminProductionStockPage />);
-    click('Adjust Bun');
+    click('Add Stock');
+    fireEvent.change(screen.getByTestId('product'), { target: { value: 'p1' } });
     await pick('Transaction type', 'Adjustment: decrease');
     type('Quantity', '3');
     type('Reason (required)', 'Dropped');

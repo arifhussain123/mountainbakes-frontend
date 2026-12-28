@@ -107,7 +107,7 @@ export const COLUMNS: { key: FigureKey; label: string; signed: boolean }[] = [
  * A lone '-' survives so a signed field can be typed left to right; it parses as
  * 0 until a digit follows it.
  */
-function sanitize(raw: string, signed: boolean): string {
+export function sanitize(raw: string, signed: boolean): string {
   const cleaned = raw.replace(signed ? /[^\d-]/g : /\D/g, '');
   if (!signed) return cleaned.replace(/^0+(?=\d)/, '');
   const negative = cleaned.startsWith('-');

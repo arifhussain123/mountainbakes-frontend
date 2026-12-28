@@ -23,7 +23,7 @@ import { Textarea } from '@/components/ui/textarea';
 type Kind = 'prepare' | 'in' | 'out';
 
 const KINDS: { value: Kind; label: string; hint: string }[] = [
-  { value: 'prepare', label: 'Stock received (prepared)', hint: 'Adds to Received, the same column Production fills with its prepared products.' },
+  { value: 'prepare', label: 'New Stock (prepared)', hint: 'Adds to New, the same column Production fills with its prepared products.' },
   { value: 'in', label: 'Adjustment: increase', hint: 'Adds to Adjustments. Use when a count came up over.' },
   { value: 'out', label: 'Adjustment: decrease', hint: 'Takes from Adjustments. Use for damage, expiry or a short count.' },
 ];
@@ -35,13 +35,11 @@ const matches = (r: AdminProductionStockRow | null, query: string): boolean => {
 };
 
 /**
- * Admin → Production Stock → Add Stock, and Adjust when opened from a row.
+ * Admin → Production Stock → Add Stock.
  * Books ONE movement through the endpoints Production itself uses. An adjustment
  * needs a reason and is confirmed before it is saved.
  */
-export function AddProductionStockModal({ row, rows, pageDate, onClose }: {
-  /** The product, when opened from its row. Null lets the admin choose one. */
-  row: AdminProductionStockRow | null;
+export function AddProductionStockModal({ rows, pageDate, onClose }: {
   rows: AdminProductionStockRow[];
   pageDate: string;
   onClose: () => void;
@@ -49,11 +47,11 @@ export function AddProductionStockModal({ row, rows, pageDate, onClose }: {
   const add = useAddAdminProductionStock(useAuth().token ?? '');
   const request = useRequestId();
   const today = businessDateStr();
-  // A discontinued product can still be adjusted from its row, but not stocked up.
+  // A discontinued product can still be corrected in the table, but not stocked up.
   const choices = useMemo(() => rows.filter((r) => r.isActive), [rows]);
 
-  const [product, setProduct] = useState<AdminProductionStockRow | null>(row);
-  const [kind, setKind] = useState<Kind>(row ? 'in' : 'prepare');
+  const [product, setProduct] = useState<AdminProductionStockRow | null>(null);
+  const [kind, setKind] = useState<Kind>('prepare');
   const [qty, setQty] = useState('');
   const [date, setDate] = useState(pageDate);
   const [cause, setCause] = useState<ProductionAdjustmentType>('count_correction');
@@ -95,7 +93,7 @@ export function AddProductionStockModal({ row, rows, pageDate, onClose }: {
     <Dialog open onOpenChange={(o) => { if (!o && !add.isPending) onClose(); }}>
       <DialogContent mobile="fullscreen" className="md:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{confirming ? 'Confirm stock adjustment' : row ? `Adjust Stock: ${row.productName}` : 'Add Stock'}</DialogTitle>
+          <DialogTitle>{confirming ? 'Confirm stock adjustment' : 'Add Stock'}</DialogTitle>
         </DialogHeader>
 
         {confirming ? (
@@ -106,8 +104,7 @@ export function AddProductionStockModal({ row, rows, pageDate, onClose }: {
           </div>
         ) : (
           <div className="max-h-[65dvh] space-y-4 overflow-y-auto pr-1">
-            {!row && (
-              <div className="space-y-1">
+            <div className="space-y-1">
                 <Label>Product</Label>
                 <Combobox
                   items={choices}
@@ -133,8 +130,7 @@ export function AddProductionStockModal({ row, rows, pageDate, onClose }: {
                     </ComboboxList>
                   </ComboboxContent>
                 </Combobox>
-              </div>
-            )}
+            </div>
 
             <div className="space-y-1">
               <Label htmlFor="pool-add-kind">Transaction type</Label>

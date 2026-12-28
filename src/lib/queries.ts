@@ -1529,16 +1529,16 @@ export function useAddAdminProductionStock(token: string) {
   });
 }
 
-/** Set one product's figures for a day (PATCH /api/production-stock/admin). */
+/** Save edited figures for one or many products (PATCH /api/production-stock/admin). */
 export function useSaveAdminProductionStock(token: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (body: AdminProductionStockSaveInput) =>
-      apiCall<{ productName: string; applied: boolean; before: ProductionStockFigures; after: ProductionStockFigures }>(
-        '/api/production-stock/admin',
-        { method: 'PATCH', body: JSON.stringify(body) },
-        token,
-      ),
+      apiCall<{
+        changedCount: number;
+        saved: { productId: string; productName: string; applied: boolean }[];
+        failed: { productId: string; productName: string; error: string }[];
+      }>('/api/production-stock/admin', { method: 'PATCH', body: JSON.stringify(body) }, token),
     // Settled, not success: a save that failed half way may still have moved stock.
     onSettled: () => {
       qc.invalidateQueries({ queryKey: ['productionStock'] });
