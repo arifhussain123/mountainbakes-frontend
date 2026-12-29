@@ -407,9 +407,11 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
       for (const item of sale.items ?? []) {
         const qty = Number(item.qty) || 0;
         if (!qty) continue;
-        const cur = byProduct.get(item.productId) ?? { productId: item.productId, name: item.productName, qty: 0 };
+        // A Special Order line has the branch's Product ID instead of a catalogue one.
+        const key = item.productId || item.branchProductCode || item.productName;
+        const cur = byProduct.get(key) ?? { productId: key, name: item.productName, qty: 0 };
         cur.qty += qty;
-        byProduct.set(item.productId, cur);
+        byProduct.set(key, cur);
         totalQty += qty;
       }
     }
@@ -460,7 +462,12 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
   }, [date, setPage]);
 
   const columns = [
-    col.accessor('orderNumber', { header: 'ID', cell: (i) => <span className="font-mono text-xs text-muted-foreground">{i.getValue()}</span> }),
+    col.accessor('orderNumber', { header: 'ID', cell: (i) => (
+      <span className="font-mono text-xs text-muted-foreground">
+        {i.getValue()}
+        {i.row.original.specialOrder && <span className="block font-sans text-[11px] font-medium text-primary">Special Order · Verified</span>}
+      </span>
+    ) }),
     col.accessor('createdAt', { header: 'Time', cell: (i) => <span className="text-sm">{i.getValue() ? karachiTimeStr(new Date(i.getValue())) : ''}</span> }),
     col.accessor('customerName', {
       header: 'Customer',
@@ -802,6 +809,12 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
                 <div><p className="text-xs text-muted-foreground">Customer</p><p className="font-medium">{viewOrder.customerName}</p></div>
                 <div><p className="text-xs text-muted-foreground">Mobile</p><p className="font-medium">{viewOrder.customerPhone || '—'}</p></div>
                 <div><p className="text-xs text-muted-foreground">Payment Method</p><p className="font-medium">{PAYMENT_METHOD_LABELS[viewOrder.paymentMethod] ?? viewOrder.paymentMethod}</p></div>
+                {viewOrder.specialOrder && (
+                  <>
+                    <div><p className="text-xs text-muted-foreground">Special Order ID</p><p className="font-mono font-medium">{viewOrder.specialOrder.orderNumber}</p></div>
+                    <div><p className="text-xs text-muted-foreground">Verification</p><p className="font-medium">Verified by {viewOrder.specialOrder.verifiedByName || '—'}</p></div>
+                  </>
+                )}
                 {/* Only when there is one, so a sale without a note looks exactly as
                     it did before. Spans the grid because a comment is free text. */}
                 {viewOrder.notes?.trim() && (
@@ -830,6 +843,7 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
                       <tr key={idx} className="border-t align-top">
                         <td className="px-2 py-1.5 [overflow-wrap:anywhere]">
                           {it.productName}
+                          {it.branchProductCode && <span className="block font-mono text-[11px] text-muted-foreground">{it.branchProductCode}</span>}
                           {it.discount ? (
                             <span className="block text-[11px] leading-[15px] text-muted-foreground tabular-nums">
                               Discount -{cur}{it.discount.toLocaleString()}
@@ -859,7 +873,10 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
                   <tbody>
                     {viewOrder.items.map((it, idx) => (
                       <tr key={idx} className="border-t">
-                        <td className="p-2">{it.productName}</td>
+                        <td className="p-2">
+                          {it.productName}
+                          {it.branchProductCode && <span className="block font-mono text-[11px] text-muted-foreground">{it.branchProductCode}</span>}
+                        </td>
                         <td className="p-2 text-center tabular-nums">{it.qty}</td>
                         <td className="p-2 text-right tabular-nums">{cur}{it.unitPrice.toLocaleString()}</td>
                         <td className="p-2 text-right tabular-nums">{it.discount ? `-${cur}${it.discount.toLocaleString()}` : '—'}</td>

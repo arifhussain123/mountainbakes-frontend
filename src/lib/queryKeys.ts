@@ -158,7 +158,7 @@ export const qk = {
   productionOrder: (id: string) => ['productionOrders', 'detail', id] as const,
   // Special Orders are their own document, not demand — hence their own key
   // rather than a sub-key of 'productionOrders'.
-  specialOrders: () => ['specialOrders'] as const,
+  specialOrders: (history = false) => ['specialOrders', history ? 'history' : 'open'] as const,
   productionBalances: (branchId?: string | null) => ['productionBalances', branchId ?? 'me'] as const,
   previousOrderBalance: (orderId: string) => ['previousOrderBalance', orderId] as const,
   // Invalidated by the bare ['productionOverview'] prefix everywhere, which

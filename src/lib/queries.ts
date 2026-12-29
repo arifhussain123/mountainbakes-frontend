@@ -30,7 +30,9 @@ import type {
   StockReconciliation,
   BranchStockSummaryResult,
   BranchProductionOrder,
+  PaymentMethod,
   SpecialOrder,
+  UpdateSpecialOrderInput,
   Expense,
   Order,
   Category,
@@ -938,18 +940,19 @@ export function useMarkPrinted(token: string) {
 // ---------------------------------------------------------------------------
 // Special Orders
 //
-// A branch's one-off, sent straight to Production. Its own endpoint and its own
-// query key: it is not a demand and is never listed, counted or invalidated as
-// one. Stock moves at two steps, written by the server: into Production Stock
-// when Production prepares it, and on to the branch's stock when the branch
-// verifies it — which is why those two hooks invalidate the stock keys.
+// A branch's one-off: its own endpoint and its own query key. It is not a demand
+// and is never listed, counted or invalidated as one, and no step moves stock.
+// The branch's verification records a sale, so that hook refreshes the sales.
 // ---------------------------------------------------------------------------
 
-/** Open Special Orders plus the last week's finished ones. Branch users get their own branch only. */
-export function useSpecialOrders(token: string, opts?: { enabled?: boolean }) {
+/**
+ * Open Special Orders plus the last week's finished ones, or with `history` every
+ * finished one. Branch users get their own branch only.
+ */
+export function useSpecialOrders(token: string, opts?: { enabled?: boolean; history?: boolean }) {
   return useQuery({
-    queryKey: qk.specialOrders(),
-    queryFn: () => apiCall<{ orders: SpecialOrder[] }>('/api/special-orders', {}, token),
+    queryKey: qk.specialOrders(opts?.history),
+    queryFn: () => apiCall<{ orders: SpecialOrder[] }>(`/api/special-orders${opts?.history ? '?history=1' : ''}`, {}, token),
     select: (r) => r.orders ?? [],
     enabled: !!token && (opts?.enabled ?? true),
   });
@@ -980,29 +983,27 @@ export function useSubmitSpecialOrder(token: string) {
   });
 }
 
-/**
- * Production marks a Special Order prepared. The prepared quantities go into
- * Production Stock as part of the same request — there is no separate stock
- * entry to make. An item left out of `items` is prepared in full.
- */
+/** The branch corrects its own order while Production has not acted on it. */
+export function useUpdateSpecialOrder(token: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }: { id: string } & UpdateSpecialOrderInput) =>
+      apiCall(`/api/special-orders/${id}`, { method: 'PUT', body: JSON.stringify(body) }, token),
+    onSettled: () => qc.invalidateQueries({ queryKey: ['specialOrders'] }),
+  });
+}
+
+/** Production sends a Special Order to its branch to verify. An item left out of `items` is prepared in full. */
 export function usePrepareSpecialOrder(token: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ id, items }: { id: string; items: { itemId: string; preparedQty: number }[] }) =>
       apiCall(`/api/special-orders/${id}/prepare`, { method: 'PUT', body: JSON.stringify({ items }) }, token),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['specialOrders'] });
-      qc.invalidateQueries({ queryKey: ['productionStock'] });
-      qc.invalidateQueries({ queryKey: ['productionOverview'] });
-    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['specialOrders'] }),
   });
 }
 
-/**
- * The branch's Verify & Approve. At least one photo — the API refuses without.
- * The received quantities go into the branch's stock as part of the same
- * request, and the item becomes sellable at the till.
- */
+/** The branch verifies what it received, with a photo and how it was paid. Records the sale in its own sale record. */
 export function useVerifySpecialOrder(token: string) {
   const qc = useQueryClient();
   return useMutation({
@@ -1012,29 +1013,14 @@ export function useVerifySpecialOrder(token: string) {
     }: {
       id: string;
       attachmentIds: string[];
+      paymentMethod: PaymentMethod;
       items: { itemId: string; receivedQty: number }[];
-    }) => apiCall(`/api/special-orders/${id}/verify`, { method: 'PUT', body: JSON.stringify(body) }, token),
+    }) => apiCall<{ sale?: { orderNumber: string; grandTotal: number } | null }>(`/api/special-orders/${id}/verify`, { method: 'PUT', body: JSON.stringify(body) }, token),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['specialOrders'] });
-      qc.invalidateQueries({ queryKey: ['stock'] });
-      qc.invalidateQueries({ queryKey: ['products'] });
-      qc.invalidateQueries({ queryKey: ['productionStock'] });
-      qc.invalidateQueries({ queryKey: ['productionBranchStock'] });
-    },
-  });
-}
-
-/** LEGACY: finish an order the branch verified before the workflow changed. New orders never need it. */
-export function useApproveSpecialOrder(token: string) {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) => apiCall(`/api/special-orders/${id}/approve`, { method: 'PUT' }, token),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['specialOrders'] });
-      qc.invalidateQueries({ queryKey: ['productionStock'] });
-      qc.invalidateQueries({ queryKey: ['productionBranchStock'] });
-      qc.invalidateQueries({ queryKey: ['stock'] });
-      qc.invalidateQueries({ queryKey: ['productionOverview'] });
+      qc.invalidateQueries({ queryKey: qk.dataResource('orders') });
+      qc.invalidateQueries({ queryKey: ['salesAnalytics'] });
+      qc.invalidateQueries({ queryKey: ['dailySale'] });
     },
   });
 }

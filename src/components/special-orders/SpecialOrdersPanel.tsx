@@ -2,16 +2,16 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { CheckCircle2, Loader2, PackageCheck, Sparkles } from 'lucide-react';
+import { CheckCircle2, History, Loader2, Pencil, Send, Sparkles } from 'lucide-react';
 import {
   SPECIAL_ORDER_STATUS_LABELS,
   type Attachment,
+  type PaymentMethod,
   type SpecialOrder,
   type SpecialOrderItem,
   type SpecialOrderStatus,
 } from '@mb/shared';
 import {
-  useApproveSpecialOrder,
   usePrepareSpecialOrder,
   useSpecialOrders,
   useVerifySpecialOrder,
@@ -22,28 +22,22 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { AttachmentGallery } from '@/components/shared/AttachmentGallery';
 import { PhotoCapture } from '@/components/shared/PhotoCapture';
+import { PAYMENT_METHODS, PAYMENT_METHOD_LABELS } from '@/utils/constants';
 import { formatCurrency as money } from '@/utils/currency';
+import { EditSpecialOrderDialog } from './EditSpecialOrderDialog';
 import { cn } from '@/lib/utils';
 
 /**
  * Special Orders, for whichever side is looking.
  *
- * One panel for both, because it is one document moving between two desks:
+ *   branch      raises it, may edit it while it is with Production, then VERIFIES
+ *               it: the quantity received, a photo and how it was paid. That saves
+ *               one sale in the branch's own Sale Records.
+ *   production  sees what every branch asked for and SENDS IT FOR VERIFICATION,
+ *               entering how many it made.
  *
- *   production  sees every branch's orders and marks one PREPARED, entering how
- *               many it actually made. That quantity goes into Production Stock.
- *   branch      sees its own and VERIFIES & APPROVES a prepared one: the
- *               quantity received, with a photo. That quantity goes into the
- *               branch's stock and can be sold.
- *
- * It is deliberately separate from the demand table on both pages. A Special
- * Order is not a demand — it never appears in the demand list, the demand
- * summary or a demand total.
- *
- * There is no "add to stock" control anywhere here, and there must not be. Each
- * stock movement is written by the server as part of the step that causes it,
- * exactly once; a second, manual way to enter the same units is the thing this
- * workflow exists to rule out.
+ * It is deliberately separate from the demand table on both pages, and no step
+ * touches Admin items, Production Stock or branch stock.
  */
 
 const STATUS_STYLES: Record<SpecialOrderStatus, string> = {
@@ -53,10 +47,10 @@ const STATUS_STYLES: Record<SpecialOrderStatus, string> = {
   approved: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400',
 };
 
-/** Which status each side has to act on. `verified` is legacy — see the card. */
+/** Which status each side has to act on. */
 const NEEDS_ACTION: Record<'branch' | 'production', SpecialOrderStatus[]> = {
   branch: ['awaiting_verification'],
-  production: ['pending', 'verified'],
+  production: ['pending'],
 };
 
 const when = (iso: string | null) =>
@@ -128,13 +122,14 @@ function QtyBox({
 function SpecialOrderCard({ order, mode, token }: { order: SpecialOrder; mode: 'branch' | 'production'; token: string }) {
   const prepareMut = usePrepareSpecialOrder(token);
   const verifyMut = useVerifySpecialOrder(token);
-  const approveMut = useApproveSpecialOrder(token);
   // The verification photo, staged here until the branch presses Verify & Approve.
   const [photos, setPhotos] = useState<Attachment[]>([]);
   // Quantities being entered, by item id. Absent = not touched yet, which reads
   // as the default: the full requested (prepare) or prepared (verify) quantity.
   const [qtyById, setQtyById] = useState<Record<string, string>>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [payment, setPayment] = useState<PaymentMethod | null>(null);
+  const [editing, setEditing] = useState(false);
 
   const canPrepare = mode === 'production' && order.status === 'pending';
   const canVerify = mode === 'branch' && order.status === 'awaiting_verification';
@@ -157,12 +152,15 @@ function SpecialOrderCard({ order, mode, token }: { order: SpecialOrder; mode: '
       ? `Received quantity for ${overReceived.item.itemName} cannot be more than the ${preparedOf(overReceived.item)} prepared.`
       : photos.length === 0
         ? 'Add a photo of what you received.'
-        : null;
+        : payment === null
+          ? 'Choose the payment method.'
+          : null;
+  // `amount` is agreed for the row as ordered; fewer received is that share of it. The server computes the sale.
+  const saleAmount = receiving.reduce((sum, r) => sum + Math.round((r.item.amount * (r.qty ?? 0) * 100) / r.item.qty) / 100, 0);
 
-  const run = async (action: () => Promise<unknown>, done: string, failed: string) => {
+  const run = async (action: () => Promise<string>, failed: string) => {
     try {
-      await action();
-      toast.success(done);
+      toast.success(await action());
     } catch (err) {
       toast.error(err instanceof Error ? err.message : failed);
     }
@@ -171,16 +169,17 @@ function SpecialOrderCard({ order, mode, token }: { order: SpecialOrder; mode: '
   const submitVerification = () =>
     run(
       async () => {
-        await verifyMut.mutateAsync({
+        const res = await verifyMut.mutateAsync({
           id: order.id,
           attachmentIds: photos.map((p) => p.id),
+          paymentMethod: payment!,
           items: receiving.map((r) => ({ itemId: r.item.id, receivedQty: r.qty ?? 0 })),
         });
         setPhotos([]);
         setQtyById({});
         setConfirmOpen(false);
+        return res.sale ? `Verified — saved in your Sale Records as ${res.sale.orderNumber}` : 'Verified — nothing was received, so no sale was recorded';
       },
-      'Verified — added to your stock and removed from Orders',
       'Could not verify this Special Order',
     );
 
@@ -199,9 +198,7 @@ function SpecialOrderCard({ order, mode, token }: { order: SpecialOrder; mode: '
       </div>
 
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
-        {/* The SO number is the reference Production works from — there is no
-            second, separate production id to keep in step with it. */}
-        <Detail label={mode === 'production' ? 'Production ID' : 'Special Order ID'}>{order.orderNumber}</Detail>
+        <Detail label="Special Order ID">{order.orderNumber}</Detail>
         <Detail label="Branch">{order.branchName || '—'}</Detail>
         <Detail label="Raised">{order.date}</Detail>
         <Detail label="Required by">{order.requiredDate || '—'}</Detail>
@@ -211,7 +208,10 @@ function SpecialOrderCard({ order, mode, token }: { order: SpecialOrder; mode: '
         {order.items.map((item) => (
           <li key={item.id} className="space-y-1.5 px-3 py-2">
             <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-              <p className="min-w-0 font-medium leading-tight">{item.itemName}</p>
+              <div className="min-w-0">
+                <p className="font-medium leading-tight">{item.itemName}</p>
+                <p className="font-mono text-[11px] text-muted-foreground">{item.productCode}</p>
+              </div>
               {/* Requested, prepared and received are three figures, each shown
                   once it exists — never folded into one. */}
               <div className="flex flex-wrap justify-end gap-x-4 gap-y-0.5 text-sm">
@@ -248,18 +248,6 @@ function SpecialOrderCard({ order, mode, token }: { order: SpecialOrder; mode: '
               />
             )}
 
-            {item.stockTransactionNo && (
-              <p className="flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400">
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                +{preparedOf(item)} in Production Stock · {item.stockTransactionNo}
-              </p>
-            )}
-            {order.status === 'approved' && item.verifiedQty !== null && (
-              <p className="flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400">
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                +{item.verifiedQty} in {order.branchName || 'branch'} stock · {order.orderNumber}/{item.lineNo}
-              </p>
-            )}
           </li>
         ))}
       </ul>
@@ -276,8 +264,14 @@ function SpecialOrderCard({ order, mode, token }: { order: SpecialOrder; mode: '
         <li>Raised by {order.createdByName || '—'} · {when(order.submittedAt)}</li>
         {order.preparedAt && <li>Prepared by {order.preparedByName || '—'} · {when(order.preparedAt)}</li>}
         {order.verifiedAt && <li>Verified by {order.verifiedByName || '—'} · {when(order.verifiedAt)}</li>}
-        {order.approvedAt && <li>Approved by {order.approvedByName || '—'} · {when(order.approvedAt)}</li>}
       </ul>
+
+      {order.sales.length > 0 && (
+        <p className="flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400">
+          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+          In Sale Records: {order.sales.map((s) => `${s.orderNumber} · ${s.businessDate} · ${PAYMENT_METHOD_LABELS[s.paymentMethod] ?? s.paymentMethod}`).join(' | ')}
+        </p>
+      )}
 
       {order.verificationPhotos.length > 0 && (
         <div className="space-y-1">
@@ -290,7 +284,7 @@ function SpecialOrderCard({ order, mode, token }: { order: SpecialOrder; mode: '
       {canPrepare && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs text-muted-foreground">
-            {prepareProblem ?? 'Marking it prepared adds the Prepared Qty to Production Stock. No separate stock entry is needed.'}
+            {prepareProblem ?? 'The branch verifies it next. Production Stock is not changed.'}
           </p>
           <Button
             size="sm"
@@ -303,14 +297,14 @@ function SpecialOrderCard({ order, mode, token }: { order: SpecialOrder; mode: '
                     items: preparing.map((p) => ({ itemId: p.item.id, preparedQty: p.qty ?? 0 })),
                   });
                   setQtyById({});
+                  return 'Sent to the branch to verify';
                 },
-                'Prepared — added to Production Stock and sent to the branch to verify',
-                'Could not mark it prepared',
+                'Could not send it for verification',
               )
             }
           >
-            {prepareMut.isPending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <PackageCheck className="mr-1.5 h-4 w-4" />}
-            Mark Prepared
+            {prepareMut.isPending ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Send className="mr-1.5 h-4 w-4" />}
+            Send for Verification
           </Button>
         </div>
       )}
@@ -326,54 +320,54 @@ function SpecialOrderCard({ order, mode, token }: { order: SpecialOrder; mode: '
             disabled={verifyMut.isPending}
             hint="Photograph what you received. It is kept alongside the photo you ordered it with — it does not replace it."
           />
+          <p className="text-sm font-medium">Payment method<span className="ml-1.5 text-destructive">*</span></p>
+          <div role="radiogroup" aria-label="Payment method" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {PAYMENT_METHODS.map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="radio"
+                aria-checked={payment === m}
+                disabled={verifyMut.isPending}
+                onClick={() => setPayment(m)}
+                className={cn(
+                  'min-h-10 rounded-lg border bg-background px-3 text-sm font-medium transition-colors',
+                  payment === m ? 'border-primary bg-primary text-primary-foreground' : 'hover:bg-muted',
+                )}
+              >
+                {PAYMENT_METHOD_LABELS[m]}
+              </button>
+            ))}
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-muted-foreground">{verifyProblem ?? 'Check the Received Qty above, then verify.'}</p>
+            <p className="text-xs text-muted-foreground">{verifyProblem ?? 'Check the Received Qty above, then verify. It is saved in your Sale Records.'}</p>
             <Button size="sm" disabled={verifyProblem !== null || verifyMut.isPending} onClick={() => setConfirmOpen(true)}>
-              Verify &amp; Approve
+              Verify &amp; Save Sale
             </Button>
           </div>
         </div>
       )}
 
-      {/* LEGACY: an order the branch verified before verification itself moved
-          the stock. Nothing raised since reaches this state. */}
-      {mode === 'production' && order.status === 'verified' && (
+      {mode === 'branch' && order.status === 'pending' && (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs text-muted-foreground">
-            Verified by the branch under the earlier workflow. Approving books it into Production Stock and on to the
-            branch&apos;s stock, once.
-          </p>
-          <Button
-            size="sm"
-            disabled={approveMut.isPending}
-            onClick={() =>
-              run(() => approveMut.mutateAsync(order.id), 'Approved — delivered to branch stock', 'Could not approve this Special Order')
-            }
-          >
-            {approveMut.isPending && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
-            Approve
+          <p className="text-xs text-muted-foreground">With Production — you will be asked to verify it when they send it back.</p>
+          <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
+            <Pencil className="mr-1.5 h-4 w-4" /> Edit
           </Button>
         </div>
       )}
-
-      {mode === 'branch' && order.status === 'pending' && (
-        <p className="text-xs text-muted-foreground">With Production — you will be asked to verify it once it is prepared.</p>
-      )}
-      {mode === 'branch' && order.status === 'verified' && (
-        <p className="text-xs text-muted-foreground">Verified — it is added to your stock when Production approves it.</p>
-      )}
       {mode === 'production' && order.status === 'awaiting_verification' && (
         <p className="text-xs text-muted-foreground">
-          Prepared and in Production Stock — it moves to the branch&apos;s stock when the branch verifies it with a photo.
+          Waiting for the branch to verify it with a photo.
         </p>
       )}
 
       <Dialog open={confirmOpen} onOpenChange={(o) => !verifyMut.isPending && setConfirmOpen(o)}>
         <DialogContent className="md:max-w-md">
           <DialogHeader>
-            <DialogTitle>Verify &amp; Approve {order.orderNumber}?</DialogTitle>
+            <DialogTitle>Verify {order.orderNumber}?</DialogTitle>
             <DialogDescription>
-              After approval, the verified quantity will be added to Branch Stock and become available for sale.
+              This saves one sale in your Sale Records{payment ? `, paid by ${PAYMENT_METHOD_LABELS[payment]}` : ''}. It cannot be verified twice.
             </DialogDescription>
           </DialogHeader>
           <ul className="divide-y rounded-lg border text-sm">
@@ -386,33 +380,64 @@ function SpecialOrderCard({ order, mode, token }: { order: SpecialOrder; mode: '
               </li>
             ))}
           </ul>
+          <p className="flex justify-between text-sm font-semibold"><span>Sale amount</span><span className="tabular-nums">{money(saleAmount)}</span></p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmOpen(false)} disabled={verifyMut.isPending}>
               Cancel
             </Button>
             <Button onClick={submitVerification} disabled={verifyMut.isPending || verifyProblem !== null}>
               {verifyMut.isPending && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
-              Verify &amp; Approve
+              Verify &amp; Save Sale
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {editing && <EditSpecialOrderDialog order={order} token={token} onClose={() => setEditing(false)} />}
     </div>
+  );
+}
+
+/** Every finished order of this branch, newest first, with the sale each became. */
+function SpecialOrderHistory({ token }: { token: string }) {
+  const historyQ = useSpecialOrders(token, { history: true });
+  const [openId, setOpenId] = useState<string | null>(null);
+  if (historyQ.isPending) return <p className="text-sm text-muted-foreground">Loading history…</p>;
+  if (historyQ.isError) return <p className="text-sm text-destructive">Could not load the history. Try again.</p>;
+  if (historyQ.data.length === 0) return <p className="text-sm text-muted-foreground">No verified Special Orders yet.</p>;
+  return (
+    <ul className="divide-y rounded-lg border bg-background">
+      {historyQ.data.map((o) => (
+        <li key={o.id} className="px-3 py-2">
+          <button
+            type="button"
+            aria-expanded={openId === o.id}
+            onClick={() => setOpenId((id) => (id === o.id ? null : o.id))}
+            className="flex min-h-10 w-full flex-wrap items-center justify-between gap-x-4 gap-y-1 text-left text-sm"
+          >
+            <span className="min-w-0">
+              <span className="font-semibold tabular-nums">{o.orderNumber}</span>
+              <span className="text-muted-foreground"> · {o.date} · {o.items.map((i) => `${i.itemName} × ${i.verifiedQty ?? i.qty}`).join(', ')}</span>
+            </span>
+            <span className="font-medium tabular-nums">
+              {o.sales.length > 0 ? `Sale ${o.sales.map((s) => s.orderNumber).join(', ')}` : 'No sale recorded'} · {money(o.totalAmount)}
+            </span>
+          </button>
+          {openId === o.id && <div className="pt-2"><SpecialOrderCard order={o} mode="branch" token={token} /></div>}
+        </li>
+      ))}
+    </ul>
   );
 }
 
 export function SpecialOrdersPanel({ mode, token }: { mode: 'branch' | 'production'; token: string }) {
   const ordersQ = useSpecialOrders(token);
+  const [showHistory, setShowHistory] = useState(false);
 
-  // An order leaves this page the moment the branch verifies it: verification
-  // books what was received into the branch's stock (verify_special_order), so
-  // there is nothing left to do on either side — the units are on the Stock
-  // page from then on. The API still returns the last week's finished orders
-  // for the screens that show history; this page does not.
+  // An order leaves this list once the branch verifies it: from then on it is in
+  // the branch's Sale Records, and under History here.
   const orders = (ordersQ.data ?? []).filter((o) => o.status !== 'approved');
-  // Nothing raised, nothing shown: most days most branches have no Special
-  // Order, and an empty card above the demand table would only be in the way.
-  if (orders.length === 0) return null;
+  // Production has nothing to do with a finished order, so its panel goes away.
+  if (orders.length === 0 && mode === 'production') return null;
 
   const needsAction = orders.filter((o) => NEEDS_ACTION[mode].includes(o.status)).length;
 
@@ -427,15 +452,26 @@ export function SpecialOrdersPanel({ mode, token }: { mode: 'branch' | 'producti
               {needsAction} {mode === 'branch' ? 'to verify' : 'need action'}
             </span>
           )}
+          {mode === 'branch' && (
+            <Button variant="outline" size="sm" className="ml-auto" aria-pressed={showHistory} onClick={() => setShowHistory((v) => !v)}>
+              <History className="mr-1.5 h-4 w-4" /> {showHistory ? 'Hide history' : 'History'}
+            </Button>
+          )}
         </CardTitle>
         <p className="text-xs text-muted-foreground">
-          Sent straight to Production — separate from demand, and not counted in it.
+          {mode === 'branch'
+            ? 'Yours from start to finish: Production sends it back, you verify it, and the sale is saved in your Sale Records.'
+            : 'Separate from demand. Send each one to its branch to verify — no stock is changed.'}
         </p>
       </CardHeader>
       <CardContent className="space-y-3">
+        {orders.length === 0 && !showHistory && (
+          <p className="text-sm text-muted-foreground">None open. Add one from New Order.</p>
+        )}
         {orders.map((o) => (
           <SpecialOrderCard key={o.id} order={o} mode={mode} token={token} />
         ))}
+        {showHistory && <SpecialOrderHistory token={token} />}
       </CardContent>
     </Card>
   );

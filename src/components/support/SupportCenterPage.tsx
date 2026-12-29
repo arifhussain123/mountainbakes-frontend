@@ -853,7 +853,7 @@ function SaleItemsDialog({ ticket, reference: snapshot, onClose, onDone }: {
   // A discount above the line's gross would write a negative line total and drag
   // the sale below zero, so it is rejected here rather than clamped.
   const rowValid = (r: EditRow) =>
-    Boolean(r.productId) && r.qty > 0 && r.unitPrice >= 0 && r.discount >= 0 && r.discount <= r.unitPrice * r.qty;
+    Boolean(r.productId || r.branchProductCode) && r.qty > 0 && r.unitPrice >= 0 && r.discount >= 0 && r.discount <= r.unitPrice * r.qty;
   const valid = rows.length > 0 && rows.every(rowValid);
 
   async function submit() {
