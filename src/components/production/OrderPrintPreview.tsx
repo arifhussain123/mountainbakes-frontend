@@ -205,7 +205,8 @@ function PreviewBody({
    *
    * Deliberately not part of `rowFor` / `printRows`: both print documents are
    * built from those, so keeping it out is what guarantees the A4 Challan and
-   * POP Print can never carry it. It enters no total and no payload either.
+   * POP Print can never carry it. Its own total (`heldTotalText`) is on screen
+   * only too, and it enters no other total and no payload.
    *
    * No stock record reads as 0. A dash means "not known": the stock has not
    * loaded (or failed to), or the line is a special item, which /api/stock
@@ -214,6 +215,14 @@ function PreviewBody({
   function heldText(it: BranchProductionOrderItem): string {
     if (!heldQ.data || it.isSpecial) return '—';
     return fmt(heldQ.data[it.productId] ?? 0);
+  }
+
+  /** The Held Qty column added up — the lines with a known figure only; a dash when there are none. */
+  function heldTotalText(items: BranchProductionOrderItem[]): string {
+    const held = heldQ.data;
+    const known = items.filter((it) => !it.isSpecial);
+    if (!held || known.length === 0) return '—';
+    return fmt(known.reduce((sum, it) => sum + (held[it.productId] ?? 0), 0));
   }
 
   /**
@@ -778,8 +787,7 @@ function PreviewBody({
               <tfoot>
                 <tr className="border-t-2 border-neutral-400 font-semibold">
                   <td className="pt-2">Totals</td>
-                  {/* Held Qty is a reference, never totalled. */}
-                  <td className="px-2 pt-2"></td>
+                  <td className="px-2 pt-2 text-right tabular-nums">{heldTotalText(visibleRows.map((r) => r.it))}</td>
                   <td className="px-2 pt-2 text-right tabular-nums">{fmt(totals.demand)}</td>
                   <td className="px-2 pt-2 text-right tabular-nums">{fmt(totals.approved)}</td>
                   <td className="px-2 pt-2 text-right"></td>
@@ -843,6 +851,7 @@ function PreviewBody({
               </div>
             ))}
             <div className="rounded-lg bg-neutral-100 p-3 text-xs">
+              <div className="flex justify-between"><span>Total Held Qty</span><span className="font-semibold tabular-nums">{heldTotalText(visibleRows.map((r) => r.it))}</span></div>
               <div className="flex justify-between"><span>Total Demand</span><span className="font-semibold tabular-nums">{fmt(totals.demand)}</span></div>
               <div className="flex justify-between"><span>Total Approved</span><span className="font-semibold tabular-nums">{fmt(totals.approved)}</span></div>
               <div className="flex justify-between"><span>Total Amount</span><span className="font-bold tabular-nums">{money(totals.amount, sym)}</span></div>

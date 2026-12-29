@@ -35,7 +35,7 @@ vi.mock('@/components/shared/PrintPortal', () => ({
 }));
 
 // Distinctive figures: 7331 can only come from the held stock.
-const held: Record<string, Record<string, number>> = { sadar: { p1: 7331, p2: 0 }, gulberg: { p1: 12 } };
+const held: Record<string, Record<string, number>> = { sadar: { p1: 7331, p2: 9 }, gulberg: { p1: 12 } };
 
 const order = (over: Partial<BranchProductionOrder> = {}) => ({
   id: 'o1', demandNumber: 'DMD-000001', branchId: 'sadar', branchName: 'Sadar Stall',
@@ -74,7 +74,7 @@ describe('Held Qty on the incoming demand', () => {
     expect(within(table()).getAllByRole('columnheader').map((h) => h.textContent))
       .toEqual(['Product', 'Held Qty', 'Demand', 'Approved', 'Unit Price', 'Amount']);
     expect(cells('German Fudge Cake Bento').slice(1)).toEqual(['7,331', '1', '1', 'Rs.500', 'Rs.500']);
-    expect(cells('HITME Cake Bento')[1]).toBe('0');
+    expect(cells('HITME Cake Bento')[1]).toBe('9');
     expect(cells('Lotus Cake Bento')[1]).toBe('0');
     // The phone card carries it too.
     expect(screen.getByText('Held Qty 7,331 · Demand 1')).toBeTruthy();
@@ -91,11 +91,13 @@ describe('Held Qty on the incoming demand', () => {
     vi.mocked(useStock).mockReturnValue({ data: undefined } as never);
     render(ui(order()));
     expect(cells('German Fudge Cake Bento')[1]).toBe('—');
+    expect(cells('Totals')[1]).toBe('—');
   });
 
-  test('is left out of the totals and the review payload', async () => {
+  test('has its own total, and is left out of the other totals and the review payload', async () => {
     render(ui(order()));
-    expect(cells('Totals')).toEqual(['Totals', '', '7', '7', '', 'Rs.3,500']);
+    expect(cells('Totals')).toEqual(['Totals', '7,340', '7', '7', '', 'Rs.3,500']);
+    expect(screen.getByText('Total Held Qty').parentElement!.textContent).toBe('Total Held Qty7,340');
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Submit for Verification' })); });
     expect(review).toHaveBeenCalledWith({
       id: 'o1', status: 'awaiting_verification', reason: undefined, approvedPackingItems: [],
@@ -119,7 +121,7 @@ describe('print documents', () => {
     render(ui(order()));
     const text = screen.getByTestId('a4').textContent!;
     expect(text).toContain('German Fudge Cake Bento');
-    expect(text).not.toMatch(/held|received:|7,?331/i);
+    expect(text).not.toMatch(/held|received:|7,?3[34][01]/i);
   });
 
   test('the POP receipt carries neither figure', async () => {
@@ -128,6 +130,6 @@ describe('print documents', () => {
     await waitFor(() => expect(printProductionOrder).toHaveBeenCalled());
     const doc = vi.mocked(printProductionOrder).mock.calls[0]![0];
     expect(Object.keys(doc.items[0]!)).toEqual(['productName', 'qty', 'unitPrice', 'amount']);
-    expect(JSON.stringify(doc)).not.toMatch(/held|receivedAt|demandReceived|7331/i);
+    expect(JSON.stringify(doc)).not.toMatch(/held|receivedAt|demandReceived|73[34][01]/i);
   });
 });
