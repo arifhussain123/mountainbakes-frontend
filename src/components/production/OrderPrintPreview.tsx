@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { cashTransferChannelsLabel, rateOf, type AppSettings, type Branch, type BranchProductionOrder, type BranchProductionOrderItem, type PaymentReceivedItem } from '@mb/shared';
+import { cashTransferChannelsLabel, karachiDateStr, karachiTimeStr, rateOf, type AppSettings, type Branch, type BranchProductionOrder, type BranchProductionOrderItem, type PaymentReceivedItem } from '@mb/shared';
 import type { ReviewOrderPayload } from '@/lib/queries';
-import { useProducts, useBranches, useAddProductionOrderItem, useAddProductionOrderPackingItem, usePackingMaterials, usePreviousOrderBalance, useCreateReturn } from '@/lib/queries';
+import { useProducts, useBranches, useAddProductionOrderItem, useAddProductionOrderPackingItem, usePackingMaterials, usePreviousOrderBalance, useCreateReturn, useStock } from '@/lib/queries';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -61,6 +61,12 @@ const fmt = (n: number) => n.toLocaleString();
 function compactDate(iso: string): string {
   const [y, m, d] = (iso || '').split('-');
   return y && m && d ? `${d}/${m}/${y}` : (iso || '—');
+}
+
+/** `YYYY-MM-DD HH:mm` in Karachi, whatever timezone the device is set to. */
+function karachiStamp(iso: string | null | undefined): string {
+  const d = new Date(iso ?? '');
+  return Number.isNaN(d.getTime()) ? '' : `${karachiDateStr(d)} ${karachiTimeStr(d)}`;
 }
 const money = (n: number, sym: string) => `${sym}${Math.round(n).toLocaleString()}`;
 
@@ -191,6 +197,24 @@ function PreviewBody({
   const packingMaterialsQ = usePackingMaterials(token, { enabled: addingProduct && !readOnly });
   const createReturnMut = useCreateReturn(token);
   const prevBalanceQ = usePreviousOrderBalance(token, order.id);
+  // What THIS demand's branch holds right now, by product. Read-only.
+  const heldQ = useStock(token, { branchId: order.branchId, enabled: !!order.branchId });
+
+  /**
+   * Held Qty — an internal reference for Production, ON SCREEN ONLY.
+   *
+   * Deliberately not part of `rowFor` / `printRows`: both print documents are
+   * built from those, so keeping it out is what guarantees the A4 Challan and
+   * POP Print can never carry it. It enters no total and no payload either.
+   *
+   * No stock record reads as 0. A dash means "not known": the stock has not
+   * loaded (or failed to), or the line is a special item, which /api/stock
+   * leaves out for Production — a 0 there would be a claim nobody checked.
+   */
+  function heldText(it: BranchProductionOrderItem): string {
+    if (!heldQ.data || it.isSpecial) return '—';
+    return fmt(heldQ.data[it.productId] ?? 0);
+  }
 
   /**
    * FALLBACK ONLY. The rate a printed challan bills at is the SNAPSHOT on the
@@ -693,6 +717,7 @@ function PreviewBody({
               <thead>
                 <tr className="border-y border-neutral-400 text-left">
                   <th className="py-1.5 pr-2 font-semibold">Product</th>
+                  <th className="px-2 py-1.5 text-right font-semibold">Held Qty</th>
                   <th className="px-2 py-1.5 text-right font-semibold">Demand</th>
                   <th className="px-2 py-1.5 text-right font-semibold">Approved</th>
                   <th className="px-2 py-1.5 text-right font-semibold">Unit Price</th>
@@ -724,6 +749,7 @@ function PreviewBody({
                         <p className="mt-0.5 text-[10px] font-normal italic text-neutral-600">{it.description}</p>
                       )}
                     </td>
+                    <td className="px-2 py-1.5 text-right tabular-nums text-neutral-600">{heldText(it)}</td>
                     {/* An added line has no branch demand to show. A dash, not a
                         0 — the branch did not ask for none of this, it was never
                         asked at all, and a 0 in a column of quantities reads as a
@@ -752,6 +778,8 @@ function PreviewBody({
               <tfoot>
                 <tr className="border-t-2 border-neutral-400 font-semibold">
                   <td className="pt-2">Totals</td>
+                  {/* Held Qty is a reference, never totalled. */}
+                  <td className="px-2 pt-2"></td>
                   <td className="px-2 pt-2 text-right tabular-nums">{fmt(totals.demand)}</td>
                   <td className="px-2 pt-2 text-right tabular-nums">{fmt(totals.approved)}</td>
                   <td className="px-2 pt-2 text-right"></td>
@@ -763,19 +791,18 @@ function PreviewBody({
 
           {/* Review cards — mobile.
 
-              ONE row per item: product · Approved · Amount, and nothing else.
-              Those three are what the slip is read for on a phone — what are we
-              sending, and what does it come to. Demand and Unit Price are
-              deliberately NOT here: they are desk-work figures, they are both
-              still on the desktop table above (which is what a reviewer sitting
-              down actually uses), and a wider grid under every product turned a
-              ten-line order into a page of scrolling. The order-level totals
-              still close the list below.
+              ONE row per item: product · Approved · Amount, with Held Qty and
+              Demand as one small line under the name — what the branch already
+              has against what it asked for, without a column for either. Unit
+              Price is deliberately NOT here: it is still on the desktop table
+              above, and a wider grid under every product turned a ten-line order
+              into a page of scrolling. The order-level totals still close the
+              list below.
 
               Approved keeps its input in that row while editing — w-16 so the
               product name, the input and the amount all fit one line. */}
           <div className="mt-3 space-y-3 md:hidden">
-            {visibleRows.map(({ it, newDemand, approved, amount }) => (
+            {visibleRows.map(({ it, newDemand, approved, amount, isAdded }) => (
               <div key={it.productId} className="rounded-lg border border-neutral-200 p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
@@ -790,6 +817,9 @@ function PreviewBody({
                     {it.isSpecial && it.description && (
                       <p className="mt-0.5 text-[11px] italic text-neutral-600">{it.description}</p>
                     )}
+                    <p className="mt-0.5 text-[11px] tabular-nums text-neutral-500">
+                      Held Qty {heldText(it)} · Demand {isAdded ? '—' : fmt(newDemand)}
+                    </p>
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="text-[10px] font-semibold uppercase tracking-wide text-neutral-500">Approved</p>
@@ -1171,6 +1201,11 @@ function OrderMeta({ order }: { order: BranchProductionOrder }) {
           order.date, which would show a commitment nobody made. */}
       <MetaKV k="Required Date" v={order.requiredDate ?? ''} />
       <MetaKV k="Time" v={order.time} />
+      {/* When the server saved the submission (`submitted_at`, stamped by the
+          database), not the day it was raised for — after midnight, or on a
+          demand synced late, the two differ. On screen only: the printed copies
+          have their own header and do not carry it. */}
+      <MetaKV k="Demand Received" v={karachiStamp(order.submittedAt)} />
       <MetaKV k="Branch" v={order.branchName} />
       <MetaKV k="Requested By" v={order.createdByName} />
       <MetaKV k="Status" v={statusLabel(order.status)} />
