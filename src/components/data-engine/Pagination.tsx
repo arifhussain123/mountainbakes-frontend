@@ -80,7 +80,7 @@ export function Pagination({ page, pageSize, total, onPageChange, onPageSizeChan
         <Button
           variant="outline"
           size="sm"
-          className="h-11 md:h-8"
+          className="h-11 md:h-9"
           onClick={() => onPageChange(current - 1)}
           disabled={!canPrevious}
           aria-label="Previous page"
@@ -104,9 +104,9 @@ export function Pagination({ page, pageSize, total, onPageChange, onPageSizeChan
             ) : (
               <Button
                 key={p}
-                variant={p === current ? 'default' : 'ghost'}
+                variant={p === current ? 'secondary' : 'ghost'}
                 size="sm"
-                className="h-8 min-w-8 px-2 tabular-nums"
+                className={cn('h-9 min-w-9 px-2 tabular-nums', p === current && 'bg-primary text-primary-foreground hover:bg-primary')}
                 onClick={() => onPageChange(p)}
                 aria-current={p === current ? 'page' : undefined}
                 aria-label={`Page ${p}`}
@@ -120,7 +120,7 @@ export function Pagination({ page, pageSize, total, onPageChange, onPageSizeChan
         <Button
           variant="outline"
           size="sm"
-          className="h-11 md:h-8"
+          className="h-11 md:h-9"
           onClick={() => onPageChange(current + 1)}
           disabled={!canNext}
           aria-label="Next page"

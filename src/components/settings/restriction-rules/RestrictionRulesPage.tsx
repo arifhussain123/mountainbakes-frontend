@@ -36,8 +36,8 @@ type TabKey = (typeof TABS)[number][0];
 function HeaderFact({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div className="flex flex-col gap-0.5 rounded-lg border bg-card px-3 py-2">
-      <span className="text-[11px] text-muted-foreground">{label}</span>
-      <span className={cn('text-[13px] font-semibold', mono && 'font-mono tabular-nums')}>{value}</span>
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className={cn('text-sm font-semibold', mono && 'font-mono tabular-nums')}>{value}</span>
     </div>
   );
 }
@@ -50,7 +50,7 @@ export function RestrictionRulesPage() {
   const pending = state?.pendingRequests ?? 0;
 
   return (
-    <div className="flex w-full max-w-[1120px] flex-col gap-[18px] text-[13px]">
+    <div className="flex w-full max-w-[1120px] flex-col gap-[18px] text-sm">
       <PageBanner
         title="Restriction Rules"
         note={<>
@@ -77,13 +77,13 @@ export function RestrictionRulesPage() {
             aria-selected={tab === key}
             onClick={() => setTab(key)}
             className={cn(
-              '-mb-px flex items-center gap-1.5 border-b-2 px-3.5 py-2.5 text-[13px] font-semibold whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+              '-mb-px flex items-center gap-1.5 border-b-2 px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
               tab === key ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
             )}
           >
             {label}
             {key === 'approvals' && pending > 0 && (
-              <span className="rounded-full bg-primary px-[7px] py-px text-[11px] text-primary-foreground" aria-label={`${pending} pending`}>
+              <span className="rounded-full bg-primary px-[7px] py-px text-xs text-primary-foreground" aria-label={`${pending} pending`}>
                 {pending}
               </span>
             )}

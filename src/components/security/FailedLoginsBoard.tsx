@@ -140,7 +140,7 @@ export function FailedLoginsBoard() {
             {QUICK_RANGES.map(([label, days]) => (
               <Button
                 key={label}
-                variant={isQuickRange(days) ? 'default' : 'outline'}
+                variant={isQuickRange(days) ? 'secondary' : 'outline'}
                 size="sm"
                 className="h-11 md:h-9"
                 onClick={() => applyQuickRange(days)}
@@ -171,8 +171,8 @@ export function FailedLoginsBoard() {
               {sortHeader('country', 'Country')}
               {sortHeader('city', 'City')}
               {sortHeader('ipAddress', 'IP address')}
-              <TableHead className="text-xs font-semibold uppercase tracking-wide">Browser</TableHead>
-              <TableHead className="text-xs font-semibold uppercase tracking-wide">Device</TableHead>
+              <TableHead className="text-xs font-semibold">Browser</TableHead>
+              <TableHead className="text-xs font-semibold">Device</TableHead>
               {sortHeader('reason', 'Reason')}
             </TableRow>
           </TableHeader>

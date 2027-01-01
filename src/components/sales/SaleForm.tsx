@@ -412,7 +412,7 @@ export function SaleForm({
       <div ref={scrollRef} className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
         {/* Customer */}
         <div className="space-y-3">
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Customer (optional)</h3>
+          <h3 className="text-sm font-semibold text-muted-foreground">Customer (optional)</h3>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1">
               <Label htmlFor="sale-customer-name">Customer Name</Label>
@@ -430,7 +430,7 @@ export function SaleForm({
         {/* Items */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Items</h3>
+            <h3 className="text-sm font-semibold text-muted-foreground">Items</h3>
             <Button
               type="button"
               size="sm"
@@ -645,7 +645,7 @@ export function SaleForm({
                 onClick={() => form.setValue('paymentMethod', m as PaymentMethod)}
                 className={cn(
                   'min-h-11 rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
-                  paymentMethod === m ? 'border-primary bg-primary/10 text-primary' : 'border-input hover:bg-accent',
+                  paymentMethod === m ? 'border-primary bg-accent text-primary' : 'border-input hover:bg-accent',
                 )}
               >
                 {PAYMENT_METHOD_LABELS[m]}

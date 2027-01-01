@@ -363,7 +363,7 @@ export function ReturnItemsModal({
               to do this job, but hidden on mobile from the second row down (`sr-only
               sm:not-sr-only`), which is backwards: it is exactly when the fields
               stack that they need naming. */}
-          <div className="hidden px-1 text-xs font-medium uppercase tracking-wide text-muted-foreground sm:flex sm:items-center sm:gap-2">
+          <div className="hidden px-1 text-xs font-medium text-muted-foreground sm:flex sm:items-center sm:gap-2">
             <span className="min-w-0 flex-1">Product</span>
             <span className="w-24 text-center">Available</span>
             <span className="w-24 text-center">Return Qty</span>
@@ -529,7 +529,7 @@ export function ReturnItemsModal({
             variant="outline"
             onClick={addRow}
             disabled={submitting || returnRows.length >= returnable.length}
-            className="h-10 w-full sm:h-7 sm:w-auto sm:px-2.5 sm:text-[0.8rem]"
+            className="h-10 w-full sm:h-7 sm:w-auto sm:px-2.5 sm:text-xs"
           >
             <Plus className="mr-1 h-4 w-4" /> Add Item
           </Button>

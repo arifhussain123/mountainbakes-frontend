@@ -90,7 +90,7 @@ export function StoreSuppliersPage() {
                       <button type="button" aria-pressed={on} onClick={() => setChosen(x.id)}
                         className={cn('w-full rounded-2xl border px-4 py-3.5 text-left', on ? cn('border-transparent', heroBg) : 'border-border bg-card text-foreground hover:border-primary/50')}>
                         <span className="flex items-baseline justify-between gap-2 font-bold"><span className="truncate">{x.name}</span><span className="whitespace-nowrap text-sm tabular-nums">{rs(x.totalAmount)}</span></span>
-                        <span className={cn('block text-[15px]', on ? 'text-white/90' : 'text-muted-foreground')}>
+                        <span className={cn('block text-sm', on ? 'text-white/90' : 'text-muted-foreground')}>
                           {x.deliveries ? `${x.deliveries === 1 ? '1 delivery' : `${x.deliveries} deliveries`}, last ${fd(x.lastDelivery)}` : 'No delivery yet'}
                         </span>
                       </button>
@@ -124,19 +124,19 @@ function SupplierDetail({ s, token, onEdit }: { s: StoreSupplier; token: string;
         <div className={cn('flex flex-wrap items-start justify-between gap-3 px-5 py-5 sm:px-6', heroBg)}>
           <div className="min-w-0">
             <h2 className="text-2xl font-extrabold">{s.name}</h2>
-            <p className="text-[15px] text-white/90">{[s.supplierCode, s.contactPerson].filter(Boolean).join(', ')}</p>
-            {phone ? <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} className="text-lg font-bold text-white underline underline-offset-2">{phone}</a> : <p className="text-[15px] text-white/90">No phone number saved</p>}
+            <p className="text-sm text-white/90">{[s.supplierCode, s.contactPerson].filter(Boolean).join(', ')}</p>
+            {phone ? <a href={`tel:${phone.replace(/[^+\d]/g, '')}`} className="text-lg font-bold text-white underline underline-offset-2">{phone}</a> : <p className="text-sm text-white/90">No phone number saved</p>}
           </div>
           <div className="sm:text-right">
             {!s.isActive && <Pill tone="muted">Inactive</Pill>}
-            <p className="text-[28px] font-extrabold leading-tight tabular-nums">{rs(s.totalAmount)}</p>
-            <p className="text-[15px] text-white/90">bought in all</p>
+            <p className="text-2xl font-extrabold leading-tight tabular-nums">{rs(s.totalAmount)}</p>
+            <p className="text-sm text-white/90">bought in all</p>
           </div>
         </div>
         <div className="flex flex-col gap-4 p-5 sm:p-6">
           {known.length > 0 && <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">{known.map(([k, v]) => <Fact key={k} k={k} v={<span title={v} className="whitespace-normal">{v}</span>} />)}</div>}
-          {s.notes && <p className="text-[15px] text-muted-foreground">{s.notes}</p>}
-          {h?.averageDays != null && <p className="text-[15px]">Orders arrive after <b>{num(h.averageDays)} {h.averageDays === 1 ? 'day' : 'days'}</b> on average.</p>}
+          {s.notes && <p className="text-sm text-muted-foreground">{s.notes}</p>}
+          {h?.averageDays != null && <p className="text-sm">Orders arrive after <b>{num(h.averageDays)} {h.averageDays === 1 ? 'day' : 'days'}</b> on average.</p>}
           <div className="flex flex-wrap gap-2.5">
             {s.isActive && <Link href={`${ROUTES.STORE_PURCHASE_ORDERS}?supplier=${s.id}`} className={linkBtn()}><ClipboardList className="mr-1.5 size-4" />New order</Link>}
             <Button variant="outline" onClick={onEdit}><Pencil className="mr-1.5 h-4 w-4" />Change details</Button>
@@ -145,7 +145,7 @@ function SupplierDetail({ s, token, onEdit }: { s: StoreSupplier; token: string;
       </Card>
 
       {q.isError ? <ErrorBlock error={q.error} onRetry={() => void q.refetch()} /> : !h ? <Skeleton className="h-64 rounded-2xl" /> : h.receipts.length === 0 ? (
-        <Card className="p-5 text-[15px] text-muted-foreground sm:p-6">Nothing has been received from {s.name} yet. Prices and deliveries show here after the first one.</Card>
+        <Card className="p-5 text-sm text-muted-foreground sm:p-6">Nothing has been received from {s.name} yet. Prices and deliveries show here after the first one.</Card>
       ) : (
         <>
           <Prices items={h.items} />
@@ -155,7 +155,7 @@ function SupplierDetail({ s, token, onEdit }: { s: StoreSupplier; token: string;
               <h3 className="text-xl font-bold">Last deliveries</h3>
               <ul className="mt-2 divide-y divide-border">
                 {h.receipts.map((r) => (
-                  <li key={r.id} className="flex justify-between gap-3 py-2.5 text-[15px]">
+                  <li key={r.id} className="flex justify-between gap-3 py-2.5 text-sm">
                     <span className="min-w-0"><b className="block">{fd(r.receiptDate)}</b><span className="block truncate text-sm text-muted-foreground" title={r.items ?? ''}>{r.receiptNo}, {titleCase(r.items ?? '')}</span></span>
                     <span className="whitespace-nowrap font-semibold tabular-nums">{rs(r.totalAmount)}</span>
                   </li>
@@ -185,7 +185,7 @@ function Prices({ items }: { items: StoreSupplierHistory['items'] }) {
             const other = i.otherUnitPrice === null ? null : i.otherUnitPrice * i.packageQty;
             return (
               <li key={i.itemId}>
-                <button type="button" aria-pressed={i === of} onClick={() => setOpen(i.itemId)} className="flex w-full items-start justify-between gap-3 py-3 text-left text-[15px] hover:text-primary">
+                <button type="button" aria-pressed={i === of} onClick={() => setOpen(i.itemId)} className="flex w-full items-start justify-between gap-3 py-3 text-left text-sm hover:text-primary">
                   <span className="min-w-0">
                     <b className={cn('block', i === of && 'text-primary')}>{titleCase(i.itemName)}</b>
                     <span className="block text-sm text-muted-foreground">{i.packageName} of {qty(i.packageQty, i.baseUnit)}, {fd(i.lastDay)}</span>
@@ -204,7 +204,7 @@ function Prices({ items }: { items: StoreSupplierHistory['items'] }) {
       {of && (
         <Card className="p-5 sm:p-6">
           <h3 className="text-xl font-bold">{titleCase(of.itemName)} over time</h3>
-          <p className="text-[15px] text-muted-foreground">Rupees for {of.packageName} of {qty(of.packageQty, of.baseUnit)}</p>
+          <p className="text-sm text-muted-foreground">Rupees for {of.packageName} of {qty(of.packageQty, of.baseUnit)}</p>
           <Bars rows={bars.map((b, i) => ({ key: `${b.day}-${i}`, label: fd(b.day).replace(/ \d{4}$/, ''), value: b.price, share: b.price / max }))} />
         </Card>
       )}
@@ -217,7 +217,7 @@ function Months({ months }: { months: StoreSupplierHistory['months'] }) {
   return (
     <Card className="p-5 sm:p-6">
       <h3 className="text-xl font-bold">Bought each month</h3>
-      <p className="text-[15px] text-muted-foreground">Rupees, last 6 months</p>
+      <p className="text-sm text-muted-foreground">Rupees, last 6 months</p>
       <Bars rows={months.map((m) => ({ key: m.month, label: new Date(`${m.month}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }), value: m.amount, share: m.amount / max }))} />
     </Card>
   );
@@ -231,7 +231,7 @@ function Bars({ rows }: { rows: Array<{ key: string; label: string; value: numbe
         <li key={r.key} className="flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center">
           <span className="flex h-32 flex-col items-center justify-end gap-1">
             <b className="text-xs tabular-nums">{r.value ? num(Math.round(r.value)) : ''}</b>
-            <i aria-hidden className={cn('w-7 rounded-t-md', i === rows.length - 1 ? 'bg-[#0b5d5a]' : 'bg-[#b9cbc9]')} style={{ height: `${r.share * 100}px` }} />
+            <i aria-hidden className={cn('w-7 rounded-t-md', i === rows.length - 1 ? 'bg-[#1f56a3]' : 'bg-[#b9c6da]')} style={{ height: `${r.share * 100}px` }} />
           </span>
           <span className="text-xs text-muted-foreground">{r.label}</span>
         </li>
@@ -295,8 +295,8 @@ function SupplierDialog({ token, s, onClose, onSaved }: { token: string; s: Stor
             <Textarea rows={2} maxLength={500} value={f.notes} onChange={(e) => { const v = e.target.value; setF((x) => ({ ...x, notes: v })); }} />
           </Field>
           {s && (
-            <label className="flex items-start gap-3 text-[15px] sm:col-span-2">
-              <input type="checkbox" className="mt-0.5 size-6 accent-[#0b5d5a]" checked={active} onChange={(e) => setActive(e.target.checked)} />
+            <label className="flex items-start gap-3 text-sm sm:col-span-2">
+              <input type="checkbox" className="mt-0.5 size-6 accent-[#1f56a3]" checked={active} onChange={(e) => setActive(e.target.checked)} />
               <span><b>We buy from this supplier</b><span className="block text-sm text-muted-foreground">Untick to hide them when receiving and ordering, here and in WhatsApp Purchasing. Their history stays.</span></span>
             </label>
           )}

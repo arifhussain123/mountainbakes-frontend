@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import { formatDateTime } from '@/utils/date';
 import { EVENT_RESULT_PILL, chipClass } from './format';
 
-const TH = 'border-b px-3.5 py-[11px] text-left text-[11px] font-semibold text-muted-foreground';
+const TH = 'border-b px-3.5 py-[11px] text-left text-xs font-semibold text-muted-foreground';
 const TD = 'border-b px-3.5 py-2.5';
 
 /** RULES_CONFIG is not a rule — it is the trail of changes to the rules themselves. */
@@ -30,7 +30,7 @@ export function AuditTab() {
             type="button"
             aria-pressed={ruleCode === code}
             onClick={() => setRuleCode(code)}
-            className={cn('h-7 rounded-full border px-2.5 font-mono text-[11px] font-semibold', chipClass(ruleCode === code))}
+            className={cn('h-7 rounded-full border px-2.5 font-mono text-xs font-semibold', chipClass(ruleCode === code))}
           >
             {code ?? 'All'}
           </button>
@@ -55,7 +55,7 @@ export function AuditTab() {
             {events.map((e) => (
               <tr key={e.id}>
                 <td className={cn(TD, 'font-mono')}>{e.eventNo}</td>
-                <td className={cn(TD, 'font-mono text-[11px]')}>{e.ruleCode}</td>
+                <td className={cn(TD, 'font-mono text-xs')}>{e.ruleCode}</td>
                 <td className={TD}>
                   <div className="flex flex-col gap-px">
                     <span className="font-semibold">{e.branchName ?? '—'}</span>
@@ -69,7 +69,7 @@ export function AuditTab() {
                 </td>
                 <td className={TD}>{e.action}</td>
                 <td className={TD}>
-                  <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap', EVENT_RESULT_PILL[e.result] ?? 'bg-muted')}>
+                  <span className={cn('rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap', EVENT_RESULT_PILL[e.result] ?? 'bg-muted')}>
                     {e.result}
                   </span>
                 </td>

@@ -564,7 +564,7 @@ function PreviewBody({
             <div className="mt-4 grid grid-cols-1 gap-3 rounded-lg border border-neutral-300 bg-neutral-50 p-3 sm:grid-cols-2">
               {(order.demandPhotos?.length ?? 0) > 0 && (
                 <div className="space-y-1.5">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                  <p className="text-xs font-semibold text-neutral-500">
                     Demand Photo
                   </p>
                   <AttachmentGallery attachments={order.demandPhotos} title="Demand photo" />
@@ -572,7 +572,7 @@ function PreviewBody({
               )}
               {(order.verificationPhotos?.length ?? 0) > 0 && (
                 <div className="space-y-1.5">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+                  <p className="text-xs font-semibold text-neutral-500">
                     Delivery Photo · verified by {order.verifiedByName ?? '—'}
                   </p>
                   <AttachmentGallery attachments={order.verificationPhotos} title="Delivery photo" />
@@ -587,7 +587,7 @@ function PreviewBody({
               credit to the pool. */}
           {returning && order.status === 'verified' && (
             <div className="mt-4 space-y-2 rounded-lg border border-neutral-300 bg-neutral-50 p-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Record a Return</p>
+              <p className="text-xs font-semibold text-neutral-500">Record a Return</p>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                 <div className="min-w-0 flex-1 space-y-1">
                   <label className="text-xs font-medium text-neutral-600">Product</label>
@@ -742,7 +742,7 @@ function PreviewBody({
                           made to the branch's description. Flagged on the slip
                           itself, which is what the floor actually works from. */}
                       {it.isSpecial && (
-                        <span className="ml-1.5 rounded border border-neutral-400 px-1 py-px text-[9px] font-bold uppercase">
+                        <span className="ml-1.5 rounded border border-neutral-400 px-1 py-px text-xs font-bold">
                           Special
                         </span>
                       )}
@@ -750,7 +750,7 @@ function PreviewBody({
                           dash looks like missing data rather than the fact that
                           nobody demanded this line. */}
                       {isAdded && (
-                        <span className="ml-1.5 rounded border border-neutral-400 px-1 py-px text-[9px] font-bold uppercase text-neutral-600">
+                        <span className="ml-1.5 rounded border border-neutral-400 px-1 py-px text-xs font-bold text-neutral-600">
                           Added
                         </span>
                       )}
@@ -817,7 +817,7 @@ function PreviewBody({
                     <p className="font-semibold leading-tight">
                       {it.productName}
                       {it.isSpecial && (
-                        <span className="ml-1.5 rounded border border-neutral-400 px-1 py-px text-[9px] font-bold uppercase">
+                        <span className="ml-1.5 rounded border border-neutral-400 px-1 py-px text-xs font-bold">
                           Special
                         </span>
                       )}
@@ -830,7 +830,7 @@ function PreviewBody({
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-neutral-500">Approved</p>
+                    <p className="text-xs font-semibold text-neutral-500">Approved</p>
                     {editing && !readOnly ? (
                       <Input
                         type="text"
@@ -844,7 +844,7 @@ function PreviewBody({
                     )}
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-[10px] font-semibold uppercase tracking-wide text-neutral-500">Amount</p>
+                    <p className="text-xs font-semibold text-neutral-500">Amount</p>
                     <p className="font-semibold tabular-nums text-primary">{money(amount, sym)}</p>
                   </div>
                 </div>
@@ -865,7 +865,7 @@ function PreviewBody({
               so an ordinary order looks exactly as it did. */}
           {visiblePackingRows.length > 0 && (
             <div className="mt-6">
-              <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-600">
+              <h3 className="mb-2 text-sm font-semibold text-neutral-600">
                 Packing Material Demand
               </h3>
 
@@ -913,7 +913,7 @@ function PreviewBody({
                     <div className="flex items-start justify-between gap-3">
                       <p className="min-w-0 flex-1 font-semibold leading-tight">{it.materialName}</p>
                       <div className="shrink-0 text-right">
-                        <p className="text-[10px] font-semibold uppercase tracking-wide text-neutral-500">Approved Qty</p>
+                        <p className="text-xs font-semibold text-neutral-500">Approved Qty</p>
                         {editing && !readOnly ? (
                           <Input
                             type="text"
@@ -942,7 +942,7 @@ function PreviewBody({
               carry, shown on screen too so this isn't only visible after clicking
               Print. The itemised tables below print on the Company Copy only. */}
           <div className="mt-6">
-            <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-600">
+            <h3 className="mb-2 text-sm font-semibold text-neutral-600">
               Previous Order Balance
             </h3>
             {prevBalanceQ.isLoading ? (

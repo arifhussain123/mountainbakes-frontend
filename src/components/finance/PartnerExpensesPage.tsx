@@ -58,28 +58,6 @@ import { Eye, HandCoins, Pencil, Plus } from 'lucide-react';
  *     never stored, so a reversal or adjustment is reflected automatically.
  */
 
-/**
- * Tab triggers rendered as cards rather than the default compact segmented
- * control: a bigger hit area (comfortable on the tablets the branches use), a
- * real border + shadow, and a lift on hover. Applied per-trigger here instead
- * of in `ui/tabs.tsx` so the rest of the app keeps the standard tab look.
- *
- * Two of these carry a `group-data-[variant=…]/tabs-list:` or `dark:` prefix
- * they don't obviously need. That is deliberate: `ui/tabs.tsx` sets
- * `…/tabs-list:data-active:shadow-sm` and `dark:data-active:border-input`, and
- * a bare `data-active:shadow-xl` does NOT displace them — `cn()`/tailwind-merge
- * only collapses classes whose modifiers match, so both survive and the base
- * rule wins the cascade on specificity. Matching the prefix is what makes
- * tailwind-merge drop the base value.
- */
-const TAB_CARD =
-  'h-auto flex-none rounded-xl border border-border bg-card px-5 py-3 text-sm font-semibold shadow-md ' +
-  'transition-all duration-150 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-accent ' +
-  'hover:text-foreground hover:shadow-xl active:translate-y-0 ' +
-  'data-active:border-primary dark:data-active:border-primary ' +
-  'data-active:bg-background data-active:text-foreground ' +
-  'group-data-[variant=default]/tabs-list:data-active:shadow-xl';
-
 export function PartnerExpensesPage() {
   const abilities = useFinanceAbilities();
 
@@ -93,17 +71,17 @@ export function PartnerExpensesPage() {
       <ReadOnlyNotice abilities={abilities} />
 
       <Tabs defaultValue="advance">
-        <TabsList className="h-auto w-full flex-wrap justify-start gap-3 bg-transparent p-0">
-          <TabsTrigger value="advance" className={TAB_CARD}>
+        <TabsList variant="line" className="no-scrollbar w-full justify-start overflow-x-auto overflow-y-hidden">
+          <TabsTrigger value="advance" className="flex-none">
             Advance Expense
           </TabsTrigger>
-          <TabsTrigger value="draw" className={TAB_CARD}>
+          <TabsTrigger value="draw" className="flex-none">
             Draw Company Share
           </TabsTrigger>
-          <TabsTrigger value="partner-share" className={TAB_CARD}>
+          <TabsTrigger value="partner-share" className="flex-none">
             Partner Share Detail
           </TabsTrigger>
-          <TabsTrigger value="partner-detail" className={TAB_CARD}>
+          <TabsTrigger value="partner-detail" className="flex-none">
             Partner Detail
           </TabsTrigger>
         </TabsList>
@@ -453,7 +431,7 @@ function PartnerShareDetailTab() {
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="overflow-x-auto rounded-lg border bg-card">
         <table className="w-full text-sm">
           <thead data-table-head className="text-left">
             <tr>
@@ -550,7 +528,7 @@ function PartnerDetailTab({ abilities }: { abilities: ReturnType<typeof useFinan
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="overflow-x-auto rounded-lg border bg-card">
         <table className="w-full text-sm">
           <thead data-table-head className="text-left">
             <tr>

@@ -22,10 +22,14 @@ import { GlobalSearch } from '@/components/shared/GlobalSearch';
 import { RefreshButton } from '@/components/layout/RefreshButton';
 import { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { ChevronRight } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { useRouter, usePathname } from 'next/navigation';
 import { toast } from 'sonner';
 import { getPageTitle } from '@/utils/pageTitles';
+import { getRoleHome } from '@/utils/roleHome';
+import { normalizePath } from '@/utils/routes';
 
 /**
  * `title` is optional and normally omitted: the Topbar is mounted once in the
@@ -33,9 +37,6 @@ import { getPageTitle } from '@/utils/pageTitles';
  * The prop remains for the rare screen that needs a heading the URL cannot
  * express, and overrides the map when passed.
  */
-/** Phone redesign: the round chrome buttons are white discs with a soft shadow. */
-const PHONE_DISC = 'max-md:rounded-full max-md:bg-card max-md:shadow-[0_6px_16px_rgba(11,60,58,0.12)] dark:max-md:shadow-none';
-
 export function Topbar({ title }: { title?: string }) {
   const { toggleSidebar } = useAppStore();
   const { user, logout } = useAuth();
@@ -46,6 +47,9 @@ export function Topbar({ title }: { title?: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const heading = title ?? getPageTitle(pathname);
+  // The way back to this login's own dashboard, left out on the dashboard itself.
+  const home = user ? getRoleHome(user.role) : null;
+  const crumb = home && normalizePath(pathname) !== normalizePath(home) ? home : null;
 
   async function handleLogout() {
     await logout();
@@ -57,9 +61,7 @@ export function Topbar({ title }: { title?: string }) {
     <>
       {/* Phone: tighter padding and gaps, and the bar pads itself by the safe-area
           insets so nothing sits under a notch or a rounded corner. */}
-      {/* Phone redesign: no bar of its own — the header sits on the page's
-          own canvas (transparent, no rule, no blur) and is a little taller. */}
-      <header className="rg-topbar no-print sticky top-0 z-30 flex h-14 items-center gap-1 border-b bg-card/80 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] backdrop-blur-sm max-md:h-16 max-md:gap-1.5 max-md:border-b-0 max-md:bg-transparent max-md:pr-[max(0.75rem,env(safe-area-inset-right))] max-md:pl-[max(0.75rem,env(safe-area-inset-left))] max-md:backdrop-blur-none md:gap-3 md:px-4">
+      <header className="rg-topbar no-print sticky top-0 z-30 flex h-16 shrink-0 items-center gap-1 border-b bg-card pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] md:h-[72px] md:gap-3 md:px-6">
         {/* Three sections rather than the old "content, spacer, content": both
             outer sections are `flex-1` from a zero basis, so they grow equally
             and leave the Refresh button in the true centre of the bar. The left
@@ -71,29 +73,22 @@ export function Topbar({ title }: { title?: string }) {
             320px — so there the right-hand group takes just what it needs
             (`max-md:flex-none`) and the title gets the rest. */}
         <div className="flex min-w-0 flex-1 items-center gap-1 max-md:gap-2.5 md:gap-3">
-          {/* Mobile menu toggle. Phone redesign: the round logo badge in a white
-              ring IS the button, with a small menu glyph on it so it still reads
-              as the way into navigation. Same action as before. */}
+          {/* Mobile menu toggle: the menu lines and the logo are one button. */}
           <button
             type="button"
             onClick={toggleSidebar}
             aria-label="Open navigation"
-            className="relative size-10 flex-shrink-0 rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:hidden"
+            className="flex h-11 flex-shrink-0 items-center gap-2 rounded-lg px-1.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none md:hidden"
           >
+            <Menu aria-hidden className="size-5" />
             <Image
               src={settings?.logoUrl || IMAGES.logo}
               alt=""
               width={40}
               height={40}
-              className="mb-logo size-10 rounded-full object-cover"
+              className="mb-logo size-9 rounded-full object-cover"
               unoptimized
             />
-            <span
-              aria-hidden
-              className="absolute -right-1 -bottom-1 flex size-[18px] items-center justify-center rounded-full bg-card text-foreground shadow-[0_2px_6px_rgba(11,60,58,0.18)]"
-            >
-              <Menu className="size-3" />
-            </span>
             <span className="sr-only">{settings?.companyName || COMPANY_NAME}</span>
           </button>
 
@@ -101,7 +96,15 @@ export function Topbar({ title }: { title?: string }) {
               and the bottom nav only labelling five destinations, this heading is
               the only thing telling a phone user which screen they are on. */}
           {heading && (
-            <h1 className="truncate text-[17px] font-semibold tracking-[-0.01em] text-foreground max-md:text-[17px] max-md:leading-[22px] max-md:tracking-[-0.2px]">{heading}</h1>
+            <div className="flex min-w-0 items-center gap-2 text-sm">
+              {crumb && (
+                <span className="hidden shrink-0 items-center gap-2 lg:flex">
+                  <Link href={crumb} className="rounded-sm font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">Dashboard</Link>
+                  <ChevronRight aria-hidden className="size-4 text-muted-foreground" />
+                </span>
+              )}
+              <h1 className="truncate text-base font-semibold text-foreground lg:text-sm">{heading}</h1>
+            </div>
           )}
         </div>
 
@@ -113,26 +116,26 @@ export function Topbar({ title }: { title?: string }) {
         <Button
           variant="outline"
           size="sm"
-          className="hidden sm:flex items-center gap-2 text-muted-foreground h-9 px-3 text-sm"
+          className="hidden h-11 items-center gap-2.5 rounded-lg px-3.5 font-normal text-muted-foreground sm:flex xl:w-72"
           onClick={() => setSearchOpen(true)}
         >
-          <Search className="h-3.5 w-3.5" />
+          <Search className="size-4.5" />
           <span>Search…</span>
-          <kbd className="ml-1 text-[10px] bg-muted px-1.5 py-0.5 rounded border font-mono">⌘K</kbd>
+          <kbd className="ml-auto hidden rounded border bg-muted px-1.5 py-0.5 text-xs md:block">⌘K</kbd>
         </Button>
 
         {/* Mobile search */}
-        <Button variant="ghost" size="icon" className={`sm:hidden ${PHONE_DISC}`} onClick={() => setSearchOpen(true)}>
+        <Button variant="ghost" size="icon" className={`sm:hidden`} onClick={() => setSearchOpen(true)}>
           <Search className="h-4 w-4" />
         </Button>
 
         {/* Accent color picker */}
         <DropdownMenu>
           <DropdownMenuTrigger
-            className="hidden h-9 w-9 items-center justify-center rounded-md hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
+            className="hidden size-10 items-center justify-center rounded-lg hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
             title="Accent color"
           >
-            <Palette className="h-4 w-4" />
+            <Palette className="size-5" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-44">
             <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">Accent color</div>
@@ -151,7 +154,7 @@ export function Topbar({ title }: { title?: string }) {
           {/* Render the icon only after mount so the resolved theme is known —
               avoids both a hydration mismatch and a wrong-icon flash. */}
           {mounted ? (
-            theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />
+            theme === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />
           ) : (
             <span className="h-4 w-4" />
           )}
@@ -159,19 +162,19 @@ export function Topbar({ title }: { title?: string }) {
 
         {/* Notifications */}
         <DropdownMenu>
-          <DropdownMenuTrigger className={`relative inline-flex h-9 w-9 items-center justify-center rounded-md max-md:h-10 max-md:w-10 hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${PHONE_DISC}`}>
-            <Bell className="h-4 w-4" />
+          <DropdownMenuTrigger className={`relative inline-flex size-10 items-center justify-center rounded-lg hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}>
+            <Bell className="size-5" />
             {unreadCount > 0 && (
-              <Badge className="absolute -top-1 -right-1 h-4 w-4 p-0 flex items-center justify-center text-[10px] bg-primary">
+              <Badge className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center bg-action px-1 py-0 text-xs font-bold text-action-foreground">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </Badge>
             )}
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-80 max-w-[calc(100vw-1rem)]">
-            <div className="flex items-center justify-between px-3 py-2 border-b">
-              <span className="font-semibold text-sm">Notifications</span>
+            <div className="flex min-h-12 items-center justify-between border-b px-3 py-2">
+              <span className="text-base font-semibold">Notifications</span>
               {unreadCount > 0 && (
-                <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={markAllAsRead}>
+                <Button variant="link" size="sm" onClick={markAllAsRead}>
                   Mark all read
                 </Button>
               )}
@@ -183,10 +186,10 @@ export function Topbar({ title }: { title?: string }) {
                 notifications.slice(0, 10).map((n) => (
                   <div
                     key={n.id}
-                    className={`px-3 py-2.5 border-b last:border-0 cursor-pointer hover:bg-accent transition-colors ${!n.isRead ? 'bg-primary/5' : ''}`}
+                    className={`px-3 py-2.5 border-b last:border-0 cursor-pointer hover:bg-accent transition-colors ${!n.isRead ? 'bg-accent' : ''}`}
                     onClick={() => markAsRead(n.id)}
                   >
-                    <p className={`text-sm ${!n.isRead ? 'font-medium' : ''}`}>{n.title}</p>
+                    <p className={`text-sm ${!n.isRead ? 'font-semibold' : 'font-medium'}`}>{n.title}</p>
                     {/* The body, not just the heading. A Finance Help Desk
                         notification puts the Query ID, subject, priority and
                         raiser here (§13) — a title alone says a query arrived
@@ -198,7 +201,7 @@ export function Topbar({ title }: { title?: string }) {
                         {n.message}
                       </p>
                     )}
-                    <p className="text-[10px] text-muted-foreground mt-1">
+                    <p className="mt-1 text-xs text-muted-foreground">
                       {n.createdAt ? formatDistanceToNow(new Date(n.createdAt), { addSuffix: true }) : ''}
                     </p>
                   </div>
@@ -210,15 +213,14 @@ export function Topbar({ title }: { title?: string }) {
 
         {/* User avatar menu */}
         <DropdownMenu>
-          <DropdownMenuTrigger aria-label="Your account" className="inline-flex h-10 items-center justify-center gap-2.5 rounded-full max-md:w-10 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <Avatar className="h-8 w-8 max-md:h-10 max-md:w-10">
-              {/* Phone redesign: a teal gradient disc. */}
-              <AvatarFallback className="bg-primary text-white text-xs font-bold max-md:bg-linear-135 max-md:from-[#12807a] max-md:to-[#084f4c] max-md:text-sm max-md:font-semibold">
+          <DropdownMenuTrigger aria-label="Your account" className="inline-flex h-10 items-center justify-center gap-2.5 rounded-lg px-1 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Avatar className="size-9">
+              <AvatarFallback className="bg-secondary text-xs font-semibold text-secondary-foreground">
                 {user?.displayName?.slice(0, 2).toUpperCase() || 'MB'}
               </AvatarFallback>
             </Avatar>
             <span className="hidden max-w-40 min-w-0 text-left xl:block">
-              <span className="block truncate text-[13px] leading-4 font-semibold">{user?.displayName}</span>
+              <span className="block truncate text-sm leading-5 font-semibold">{user?.displayName}</span>
               <span className="block truncate text-xs leading-4 text-muted-foreground capitalize">{user?.role.replace('_', ' ')}</span>
             </span>
           </DropdownMenuTrigger>

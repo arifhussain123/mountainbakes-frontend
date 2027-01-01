@@ -101,7 +101,7 @@ function HowLong({ plan, className }: { plan: StorePlan; className?: string }) {
   return (
     <Card className={cn('p-5 sm:p-6', className)}>
       <h2 className="text-xl font-bold">How long will stock last?</h2>
-      <p className="text-[15px] text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         {now ? `From the last 14 days of use. Order before the bar reaches the dark line (${STORE_ORDER_NOW_DAYS} days).` : 'This fills in once stock is issued to Production.'}
       </p>
       <ul className="mt-4 flex flex-col gap-4">
@@ -109,11 +109,11 @@ function HowLong({ plan, className }: { plan: StorePlan; className?: string }) {
           const st = storePlanState(p);
           const share = p.availableQty <= 0 ? 0 : p.daysLeft === null ? 1 : Math.min(1, p.daysLeft / FULL_DAYS);
           return (
-            <li key={p.itemId} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 text-[15px] sm:grid-cols-[150px_minmax(0,1fr)_110px]">
+            <li key={p.itemId} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 text-sm sm:grid-cols-[150px_minmax(0,1fr)_110px]">
               <Link href={`${ROUTES.STORE_LEDGER}?item=${p.itemId}`} className="truncate font-bold hover:underline">{titleCase(p.name)}</Link>
               <span className="relative h-5 max-sm:order-3 max-sm:col-span-2" aria-hidden>
-                <span className="absolute inset-0 overflow-hidden rounded-md bg-[#e4f1ef] dark:bg-white/10">
-                  <span className={cn('block h-full rounded-md', st === 'out' || st === 'now' ? 'bg-[#0b5d5a]' : st === 'soon' ? 'bg-[#d8b26a]' : 'bg-[#b9cbc9]')} style={{ width: `${share * 100}%` }} />
+                <span className="absolute inset-0 overflow-hidden rounded-md bg-[#eef3fa] dark:bg-white/10">
+                  <span className={cn('block h-full rounded-md', st === 'out' || st === 'now' ? 'bg-destructive' : st === 'soon' ? 'bg-chart-2' : 'bg-chart-1')} style={{ width: `${share * 100}%` }} />
                 </span>
                 <span className="absolute -inset-y-1 w-0.5 bg-foreground" style={{ left: `${(STORE_ORDER_NOW_DAYS / FULL_DAYS) * 100}%` }} />
               </span>
@@ -122,9 +122,9 @@ function HowLong({ plan, className }: { plan: StorePlan; className?: string }) {
           );
         })}
       </ul>
-      {rows.length === 0 && <p className="text-[15px] text-muted-foreground">No dry items yet.</p>}
+      {rows.length === 0 && <p className="text-sm text-muted-foreground">No dry items yet.</p>}
       {rows.length > FEW && (
-        <button type="button" onClick={() => setAll(!all)} className="mt-3 min-h-11 text-[15px] font-bold text-primary hover:underline">
+        <button type="button" onClick={() => setAll(!all)} className="mt-3 min-h-11 text-sm font-bold text-primary hover:underline">
           {all ? 'Show fewer' : `Show all ${rows.length}`}
         </button>
       )}
@@ -180,13 +180,13 @@ function DoFirst({ d, plan, role, canPlan, canDecide }: { d: StoreDashboard; pla
   return (
     <Card className="p-5 max-[1099px]:order-1 sm:p-6">
       <h2 className="text-xl font-bold">Do these first</h2>
-      {jobs.length === 0 && <p className="pt-3 text-[15px] text-muted-foreground">Nothing is waiting. No item is low.</p>}
+      {jobs.length === 0 && <p className="pt-3 text-sm text-muted-foreground">Nothing is waiting. No item is low.</p>}
       <ul className="mt-3 divide-y divide-border border-t border-border">
         {jobs.map((j) => (
           <li key={j.title} className="flex items-center gap-3 py-3.5">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#f5e8c9] text-[#084744]"><j.icon aria-hidden className="size-5" /></span>
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#fff6e0] text-[#12284c]"><j.icon aria-hidden className="size-5" /></span>
             <span className="min-w-0 flex-1">
-              <b className="block text-[15px] leading-snug">{j.title}</b>
+              <b className="block text-sm leading-snug">{j.title}</b>
               <span className="block text-sm text-muted-foreground">{j.sub}</span>
             </span>
             <Link href={j.href} aria-label={`${j.action}: ${j.title}`} className={linkBtn(j.main ? 'default' : 'outline', 'shrink-0')}>{j.action}</Link>
@@ -212,19 +212,19 @@ function Week({ rows, from, className }: { rows: StoreDashboard['movement']; fro
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="text-xl font-bold">In and out this week</h2>
-          <p className="text-[15px] text-muted-foreground">{quiet ? 'Nothing came in or went out.' : `Value in rupees. The tallest bar is ${rs(max)}.`}</p>
+          <p className="text-sm text-muted-foreground">{quiet ? 'Nothing came in or went out.' : `Value in rupees. The tallest bar is ${rs(max)}.`}</p>
         </div>
         <div className="flex gap-4 text-sm font-semibold">
-          <span className="flex items-center gap-1.5"><i className="size-3 rounded-sm bg-[#d8b26a]" />Received</span>
-          <span className="flex items-center gap-1.5"><i className="size-3 rounded-sm bg-[#0b5d5a]" />Issued</span>
+          <span className="flex items-center gap-1.5"><i className="size-3 rounded-sm bg-chart-2" />Received</span>
+          <span className="flex items-center gap-1.5"><i className="size-3 rounded-sm bg-chart-1" />Issued</span>
         </div>
       </div>
       <ul className="mt-5 grid grid-cols-7 gap-1">
         {days.map((x) => (
           <li key={x.k} title={`${fd(x.k)}: received ${rs(x.received)}, issued ${rs(x.issued)}`} className="flex flex-col items-center gap-2">
             <span className="flex h-28 items-end gap-1" aria-hidden>
-              <i className="w-3.5 rounded-t bg-[#d8b26a] sm:w-4" style={{ height: `${(x.received / max) * 100}%` }} />
-              <i className="w-3.5 rounded-t bg-[#0b5d5a] sm:w-4" style={{ height: `${(x.issued / max) * 100}%` }} />
+              <i className="w-3.5 rounded-t bg-chart-2 sm:w-4" style={{ height: `${(x.received / max) * 100}%` }} />
+              <i className="w-3.5 rounded-t bg-chart-1 sm:w-4" style={{ height: `${(x.issued / max) * 100}%` }} />
             </span>
             <span className="text-sm text-muted-foreground">{day(x.k)}</span>
             <span className="sr-only">Received {rs(x.received)}, issued {rs(x.issued)}</span>
@@ -240,16 +240,16 @@ function Expiring({ plan, className }: { plan: StorePlan; className?: string }) 
   return (
     <Card className={cn('p-5 sm:p-6', className)}>
       <h2 className="text-xl font-bold">Expiring soon</h2>
-      {rows.length === 0 && <p className="pt-2 text-[15px] text-muted-foreground">No batch expires in the next 30 days. Batches without an expiry date are not checked.</p>}
+      {rows.length === 0 && <p className="pt-2 text-sm text-muted-foreground">No batch expires in the next 30 days. Batches without an expiry date are not checked.</p>}
       <ul className="mt-3 divide-y divide-border border-t border-border">
         {rows.map((b) => (
           <li key={b.id} className="flex items-center justify-between gap-3 py-3">
             <span className="min-w-0">
-              <b className="block truncate text-[15px]">{titleCase(b.itemName)}</b>
+              <b className="block truncate text-sm">{titleCase(b.itemName)}</b>
               <span className="text-sm text-muted-foreground">{qty(b.remainingQty, b.baseUnit)}, batch {b.batchNo}</span>
             </span>
             <span className="whitespace-nowrap text-right">
-              <b className={cn('block text-[15px]', b.daysLeft <= STORE_ORDER_SOON_DAYS ? 'text-[#084f4c] dark:text-red-300' : '')}>{b.daysLeft < 0 ? 'Expired' : b.daysLeft === 0 ? 'Today' : plural(b.daysLeft, 'day')}</b>
+              <b className={cn('block text-sm', b.daysLeft <= STORE_ORDER_SOON_DAYS ? 'text-[#123a73] dark:text-red-300' : '')}>{b.daysLeft < 0 ? 'Expired' : b.daysLeft === 0 ? 'Today' : plural(b.daysLeft, 'day')}</b>
               <span className="text-sm text-muted-foreground">{fd(b.expiryDate)}</span>
             </span>
           </li>

@@ -227,7 +227,7 @@ function SummaryStat({ icon: Icon, label, value, tone }: { icon: ElementType; la
 function PreviewSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</p>
+      <p className="text-xs font-semibold text-muted-foreground">{title}</p>
       {children}
     </div>
   );

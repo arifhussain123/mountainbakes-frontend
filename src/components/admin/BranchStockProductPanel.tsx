@@ -58,7 +58,7 @@ export function BranchStockProductPanel({
             </SheetHeader>
 
             <section className="space-y-3 border-t px-5 py-4">
-              <h3 className="text-[15px] font-bold">Stock figures</h3>
+              <h3 className="text-sm font-bold">Stock figures</h3>
               <div className="grid grid-cols-2 gap-3">
                 {COLUMNS.map((c) => (
                   <div key={c.key} className="space-y-1">
@@ -76,9 +76,9 @@ export function BranchStockProductPanel({
                 ))}
               </div>
               {error ? (
-                <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-[13px] font-medium text-destructive">{error}</p>
+                <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">{error}</p>
               ) : dirty ? (
-                <p className="rounded-lg bg-amber-50 px-3 py-2 text-[13px] font-medium text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
+                <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
                   {num(draft.balance) === row.balance ? `Balance stays ${row.balance}` : `Balance changes from ${row.balance} to ${num(draft.balance)}`}
                 </p>
               ) : null}

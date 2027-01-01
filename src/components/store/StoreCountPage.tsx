@@ -126,7 +126,7 @@ export function StoreCountPage() {
                 options={[{ value: 'all', label: `All ${items.length}` }, { value: 'left', label: `Still to count ${items.length - counted.length}` }]} />
             </div>
             <Card className="overflow-hidden">
-              <table className="w-full border-collapse text-[15px] max-md:block">
+              <table className="w-full border-collapse text-sm max-md:block">
                 <thead className="max-md:hidden">
                   <tr>{['Item', 'System says', 'You counted', 'Result'].map((h) => <th key={h} className="px-4 py-3 text-left">{h}</th>)}</tr>
                 </thead>
@@ -151,14 +151,14 @@ export function StoreCountPage() {
 
           <Card className="p-5 min-[1100px]:sticky min-[1100px]:top-4">
             <h2 className="text-xl font-bold">Progress</h2>
-            <p className="mt-1 text-[34px] font-extrabold leading-tight tabular-nums">{counted.length} of {items.length}</p>
-            <Meter share={counted.length / items.length} bar="bg-[#d8b26a]" className="mt-2 h-3.5" />
-            <p className="mt-2 text-[15px] text-muted-foreground">{items.length - counted.length ? `${items.length - counted.length} still to count` : 'Everything is counted'}</p>
+            <p className="mt-1 text-3xl font-extrabold leading-tight tabular-nums">{counted.length} of {items.length}</p>
+            <Meter share={counted.length / items.length} bar="bg-[#f7b32b]" className="mt-2 h-3.5" />
+            <p className="mt-2 text-sm text-muted-foreground">{items.length - counted.length ? `${items.length - counted.length} still to count` : 'Everything is counted'}</p>
             {off.length > 0 && (
               <div className="mt-4 flex flex-col gap-3 border-t border-border pt-4">
                 <div className="flex gap-6">
-                  <div><p className="text-[15px] text-muted-foreground">Missing stock value</p><p className="text-2xl font-extrabold tabular-nums text-[#084f4c] dark:text-red-300">{rs(valueOf('missing'))}</p></div>
-                  {valueOf('extra') > 0 && <div><p className="text-[15px] text-muted-foreground">Extra</p><p className="text-2xl font-extrabold tabular-nums">{rs(valueOf('extra'))}</p></div>}
+                  <div><p className="text-sm text-muted-foreground">Missing stock value</p><p className="text-2xl font-extrabold tabular-nums text-[#123a73] dark:text-red-300">{rs(valueOf('missing'))}</p></div>
+                  {valueOf('extra') > 0 && <div><p className="text-sm text-muted-foreground">Extra</p><p className="text-2xl font-extrabold tabular-nums">{rs(valueOf('extra'))}</p></div>}
                 </div>
                 <Field label="Reason for the difference" required error={tried && !why ? 'Give a reason for the difference.' : null}>
                   <select className={inputCls(tried && !why)} value={reason} onChange={(e) => setReason(e.target.value)}>

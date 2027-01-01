@@ -51,7 +51,7 @@ export function RequestList({ title, empty, rows, isAdmin, pending, onDecide, af
   return (
     <section className="flex min-w-0 flex-col gap-3">
       <h2 className="text-xl font-bold">{title}</h2>
-      {rows.length === 0 ? <p className="text-[15px] text-muted-foreground">{empty}</p> : rows.map((r) => (
+      {rows.length === 0 ? <p className="text-sm text-muted-foreground">{empty}</p> : rows.map((r) => (
         <Card key={r.id} className="p-5">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
@@ -62,7 +62,7 @@ export function RequestList({ title, empty, rows, isAdmin, pending, onDecide, af
           </div>
           <ul className="mt-3 divide-y divide-border border-t border-border">
             {'orderNo' in r ? r.lines.map((l) => (
-              <li key={l.id} className="flex flex-wrap justify-between gap-x-4 py-2 text-[15px]">
+              <li key={l.id} className="flex flex-wrap justify-between gap-x-4 py-2 text-sm">
                 <span><b>{l.itemName}</b>, {packs(l.packages, l.packageName, l.packageQty, l.unit)}{l.supplierName ? <span className="text-muted-foreground"> from {l.supplierName}</span> : null}</span>
                 <span className="tabular-nums">{l.price === null ? 'No price yet' : rs(l.amount)}</span>
               </li>
@@ -125,7 +125,7 @@ function CountLines({ c }: { c: StoreCount }) {
       {off.map((l) => {
         const d = Math.round((l.countedQty - l.systemQty) * 1000) / 1000;
         return (
-          <li key={l.id} className="flex flex-wrap justify-between gap-x-4 py-2 text-[15px]">
+          <li key={l.id} className="flex flex-wrap justify-between gap-x-4 py-2 text-sm">
             <span><b>{l.itemName}</b>, counted {qty(l.countedQty, l.unit)}, system said {num(l.systemQty)}{l.adjNo ? <span className="text-muted-foreground"> ({l.adjNo})</span> : null}</span>
             <span className={d < 0 ? 'font-semibold text-red-700 dark:text-red-400' : 'font-semibold text-emerald-700 dark:text-emerald-400'}>
               {qty(Math.abs(d), l.unit)} {d < 0 ? 'missing' : 'extra'}, {rs(Math.abs(l.diffValue))}
@@ -133,7 +133,7 @@ function CountLines({ c }: { c: StoreCount }) {
           </li>
         );
       })}
-      {same > 0 && <li className="py-2 text-[15px] text-muted-foreground">{same === 1 ? '1 item matches' : `${same} items match`}</li>}
+      {same > 0 && <li className="py-2 text-sm text-muted-foreground">{same === 1 ? '1 item matches' : `${same} items match`}</li>}
     </>
   );
 }

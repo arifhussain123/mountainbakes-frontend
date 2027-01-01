@@ -186,16 +186,16 @@ function DrawerBody({ target, dashboardBranchId }: { target: DrillTarget; dashbo
                         {r.source}
                         {r.detail ? ` · ${r.detail}` : ''}
                       </p>
-                      <p className="text-[11px] text-muted-foreground/80">
+                      <p className="text-xs text-muted-foreground/80">
                         {[r.createdBy && `Created by ${r.createdBy}`, r.approvedBy && `Approved by ${r.approvedBy}`]
                           .filter(Boolean)
                           .join(' · ') || 'No creator / approver recorded'}
-                        <span className="ml-1 font-mono text-[10px] select-all">· ID {r.id}</span>
+                        <span className="ml-1 font-mono text-xs select-all">· ID {r.id}</span>
                       </p>
                     </div>
                     <div className="flex flex-col items-end gap-1">
                       <span className="font-bold tabular-nums">{format(r.amount)}</span>
-                      <span className="rounded bg-muted px-1.5 py-0.5 text-[10.5px] font-bold text-muted-foreground capitalize">
+                      <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-bold text-muted-foreground capitalize">
                         {r.status.replace(/_/g, ' ')}
                       </span>
                     </div>

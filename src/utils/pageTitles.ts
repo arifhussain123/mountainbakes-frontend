@@ -53,6 +53,7 @@ export const PAGE_TITLES: Record<string, string> = {
   [ROUTES.BRANCH_CLOSING]: 'Branch Closing',
   [ROUTES.BRANCH_DAILY_SALE]: 'Daily Sale Record',
   [ROUTES.BRANCH_EVENTS]: 'Special Events',
+  [ROUTES.BRANCH_CASH_TRANSFERS]: 'Cash Deposits',
 
   // Production
   [ROUTES.PRODUCTION_DASHBOARD]: 'Production Dashboard',
@@ -87,6 +88,7 @@ export const PAGE_TITLES: Record<string, string> = {
   [ROUTES.STORE_ACCOUNTS]: 'Store Accounts',
   [ROUTES.STORE_SETTINGS]: 'Store Settings',
 
+  [ROUTES.FINANCE_CASH_TRANSFERS]: 'Cash Transfers',
   // Finance Ledger. Several deliberately differ from their nav label — the nav
   // has a column of finance items and does not need to say "Finance" eleven
   // times, whereas the page heading is read on its own.

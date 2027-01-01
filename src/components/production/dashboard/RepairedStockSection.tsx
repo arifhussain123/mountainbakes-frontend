@@ -55,7 +55,7 @@ export function RepairedStockSection({ token, period, branchId, scope, periodNam
               <RepairedArea data={d.series} bucket={d.bucket} />
             </Figure>
             <div className="flex min-w-0 flex-col gap-2.5">
-              <p className="text-xs font-bold uppercase tracking-[0.5px] text-muted-foreground">Top 10 repaired products</p>
+              <p className="text-xs font-bold text-muted-foreground">Top 10 repaired products</p>
               {top.length === 0 ? (
                 <EmptyState height={160}>
                   <span className="max-w-[240px] px-3">
@@ -65,7 +65,7 @@ export function RepairedStockSection({ token, period, branchId, scope, periodNam
               ) : (
                 <ol className="flex flex-col gap-2" aria-label="Top 10 products by units repaired">
                   {top.map((p) => (
-                    <li key={p.productId ?? p.productName} className="grid grid-cols-[minmax(0,120px)_1fr_44px] items-center gap-2 text-[12.5px]">
+                    <li key={p.productId ?? p.productName} className="grid grid-cols-[minmax(0,120px)_1fr_44px] items-center gap-2 text-xs">
                       <span className="truncate font-semibold" title={p.productName}>{p.productName}</span>
                       <span className="block h-2.5 overflow-hidden rounded-full bg-muted">
                         <span className="block h-full rounded-full" style={{ width: `${Math.max((p.units / max) * 100, 3)}%`, backgroundColor: chartColors.repaired }} />

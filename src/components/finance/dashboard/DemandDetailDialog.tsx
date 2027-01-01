@@ -40,7 +40,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="rounded-lg border bg-card px-3.5 py-2.5">
-      <p className="mb-1 text-[11px] font-extrabold tracking-[0.1em] text-muted-foreground uppercase">{title}</p>
+      <p className="mb-1 text-xs font-extrabold text-muted-foreground">{title}</p>
       {children}
     </div>
   );
@@ -195,7 +195,7 @@ export function DemandDetailDialog({
                 </Section>
               )}
 
-              <p className="font-mono text-[10px] text-muted-foreground select-all">ID {order.id}</p>
+              <p className="font-mono text-xs text-muted-foreground select-all">ID {order.id}</p>
             </>
           )}
         </div>

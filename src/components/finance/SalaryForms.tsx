@@ -293,7 +293,7 @@ export function SalaryForm({
       {!salary && outstanding.length > 0 && (
         <div className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950/40">
           <div className="flex items-baseline justify-between gap-3">
-            <p className="text-xs font-medium uppercase tracking-wide text-amber-800 dark:text-amber-300">
+            <p className="text-xs font-medium text-amber-800 dark:text-amber-300">
               Advances to recover
             </p>
             <Money value={recoveredTotal} className="text-sm font-semibold" />
@@ -314,7 +314,7 @@ export function SalaryForm({
                     className={cn(
                       'flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2 text-left transition-colors',
                       on
-                        ? 'border-primary bg-primary/10'
+                        ? 'border-primary bg-accent'
                         : 'border-input bg-background opacity-60 hover:opacity-100',
                     )}
                   >
@@ -364,7 +364,7 @@ export function SalaryForm({
               onClick={() => form.setValue('account', a)}
               className={cn(
                 'rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
-                account === a ? 'border-primary bg-primary/10 text-primary' : 'border-input hover:bg-accent',
+                account === a ? 'border-primary bg-accent text-primary' : 'border-input hover:bg-accent',
               )}
             >
               {FINANCE_ACCOUNT_LABELS[a]}
@@ -846,7 +846,7 @@ export function EmployeeAdvanceForm({
 
       {employeeId && (
         <div className="space-y-1.5 rounded-lg border p-3">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Previous payment</p>
+          <p className="text-xs font-medium text-muted-foreground">Previous payment</p>
           {summaryQ.isLoading ? (
             <p className="text-xs text-muted-foreground">Loading…</p>
           ) : !summary ? (
@@ -891,7 +891,7 @@ export function EmployeeAdvanceForm({
               onClick={() => form.setValue('account', a)}
               className={cn(
                 'rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
-                account === a ? 'border-primary bg-primary/10 text-primary' : 'border-input hover:bg-accent',
+                account === a ? 'border-primary bg-accent text-primary' : 'border-input hover:bg-accent',
               )}
             >
               {FINANCE_ACCOUNT_LABELS[a]}

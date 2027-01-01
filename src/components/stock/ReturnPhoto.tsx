@@ -85,7 +85,7 @@ export const ReturnPhoto = memo(function ReturnPhoto({
           className={cn(
             'text-muted-foreground',
             // A table cell is narrow: small and wrapped under the thumbnail.
-            size === 'md' ? 'max-w-[7.5rem] text-center text-[11px] leading-tight' : 'text-xs',
+            size === 'md' ? 'max-w-[7.5rem] text-center text-xs leading-tight' : 'text-xs',
           )}
         >
           {LEGACY_SINGLE_PHOTO_NOTE}

@@ -115,8 +115,8 @@ export function StorePurchaseOrdersPage() {
                   <button type="button" aria-pressed={on} onClick={() => setChosen(x.id)}
                     className={cn('w-full rounded-2xl border px-4 py-3.5 text-left', on ? cn('border-transparent', heroBg) : 'border-border bg-card text-foreground hover:border-primary/50')}>
                     <span className="flex items-baseline justify-between gap-2 font-bold"><span className="truncate">{x.supplierName}</span><span className="whitespace-nowrap text-sm tabular-nums">{totalText(x)}</span></span>
-                    <span className={cn('block text-[15px]', on ? 'text-white/90' : 'text-muted-foreground')}>{x.poNo}, {statusText(x.status)}</span>
-                    {late(x, today) && <span className={cn('block text-sm font-bold', on ? 'text-[#d8b26a]' : 'text-red-700 dark:text-red-400')}>Late, expected {fd(x.expectedDate)}</span>}
+                    <span className={cn('block text-sm', on ? 'text-white/90' : 'text-muted-foreground')}>{x.poNo}, {statusText(x.status)}</span>
+                    {late(x, today) && <span className={cn('block text-sm font-bold', on ? 'text-[#f7b32b]' : 'text-red-700 dark:text-red-400')}>Late, expected {fd(x.expectedDate)}</span>}
                   </button>
                 </li>
               );
@@ -184,26 +184,26 @@ function OrderDetail({ o, token, isAdmin, today }: { o: StorePurchaseOrder; toke
       <div className={cn('flex flex-wrap items-start justify-between gap-3 px-5 py-5 sm:px-6', heroBg)}>
         <div className="min-w-0">
           <h2 className="text-2xl font-extrabold">{o.supplierName}</h2>
-          <p className="text-[15px] text-white/90">{o.poNo}, ordered {fd(o.orderDate)}{o.reorderNo ? `, from ${o.reorderNo}` : ''}</p>
-          {(o.supplierPhone || o.supplierWhatsapp) && <a href={`tel:${(o.supplierPhone ?? o.supplierWhatsapp)!.replace(/[^+\d]/g, '')}`} className="text-[15px] font-bold text-white underline underline-offset-2">{o.supplierPhone ?? o.supplierWhatsapp}</a>}
+          <p className="text-sm text-white/90">{o.poNo}, ordered {fd(o.orderDate)}{o.reorderNo ? `, from ${o.reorderNo}` : ''}</p>
+          {(o.supplierPhone || o.supplierWhatsapp) && <a href={`tel:${(o.supplierPhone ?? o.supplierWhatsapp)!.replace(/[^+\d]/g, '')}`} className="text-sm font-bold text-white underline underline-offset-2">{o.supplierPhone ?? o.supplierWhatsapp}</a>}
         </div>
         <div className="sm:text-right">
           <Pill tone={TONE[o.status]}>{STORE_PO_STATUS_LABELS[o.status]}</Pill>
-          <p className="mt-1.5 text-[28px] font-extrabold leading-tight tabular-nums">{totalText(o)}</p>
+          <p className="mt-1.5 text-2xl font-extrabold leading-tight tabular-nums">{totalText(o)}</p>
         </div>
       </div>
 
       <div className="flex flex-col gap-5 p-5 sm:p-6">
         {o.expectedDate && open && (
-          <p className={cn('rounded-xl px-4 py-3 text-[15px] font-semibold', late(o, today) ? 'bg-red-50 text-red-800 dark:bg-red-500/10 dark:text-red-300' : 'bg-[#f5e8c9] text-[#4a2c00]')}>
+          <p className={cn('rounded-xl px-4 py-3 text-sm font-semibold', late(o, today) ? 'bg-red-50 text-red-800 dark:bg-red-500/10 dark:text-red-300' : 'bg-[#fff6e0] text-[#744500]')}>
             {late(o, today) ? `This is late. It was expected ${fd(o.expectedDate)}.` : `Expected ${o.expectedDate === today ? 'today' : fd(o.expectedDate)}.`}
           </p>
         )}
-        {(o.cancelReason || o.shortCloseReason) && <p className="rounded-xl bg-muted px-4 py-3 text-[15px]"><b>{o.cancelReason ? 'Cancelled' : 'Closed'}:</b> {o.cancelReason ?? o.shortCloseReason}</p>}
+        {(o.cancelReason || o.shortCloseReason) && <p className="rounded-xl bg-muted px-4 py-3 text-sm"><b>{o.cancelReason ? 'Cancelled' : 'Closed'}:</b> {o.cancelReason ?? o.shortCloseReason}</p>}
 
         {!waiting && o.status !== 'cancelled' && (
           <div>
-            <p className="mb-2 flex justify-between text-[15px] font-bold"><span>Arrived so far</span><span className="tabular-nums">{Math.floor(share(o) * 100)}%</span></p>
+            <p className="mb-2 flex justify-between text-sm font-bold"><span>Arrived so far</span><span className="tabular-nums">{Math.floor(share(o) * 100)}%</span></p>
             <Meter share={share(o)} />
           </div>
         )}
@@ -213,7 +213,7 @@ function OrderDetail({ o, token, isAdmin, today }: { o: StorePurchaseOrder; toke
             const missing = poMissing(l);
             const came = l.receivedQtyBase;
             return (
-              <li key={l.id} className="flex items-start justify-between gap-4 py-3.5 text-[15px]">
+              <li key={l.id} className="flex items-start justify-between gap-4 py-3.5 text-sm">
                 <span className="min-w-0">
                   <b className="block text-base">{titleCase(l.itemName)}</b>
                   <span className="block text-muted-foreground">{packs(l.qtyPackages, l.packageName, l.packageQty, l.unit)}{l.expectedPrice ? ` at ${rs(l.expectedPrice)}` : ''}</span>
@@ -242,7 +242,7 @@ function OrderDetail({ o, token, isAdmin, today }: { o: StorePurchaseOrder; toke
             <h3 className="text-lg font-bold">Deliveries</h3>
             <ul className="mt-1 divide-y divide-border">
               {o.receipts.map((r) => (
-                <li key={r.id} className="flex justify-between gap-3 py-2.5 text-[15px]">
+                <li key={r.id} className="flex justify-between gap-3 py-2.5 text-sm">
                   <span><b>{r.receiptNo}</b>, {fd(r.receiptDate)}{r.receivedByName ? <span className="text-muted-foreground">, {r.receivedByName}</span> : null}</span>
                   <span className="whitespace-nowrap font-semibold tabular-nums">{rs(r.totalAmount)}</span>
                 </li>

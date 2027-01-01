@@ -239,7 +239,7 @@ function SummaryCard({
 }) {
   const body = (
     <>
-      <div className="flex items-center justify-between text-xs uppercase tracking-wide text-muted-foreground">
+      <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">{icon}{label}</span>
         {onClick && <ChevronRight className="h-4 w-4" />}
       </div>
@@ -252,7 +252,7 @@ function SummaryCard({
       {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
     </>
   );
-  const cls = cn('rounded-xl border bg-card p-4 text-left', emphasis && 'border-primary/40 bg-primary/5');
+  const cls = cn('rounded-xl border bg-card p-4 text-left', emphasis && 'border-primary/40 bg-accent');
   return onClick ? (
     <button type="button" onClick={onClick} className={cn(cls, 'transition hover:border-primary hover:shadow-sm focus-visible:outline-2')}>
       {body}
@@ -266,7 +266,7 @@ function ResultCard({ ledger, loading }: { ledger: FinanceMonthLedger | undefine
     <div className={cn('rounded-xl border p-4',
       !ledger ? 'bg-card' : profit ? 'border-emerald-300 bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-950/40'
         : 'border-red-300 bg-red-50 dark:border-red-900 dark:bg-red-950/40')}>
-      <div className="flex items-center gap-1.5 text-xs uppercase tracking-wide text-muted-foreground">
+      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
         {profit ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />} Profit / Loss
       </div>
       {loading || !ledger ? <Skeleton className="mt-2 h-7 w-32" /> : (
@@ -349,7 +349,7 @@ function HistoryList({ months, loading, onOpen }: { months: FinanceMonthRecord[]
           <TableHeader>
             <TableRow data-table-head>
               {['Month', 'Status', 'Opening', 'Income', 'Expense', 'Closing', 'Closed By', 'Closed At'].map((h) => (
-                <TableHead key={h} className={cn('text-xs font-semibold uppercase tracking-wide text-muted-foreground',
+                <TableHead key={h} className={cn('text-xs font-semibold text-muted-foreground',
                   ['Opening', 'Income', 'Expense', 'Closing'].includes(h) && 'text-right')}>{h}</TableHead>
               ))}
             </TableRow>

@@ -80,7 +80,7 @@ export function ReceiptUploader({
         }}
         className={cn(
           'rounded-xl border-2 border-dashed p-4 text-center transition-colors sm:p-6',
-          dragging ? 'border-primary bg-primary/5' : 'border-border',
+          dragging ? 'border-primary bg-accent' : 'border-border',
         )}
       >
         <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-center">
@@ -150,7 +150,7 @@ export function ReceiptUploader({
                   </span>
                 )}
               </button>
-              <span className="absolute left-1 top-1 rounded bg-background/90 px-1.5 text-[11px] font-medium tabular-nums">{i + 1}</span>
+              <span className="absolute left-1 top-1 rounded bg-background/90 px-1.5 text-xs font-medium tabular-nums">{i + 1}</span>
               {!p.saved && (
                 <button
                   type="button"
@@ -162,7 +162,7 @@ export function ReceiptUploader({
                   <X className="size-3.5" />
                 </button>
               )}
-              <div className="absolute inset-x-0 bottom-0 space-y-1 bg-background/90 px-1.5 py-1 text-[11px]">
+              <div className="absolute inset-x-0 bottom-0 space-y-1 bg-background/90 px-1.5 py-1 text-xs">
                 {p.status === 'processing' && <span className="flex items-center gap-1"><Loader2 className="size-3 animate-spin" /> Preparing…</span>}
                 {p.status === 'uploading' && (
                   <>

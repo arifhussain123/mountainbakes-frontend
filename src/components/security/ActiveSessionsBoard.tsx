@@ -209,7 +209,7 @@ function GroupRow({
             <span className="font-mono text-sm font-medium">{g.userCode ?? '—'}</span>
             <span className="truncate text-sm text-muted-foreground">{g.userName}</span>
             {g.userRole && (
-              <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] capitalize text-muted-foreground">
+              <span className="rounded bg-muted px-1.5 py-0.5 text-xs capitalize text-muted-foreground">
                 {g.userRole.replace(/_/g, ' ')}
               </span>
             )}

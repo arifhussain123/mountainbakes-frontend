@@ -59,7 +59,7 @@ const CATEGORY_STYLES: Record<EventCategory, string> = {
   ahlul_bayt: 'bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300',
   national: 'bg-green-50 text-green-800 dark:bg-green-950 dark:text-green-300',
   international: 'bg-pink-50 text-pink-700 dark:bg-pink-950 dark:text-pink-300',
-  company: 'bg-primary/10 text-primary',
+  company: 'bg-accent text-primary',
 };
 
 export function EventCategoryBadge({ category }: { category: EventCategory }) {

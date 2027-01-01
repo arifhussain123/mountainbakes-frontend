@@ -162,18 +162,18 @@ function ResignationForm({ initialEmployeeId, onDone }: { initialEmployeeId: str
               className="h-11 pl-9 md:h-10"
             />
           </div>
-          <div className="overflow-hidden rounded-lg border">
+          <div className="overflow-hidden rounded-lg border bg-card">
             {searchQ.isLoading ? (
               <div className="space-y-2 p-3">
                 <Skeleton className="h-5 w-full" />
                 <Skeleton className="h-5 w-4/5" />
               </div>
             ) : searchQ.isError ? (
-              <p className="p-3.5 text-[13px] text-red-700 dark:text-red-300">
+              <p className="p-3.5 text-sm text-red-700 dark:text-red-300">
                 Employees could not be loaded. {searchQ.error instanceof Error ? searchQ.error.message : ''}
               </p>
             ) : results.length === 0 ? (
-              <p className="p-3.5 text-[13px] text-muted-foreground">
+              <p className="p-3.5 text-sm text-muted-foreground">
                 {term ? `No employee matches “${term}”.` : 'No employees on the payroll yet.'}
               </p>
             ) : (
@@ -188,15 +188,15 @@ function ResignationForm({ initialEmployeeId, onDone }: { initialEmployeeId: str
                       <span className="flex min-w-0 flex-wrap items-baseline gap-x-2.5">
                         <span className="font-mono text-xs text-muted-foreground">{e.employeeCode}</span>
                         <span className="text-sm font-semibold">{e.name}</span>
-                        <span className="text-[12.5px] text-muted-foreground">{e.department}</span>
+                        <span className="text-xs text-muted-foreground">{e.department}</span>
                       </span>
                       {e.resignation ? (
-                        <span className="rounded bg-red-100 px-1.5 py-0.5 text-[11.5px] font-semibold text-red-800 dark:bg-red-950 dark:text-red-300">
+                        <span className="rounded bg-red-100 px-1.5 py-0.5 text-xs font-semibold text-red-800 dark:bg-red-950 dark:text-red-300">
                           Resigned
                         </span>
                       ) : (
                         !e.isActive && (
-                          <span className="rounded bg-muted px-1.5 py-0.5 text-[11.5px] font-semibold text-muted-foreground">
+                          <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-semibold text-muted-foreground">
                             Inactive
                           </span>
                         )
@@ -227,9 +227,9 @@ function ResignationForm({ initialEmployeeId, onDone }: { initialEmployeeId: str
         <>
           <div className="space-y-2.5 rounded-lg border bg-muted/50 px-3.5 py-3">
             <div className="flex items-center justify-between gap-2.5">
-              <p className="text-[15px] font-bold">
+              <p className="text-sm font-bold">
                 {employee.name}{' '}
-                <span className="font-mono text-[13px] font-medium text-muted-foreground">{employee.employeeCode}</span>
+                <span className="font-mono text-sm font-medium text-muted-foreground">{employee.employeeCode}</span>
               </p>
               <Button
                 variant="link"
@@ -243,7 +243,7 @@ function ResignationForm({ initialEmployeeId, onDone }: { initialEmployeeId: str
                 Change
               </Button>
             </div>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px] sm:grid-cols-3">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-3">
               {(
                 [
                   ['Department', employee.department],
@@ -353,7 +353,7 @@ function ResignationForm({ initialEmployeeId, onDone }: { initialEmployeeId: str
                 </Notice>
               )}
 
-              <label className="flex cursor-pointer items-start gap-2.5 text-[13.5px]">
+              <label className="flex cursor-pointer items-start gap-2.5 text-sm">
                 <input
                   type="checkbox"
                   checked={confirmed}
@@ -397,8 +397,8 @@ function Notice({ tone, children }: { tone: 'warning' | 'danger'; children: Reac
       role={tone === 'danger' ? 'alert' : undefined}
       className={
         tone === 'danger'
-          ? 'rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-[13px] text-pretty text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200'
-          : 'rounded-md bg-amber-50 px-3 py-2.5 text-[13px] text-pretty text-amber-950 dark:bg-amber-950/40 dark:text-amber-100'
+          ? 'rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-pretty text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200'
+          : 'rounded-md bg-amber-50 px-3 py-2.5 text-sm text-pretty text-amber-950 dark:bg-amber-950/40 dark:text-amber-100'
       }
     >
       {children}

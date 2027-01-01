@@ -325,7 +325,7 @@ export function DataTable<TData>({
           `md:` breakpoint resolves against the print page box. */}
       <div
         className={cn(
-          'rounded-lg border bg-card overflow-hidden',
+          'rounded-2xl border bg-card overflow-hidden',
           cards && 'hidden md:block print-table-wrap',
           // The first and last columns keep their inset from the card's edge.
           dense &&
@@ -375,7 +375,7 @@ export function DataTable<TData>({
                 <TableRow
                   key={row.id}
                   data-state={isRowSelected?.(row.original) ? 'selected' : undefined}
-                  className={cn('hover:bg-muted/30 transition-colors', onRowClick && 'cursor-pointer')}
+                  className={cn(onRowClick && 'cursor-pointer')}
                   onClick={onRowClick ? (e) => {
                     if (!(e.target as HTMLElement).closest('button, a, input, label, select')) onRowClick(row.original);
                   } : undefined}
@@ -502,7 +502,7 @@ function DataTableCards<TData>({
         const { title, subtitle, badges, figures, fields, actions } = bucketCells(row);
         return (
           // `mb-card`: the phone redesign's white card (light mode; globals.css).
-          <div key={row.id} className="mb-card rounded-lg border bg-card p-3.5">
+          <div key={row.id} className="mb-card rounded-2xl border bg-card p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 {title && (
@@ -517,7 +517,7 @@ function DataTableCards<TData>({
                 )}
               </div>
               {badges.length > 0 && (
-                <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+                <div className="flex max-w-[65%] shrink-0 flex-wrap items-center justify-end gap-1">
                   {badges.map((c) => (
                     <span key={c.id}><CellContent cell={c} /></span>
                   ))}
@@ -536,7 +536,7 @@ function DataTableCards<TData>({
               <dl className="mt-2.5 flex flex-wrap gap-px overflow-hidden rounded-lg border bg-border">
                 {figures.map((c) => (
                   <div key={c.id} className="flex flex-1 basis-0 flex-col items-center justify-between gap-1 bg-card px-1.5 py-2 text-center">
-                    <dt className="text-[10px] font-medium leading-tight tracking-tight text-muted-foreground">{mobileLabel(c)}</dt>
+                    <dt className="text-xs font-medium leading-tight tracking-tight text-muted-foreground">{mobileLabel(c)}</dt>
                     <dd className="whitespace-nowrap text-sm font-medium leading-5 tabular-nums">
                       <CellContent cell={c} />
                     </dd>
@@ -569,7 +569,7 @@ function DataTableCards<TData>({
                           : 'min-w-0 flex-wrap items-baseline justify-between gap-y-0'
                       )}
                     >
-                      <dt className="shrink-0 text-muted-foreground">{mobileLabel(c)}</dt>
+                      <dt className="max-w-[60%] text-muted-foreground">{mobileLabel(c)}</dt>
                       <dd
                         className={cn(
                           'min-w-0 font-medium',
@@ -609,8 +609,8 @@ function DataTableCards<TData>({
           columns are exactly the ones bucketed as the card's title/subtitle, so
           that annotation is what filters them. */}
       {showFooter && (
-        <div className="rounded-lg border bg-muted/50 p-3 max-md:rounded-[24px] max-md:border-0 max-md:bg-accent">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Total</p>
+        <div className="rounded-lg border bg-muted/50 p-3 max-md:rounded-2xl">
+          <p className="text-sm font-semibold">Total</p>
           <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
             {table.getFooterGroups().flatMap((fg) =>
               fg.headers
@@ -621,7 +621,7 @@ function DataTableCards<TData>({
                 })
                 .map((h) => (
                   <div key={h.id} className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2">
-                    <dt className="shrink-0 text-muted-foreground">
+                    <dt className="max-w-[60%] text-muted-foreground">
                       {flexRender(h.column.columnDef.header, h.getContext())}
                     </dt>
                     <dd className="ml-auto min-w-0 text-right font-semibold tabular-nums">

@@ -58,31 +58,31 @@ export function ReturnStockSection({ token, period, branchId, scope, periodName,
           <div className="flex flex-col gap-5">
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
               <Figure label={donutLabel} className="flex flex-col gap-3">
-                <p className="text-xs font-bold uppercase tracking-[0.5px] text-muted-foreground">By reason</p>
+                <p className="text-xs font-bold text-muted-foreground">By reason</p>
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
                   <ReasonDonut slices={slices} />
-                  <ul className="flex min-w-[170px] flex-1 flex-col gap-2 text-[12.5px]">
+                  <ul className="flex min-w-[170px] flex-1 flex-col gap-2 text-xs">
                     {slices.map((s) => (
                       <li key={s.label} className="flex items-center gap-2">
                         <span className="size-[9px] shrink-0 rounded-[3px]" style={{ backgroundColor: s.color }} aria-hidden />
                         <span className="min-w-0 flex-1 truncate font-medium text-muted-foreground">{s.label}</span>
                         <b className="tabular-nums">{fmt(s.value)}</b>
-                        <span className="w-11 text-right text-[11px] tabular-nums text-muted-foreground">{total > 0 ? `${Math.round((s.value / total) * 100)}%` : ''}</span>
+                        <span className="w-11 text-right text-xs tabular-nums text-muted-foreground">{total > 0 ? `${Math.round((s.value / total) * 100)}%` : ''}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Sorted from the free-text reason by keyword{lead && lead.value > 0 ? `; ${lead.label.toLowerCase()} leads` : ''}.
                 </p>
               </Figure>
               <Figure label={lineLabel} className="flex flex-col gap-3">
-                <p className="text-xs font-bold uppercase tracking-[0.5px] text-muted-foreground">Returned per {BUCKET_UNIT[d.bucket]}</p>
+                <p className="text-xs font-bold text-muted-foreground">Returned per {BUCKET_UNIT[d.bucket]}</p>
                 <ReturnsLine data={d.series} bucket={d.bucket} />
               </Figure>
             </div>
             <div className="flex flex-col gap-2">
-              <p className="text-xs font-bold uppercase tracking-[0.5px] text-muted-foreground">Branch × top 5 returned products</p>
+              <p className="text-xs font-bold text-muted-foreground">Branch × top 5 returned products</p>
               <HeatGrid
                 products={d.breakdown.heat.products}
                 rows={d.breakdown.heat.rows}

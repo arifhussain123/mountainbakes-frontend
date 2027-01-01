@@ -72,7 +72,7 @@ export function Panel({
     // Phone (light): white redesign card with the title as a plain heading.
     <section className={cn('mb-card min-w-0 overflow-hidden rounded-xl border bg-card shadow-xs', className)}>
       <header className="mb-head flex flex-wrap items-center justify-between gap-2 border-b bg-fin-soft px-4 py-2.5">
-        <h2 className="mb-head-title text-xs font-extrabold tracking-[0.1em] text-foreground uppercase">{title}</h2>
+        <h2 className="mb-head-title text-xs font-extrabold text-foreground">{title}</h2>
         {aside}
       </header>
       <div className={cn('p-4', bodyClassName)}>{children}</div>
@@ -441,9 +441,9 @@ export function BarList({
             className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 rounded-md px-1 py-0.5 text-left enabled:cursor-pointer enabled:hover:bg-fin-row-hover sm:grid-cols-[minmax(0,11rem)_1fr_auto]"
           >
             <span className="min-w-0">
-              <span className="block truncate text-[13px] font-bold">{r.label}</span>
+              <span className="block truncate text-sm font-bold">{r.label}</span>
               {r.sub && (
-                <span className="block text-[10.5px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                <span className="block text-xs font-bold text-muted-foreground">
                   {r.sub}
                 </span>
               )}
@@ -457,7 +457,7 @@ export function BarList({
                 }}
               />
             </span>
-            <span className="col-start-2 row-start-1 text-right text-[13px] font-bold whitespace-nowrap tabular-nums sm:col-start-3">
+            <span className="col-start-2 row-start-1 text-right text-sm font-bold whitespace-nowrap tabular-nums sm:col-start-3">
               {format(r.value)}
             </span>
           </button>

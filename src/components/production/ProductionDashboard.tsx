@@ -8,7 +8,6 @@ import { ROUTES } from '@/utils/routes';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { parseISO, format } from 'date-fns';
 import dynamic from 'next/dynamic';
-import { Plus_Jakarta_Sans } from 'next/font/google';
 import { useIsFetching, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { useProductionOverview } from '@/lib/queries';
@@ -28,7 +27,6 @@ import { CurrentStockSection } from './dashboard/CurrentStockSection';
 
 // The dashboard's own typeface, per its design. Declared under the app's
 // --font-sans name so everything below the wrapper picks it up, charts included.
-const jakarta = Plus_Jakarta_Sans({ variable: '--font-sans', subsets: ['latin'] });
 
 // Charts pull in recharts; load lazily on the client to keep the initial bundle lean.
 const MonthlyDemandProduction = dynamic(() => import('./ProductionCharts').then((m) => m.MonthlyDemandProduction), { ssr: false });
@@ -94,11 +92,11 @@ function coverage(r: { demand: number; produced: number; stock: number }) {
 
 function PlanTable({ rows }: { rows: ProductionWeek['plan'] }) {
   if (rows.length === 0) return <Empty />;
-  const th = 'px-1.5 py-2 text-right text-[11px] font-bold uppercase tracking-[0.5px] text-muted-foreground first:pl-0 last:pr-0';
+  const th = 'px-1.5 py-2 text-right text-xs font-bold text-muted-foreground first:pl-0 last:pr-0';
   const td = 'px-1.5 py-2.5 text-right tabular-nums';
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[760px] border-collapse text-[13px]">
+      <table className="w-full min-w-[760px] border-collapse text-sm">
         <thead>
           <tr className="border-b">
             <th className={cn(th, 'text-left')}>Product</th>
@@ -127,7 +125,7 @@ function PlanTable({ rows }: { rows: ProductionWeek['plan'] }) {
                     <div className="h-[7px] flex-1 overflow-hidden rounded-full bg-muted">
                       <div className={cn('h-full rounded-full', c.bar)} style={{ width: `${Math.min(c.pct, 100)}%` }} />
                     </div>
-                    <span className="w-9 text-right text-[11.5px] tabular-nums text-muted-foreground">{c.pct}%</span>
+                    <span className="w-9 text-right text-xs tabular-nums text-muted-foreground">{c.pct}%</span>
                   </div>
                 </td>
                 <td className="py-2.5 pl-1.5 text-left"><Badge tone={c.tone}>{c.label}</Badge></td>
@@ -150,7 +148,7 @@ function Heatmap({ heat, selectedId }: { heat: ProductionWeek['heat']; selectedI
           <tr>
             <th className="w-[150px]" />
             {heat.products.map((p) => (
-              <th key={p.productId ?? p.productName} className="px-0.5 pb-1 text-center align-bottom text-[10.5px] font-bold leading-tight text-muted-foreground [text-wrap:balance]" title={p.productName}>
+              <th key={p.productId ?? p.productName} className="px-0.5 pb-1 text-center align-bottom text-xs font-bold leading-tight text-muted-foreground [text-wrap:balance]" title={p.productName}>
                 {p.productName}
               </th>
             ))}
@@ -169,7 +167,7 @@ function Heatmap({ heat, selectedId }: { heat: ProductionWeek['heat']; selectedI
                 return (
                   <td
                     key={i}
-                    className={cn('h-8 rounded-md text-center text-[11.5px] font-bold tabular-nums', v === 0 && 'bg-muted/50 text-muted-foreground', t > 0.55 && 'text-white')}
+                    className={cn('h-8 rounded-md text-center text-xs font-bold tabular-nums', v === 0 && 'bg-muted/50 text-muted-foreground', t > 0.55 && 'text-white')}
                     style={v > 0 ? { backgroundColor: `color-mix(in oklab, var(--chart-1) ${Math.round(a * 100)}%, transparent)` } : undefined}
                   >
                     {v > 0 ? fmt(v) : '–'}
@@ -202,13 +200,13 @@ function Recent({ rows }: { rows: ProductionWeek['recent'] }) {
         try { const d = parseISO(r.submittedAt); day = format(d, 'MMM d'); time = format(d, 'HH:mm'); } catch { /* keep blank */ }
         return (
           <li key={r.id} className="grid grid-cols-[44px_1fr_auto] items-center gap-2.5 border-t border-border/60 py-[9px]">
-            <span className="text-[11.5px] font-semibold leading-tight text-muted-foreground">
+            <span className="text-xs font-semibold leading-tight text-muted-foreground">
               <span className="block tabular-nums">{time}</span>
-              <span className="block text-[10px] font-medium">{day}</span>
+              <span className="block text-xs font-medium">{day}</span>
             </span>
             <span className="flex min-w-0 flex-col gap-0.5">
-              <b className="truncate text-[13px] font-semibold">{shortBranch(r.branchName ?? '')}</b>
-              <span className="text-[11.5px] text-muted-foreground">
+              <b className="truncate text-sm font-semibold">{shortBranch(r.branchName ?? '')}</b>
+              <span className="text-xs text-muted-foreground">
                 {r.products} {r.products === 1 ? 'product' : 'products'} · {fmt(r.units)} units{r.wasChanged ? ' · changed' : ''}
               </span>
             </span>
@@ -328,9 +326,7 @@ export function ProductionDashboard({ embedded = false }: { embedded?: boolean }
   const sectionProps = { token, period, branchId, scope, periodName: per.name, versus: per.versus };
 
   return (
-    // `mb-font`: on a phone the redesign's Urbanist replaces this page's own
-    // Plus Jakarta (globals.css). Desktop keeps Jakarta.
-    <div className={cn(jakarta.variable, 'mb-font min-w-0 space-y-4 font-sans')}>
+    <div className="min-w-0 space-y-4">
       <PageBanner
         title={user?.displayName ? `${greeting(now)}, ${user.displayName}` : greeting(now)}
         note={data ? `Production Dashboard · ${scope}: ${fmt(demand)} units requested ${per.name}` : 'Production Dashboard'}
@@ -348,12 +344,12 @@ export function ProductionDashboard({ embedded = false }: { embedded?: boolean }
       {/* Live indicator, branch in view, period switch, refresh */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="mr-auto flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-          <div className="flex items-center gap-1.5 whitespace-nowrap text-[11.5px] text-muted-foreground">
+          <div className="flex items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground">
             <span className="size-[7px] rounded-full bg-emerald-500 animate-pulse" />
             <span>Live{updatedAt && <> · updated <span className="tabular-nums">{updatedAt}</span></>}</span>
           </div>
           {branchId && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-foreground bg-foreground py-1 pl-3 pr-1 text-[12.5px] font-semibold text-background">
+            <span className="inline-flex items-center gap-1 rounded-full border border-foreground bg-foreground py-1 pl-3 pr-1 text-xs font-semibold text-background">
               Viewing: {branchName}
               <button
                 type="button"
@@ -375,7 +371,7 @@ export function ProductionDashboard({ embedded = false }: { embedded?: boolean }
               aria-pressed={period === p.key}
               onClick={() => setPeriod(p.key)}
               className={cn(
-                'whitespace-nowrap rounded-lg px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors',
+                'whitespace-nowrap rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors',
                 period === p.key ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
               )}
             >
@@ -387,7 +383,7 @@ export function ProductionDashboard({ embedded = false }: { embedded?: boolean }
           type="button"
           onClick={refreshAll}
           disabled={fetching}
-          className="inline-flex items-center gap-1.5 rounded-[9px] border bg-card px-3.5 py-[7px] text-[12.5px] font-semibold transition-colors hover:bg-muted disabled:opacity-60 max-md:rounded-full"
+          className="inline-flex items-center gap-1.5 rounded-[9px] border bg-card px-3.5 py-[7px] text-xs font-semibold transition-colors hover:bg-muted disabled:opacity-60 max-md:rounded-full"
         >
           <RefreshCw className={cn('size-3.5', fetching && 'animate-spin')} aria-hidden />
           Refresh
@@ -435,10 +431,10 @@ export function ProductionDashboard({ embedded = false }: { embedded?: boolean }
         <div className="mb-card grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-y-2 rounded-[14px] border bg-card px-1.5 py-3">
           {strip.map((s) => (
             <div key={s.name} className="flex flex-col gap-[3px] border-l border-border/70 px-4 py-1">
-              <p className="text-[11.5px] font-semibold text-muted-foreground">{s.name}</p>
+              <p className="text-xs font-semibold text-muted-foreground">{s.name}</p>
               {isLoading
                 ? <Skeleton className="h-5 w-14" />
-                : <p className={cn('text-[17px] font-extrabold tabular-nums', s.negative && 'text-red-600 dark:text-red-400')}>{fmt(s.value)}</p>}
+                : <p className={cn('text-lg font-extrabold tabular-nums', s.negative && 'text-red-600 dark:text-red-400')}>{fmt(s.value)}</p>}
             </div>
           ))}
         </div>

@@ -63,71 +63,83 @@ function useSlides() {
   return slide;
 }
 
-/** Everything around a sign-in box: the changing bakery photos, the brand and the product name. */
+/** The design's mountain ridge: gold behind, midnight in front, snow on the top. */
+function Ridge({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 430 640 300" preserveAspectRatio="none" className={className}>
+      <path fill="#f7b32b" d="M241 570 298 523 352 566 470 438 559 533 587 518 640 570V730H241Z" />
+      <path fill="#ffffff" d="M470 438 424 488 445 503 459 486 479 520 499 485 506 495 518 489Z" />
+      <path fill="#12284c" d="M0 571 52 524 82 545 150 480 260 589 297 567 420 668 485 628 640 727V730H0Z" />
+    </svg>
+  );
+}
+
+/**
+ * The sign-in page (Figma "02 – Login"): the bakery and the brand on the left,
+ * the form on the right. On a phone the photo is a short strip above the form.
+ */
 export function LoginScene({ children }: { children: ReactNode }) {
   const { current, previous } = useSlides();
 
   return (
-    <div className="relative isolate flex min-h-dvh flex-col items-center gap-6 bg-[#041f1e] px-4 py-8 lg:items-end lg:gap-8 lg:px-[clamp(40px,4.2vw,80px)] lg:pt-[max(20px,calc((100dvh-780px)*0.55))] lg:pb-[max(20px,calc((100dvh-780px)*0.18))]">
-      <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden">
-        {[previous, current].map(
-          (i) =>
-            i >= 0 && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                key={SLIDES[i]!.file}
-                src={photo(i)}
-                alt=""
-                className={cn(
-                  'absolute inset-0 size-full object-cover object-[31%_50%] lg:object-[45%_50%]',
-                  i === current && previous >= 0 && 'animate-in fade-in duration-500',
-                )}
-              />
-            ),
-        )}
-        <div className="absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-[#041f1e]/85 via-[#041f1e]/55 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-1/4 bg-linear-to-t from-[#041f1e]/90 to-transparent" />
-      </div>
+    <div className="flex min-h-dvh flex-col bg-background lg:flex-row">
+      <div className="relative isolate h-44 shrink-0 overflow-hidden bg-[#12284c] sm:h-56 lg:sticky lg:top-0 lg:h-dvh lg:w-[44.5%]">
+        <div aria-hidden className="absolute inset-0 -z-10 lg:bottom-[20%]">
+          {[previous, current].map(
+            (i) =>
+              i >= 0 && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  key={SLIDES[i]!.file}
+                  src={photo(i)}
+                  alt=""
+                  className={cn(
+                    'absolute inset-0 size-full object-cover object-[31%_50%]',
+                    i === current && previous >= 0 && 'animate-in fade-in duration-500',
+                  )}
+                />
+              ),
+          )}
+        </div>
+        <Ridge className="absolute inset-x-0 -bottom-px h-16 w-full sm:h-24 lg:top-[48%] lg:bottom-auto lg:h-[34%]" />
+        {/* Midnight under the ridge, where the words sit. */}
+        <div aria-hidden className="absolute inset-x-0 top-[81.8%] bottom-0 hidden bg-[#12284c] lg:block" />
 
-      <div className="flex items-center gap-4 lg:absolute lg:top-12 lg:left-[clamp(40px,4.2vw,80px)] lg:gap-[clamp(16px,1.4vw,26px)]">
-        <Image
-          src={IMAGES.logo}
-          alt=""
-          width={140}
-          height={140}
-          className="size-16 scale-[1.14] object-contain lg:size-[clamp(88px,7.3vw,140px)]"
-          priority
-          unoptimized
-        />
-        <div className="text-white">
-          <h1 className="text-[28px] leading-tight font-bold tracking-tight lg:text-[clamp(40px,3.35vw,64px)]">
+        <div className="absolute inset-x-0 bottom-0 hidden px-14 pb-12 text-white lg:block">
+          <Image
+            src={IMAGES.logo}
+            alt=""
+            width={120}
+            height={120}
+            className="size-[clamp(72px,12dvh,120px)] object-contain"
+            priority
+            unoptimized
+          />
+          <h1 className="mt-4 text-[clamp(30px,3.2vw,46px)] leading-[1.13] font-bold">
+            Welcome to
+            <br />
             {COMPANY_NAME}
           </h1>
-          <p className="text-sm font-medium text-[#e4f1ef] lg:text-[clamp(16px,1.25vw,24px)]">
-            Enterprise Resource Planning
+          <p className="mt-4 max-w-[380px] text-lg font-medium">Everything you need to manage your bakery operations, all in one place.</p>
+          <p className="mt-3 font-semibold text-[#ffc64d]">Delight in every bite</p>
+        </div>
+      </div>
+
+      <div className="flex flex-1 flex-col items-center px-5 py-8 sm:py-10">
+        <div className="my-auto w-full max-w-[440px]">
+          <div className="mb-8 flex items-center gap-3.5 lg:mb-12">
+            <Image src={IMAGES.logo} alt="" width={64} height={64} className="size-14 object-contain lg:size-16" priority unoptimized />
+            <div>
+              <p className="text-xl leading-7 font-semibold">{COMPANY_NAME}</p>
+              <p className="text-sm font-medium text-muted-foreground">Enterprise Resource Planning</p>
+            </div>
+          </div>
+          {children}
+          <p className="mt-10 text-sm font-medium text-muted-foreground">
+            &copy; {new Date().getFullYear()} {COMPANY_NAME}. All rights reserved.
           </p>
         </div>
       </div>
-
-      <div className="my-auto w-full max-w-[440px]">{children}</div>
-
-      <div aria-hidden className="flex flex-col items-center gap-3 lg:items-end">
-        <p className="text-2xl leading-tight font-bold text-white lg:text-[clamp(26px,2.1vw,40px)]">
-          {SLIDES[current]!.name}
-        </p>
-        <div className="flex gap-1.5 lg:gap-2">
-          {SLIDES.map((s, i) => (
-            <span
-              key={s.file}
-              className={cn('h-[5px] w-4 rounded-full bg-white lg:w-[clamp(20px,1.9vw,36px)]', i !== current && 'opacity-40')}
-            />
-          ))}
-        </div>
-      </div>
-
-      <p className="text-center text-xs font-medium text-[#e4f1ef] lg:absolute lg:bottom-10 lg:left-[clamp(40px,4.2vw,80px)] lg:text-sm">
-        &copy; {new Date().getFullYear()} {COMPANY_NAME}. All rights reserved.
-      </p>
     </div>
   );
 }

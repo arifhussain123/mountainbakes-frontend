@@ -54,21 +54,21 @@ export function SalesGraphPanel({
   aside?: React.ReactNode;
 }) {
   return (
-    <section aria-label={title} className="min-w-0 rounded-[20px] bg-linear-160 from-[#0d5b57] to-[#07302e] p-4 text-white shadow-[0_8px_24px_rgba(7,48,46,0.18)] md:p-6">
+    <section aria-label={title} className="min-w-0 rounded-2xl bg-[#12284c] p-4 text-white md:p-6">
       <div className="grid gap-5 lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-8">
         <div className="min-w-0">
-          <h3 className="text-[15px] font-medium text-[#cfe6e3]">{title}</h3>
-          <p className="mt-1 text-4xl leading-tight font-semibold tracking-[-0.03em] break-words tabular-nums lg:text-[42px]">
+          <h3 className="text-sm font-medium text-[#d3e1f4]">{title}</h3>
+          <p className="mt-1 text-4xl leading-tight font-semibold tracking-[-0.03em] break-words tabular-nums lg:text-4xl">
             {total ?? (failed ? '—' : '…')}
           </p>
-          {change && <p className="mt-1 text-[13px] text-[#cfe6e3]">{change}</p>}
+          {change && <p className="mt-1 text-sm text-[#d3e1f4]">{change}</p>}
           <dl className="mt-5 space-y-3 border-t border-white/15 pt-4 max-lg:hidden">
             {stats.map((s) => (
               <div key={s.label}>
-                <dt className="text-xs text-[#a3d3cd]">{s.label}</dt>
-                <dd className="text-[15px] font-semibold tabular-nums">
+                <dt className="text-xs text-[#b9cdea]">{s.label}</dt>
+                <dd className="text-sm font-semibold tabular-nums">
                   {s.value}
-                  {s.note && <span className="font-normal text-[#cfe6e3]"> · {s.note}</span>}
+                  {s.note && <span className="font-normal text-[#d3e1f4]"> · {s.note}</span>}
                 </dd>
               </div>
             ))}
@@ -93,7 +93,7 @@ export function SalesGraphPanel({
                   type="button"
                   onClick={onRetry}
                   disabled={retrying}
-                  className="mt-3 inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-[#11211f] disabled:opacity-60"
+                  className="mt-3 inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-[#14213a] disabled:opacity-60"
                 >
                   {retrying ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <RefreshCw className="size-4" aria-hidden />}
                   Try again
@@ -103,7 +103,7 @@ export function SalesGraphPanel({
           ) : loading ? (
             <div aria-label="Loading the graph" className="h-[250px] animate-pulse rounded-xl bg-white/10" />
           ) : points.length === 0 || points.every((p) => !p.value && !p.before) ? (
-            <p className="grid h-[250px] place-items-center text-sm text-[#cfe6e3]">No sales yet.</p>
+            <p className="grid h-[250px] place-items-center text-sm text-[#d3e1f4]">No sales yet.</p>
           ) : (
             <Plot points={points} settings={settings} names={names} money={money} label={title} />
           )}
@@ -123,8 +123,8 @@ function KindSwitch({ value, onChange }: { value: GraphKind; onChange: (next: Gr
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'h-8 rounded-md px-3 text-[13px] font-semibold focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none max-md:h-10 max-md:flex-1',
-            o.value === value ? 'bg-white text-[#11211f]' : 'text-white hover:bg-white/10',
+            'h-8 rounded-md px-3 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none max-md:h-10 max-md:flex-1',
+            o.value === value ? 'bg-white text-[#14213a]' : 'text-white hover:bg-white/10',
           )}
         >
           {o.label}
@@ -137,20 +137,20 @@ function KindSwitch({ value, onChange }: { value: GraphKind; onChange: (next: Gr
 function Legend({ settings, names }: { settings: GraphSettings; names: { value: string; top: string; before: string | null } }) {
   const line = settings.kind === 'line';
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#cfe6e3]">
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#d3e1f4]">
       <li className="flex items-center gap-1.5">
-        <span aria-hidden className={cn('w-3', line ? 'h-0.5 bg-[#e9c987]' : 'h-3 rounded-[3px] bg-[#5fb3ab]')} />
+        <span aria-hidden className={cn('w-3', line ? 'h-0.5 bg-[#ffc64d]' : 'h-3 rounded-[3px] bg-[#6e93c9]')} />
         {names.value}
       </li>
       {settings.markTop && !line && (
         <li className="flex items-center gap-1.5">
-          <span aria-hidden className="size-3 rounded-[3px] bg-[#e5c78c]" />
+          <span aria-hidden className="size-3 rounded-[3px] bg-[#ffc64d]" />
           {names.top}
         </li>
       )}
       {names.before && (
         <li className="flex items-center gap-1.5">
-          <span aria-hidden className={cn('w-3.5', line ? 'h-0.5 bg-[#84c4bd]' : 'h-[3px] rounded-full bg-white')} />
+          <span aria-hidden className={cn('w-3.5', line ? 'h-0.5 bg-[#9db9e0]' : 'h-[3px] rounded-full bg-white')} />
           {names.before}
         </li>
       )}
@@ -193,7 +193,7 @@ function Plot({
 
   return (
     <div className="grid grid-cols-[34px_minmax(0,1fr)] gap-x-2">
-      <div aria-hidden className="flex h-[250px] flex-col justify-between pt-10 pb-6 text-right text-[11px] text-[#a3d3cd] tabular-nums">
+      <div aria-hidden className="flex h-[250px] flex-col justify-between pt-10 pb-6 text-right text-xs text-[#b9cdea] tabular-nums">
         {[4, 3, 2, 1, 0].map((i) => (
           <span key={i} className="-my-2 leading-4">{compact((max / 4) * i)}</span>
         ))}
@@ -208,17 +208,17 @@ function Plot({
               <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="absolute inset-0 size-full overflow-visible">
                 <defs>
                   <linearGradient id={fade} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="#e9c987" stopOpacity="0.35" />
-                    <stop offset="1" stopColor="#e9c987" stopOpacity="0" />
+                    <stop offset="0" stopColor="#ffc64d" stopOpacity="0.35" />
+                    <stop offset="1" stopColor="#ffc64d" stopOpacity="0" />
                   </linearGradient>
                 </defs>
                 {before.length > 1 && (
-                  <path d={smoothPath(before)} fill="none" stroke="#84c4bd" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+                  <path d={smoothPath(before)} fill="none" stroke="#9db9e0" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
                 )}
                 {now.length > 1 && (
                   <path d={`${smoothPath(now)} L${now[now.length - 1]!.x},100 L${now[0]!.x},100 Z`} fill={`url(#${fade})`} />
                 )}
-                <path d={smoothPath(now)} fill="none" stroke="#e9c987" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                <path d={smoothPath(now)} fill="none" stroke="#ffc64d" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
               </svg>
             )}
             <div className="absolute inset-0 grid" style={columns}>
@@ -239,14 +239,14 @@ function Plot({
                       <span
                         className={cn(
                           'absolute inset-x-0 bottom-0 rounded-t-md bg-linear-to-b',
-                          settings.markTop && p === top ? 'from-[#f1d9a4] to-[#d8b26a]' : 'from-[#8fd0c9] to-[#3a9a92]',
+                          settings.markTop && p === top ? 'from-[#ffe09a] to-[#f7b32b]' : 'from-[#9db9e0] to-[#4a8bc9]',
                         )}
                         // An amount that exists is never drawn as nothing.
                         style={{ height: `${barPct(p.value ?? 0, max)}%`, minHeight: (p.value ?? 0) > 0 ? 3 : 0 }}
                       />
                       {(p.before ?? 0) > 0 && (
                         <span
-                          className="absolute -inset-x-px h-[3px] rounded-full bg-white shadow-[0_0_0_1px_rgba(7,48,46,0.55)]"
+                          className="absolute -inset-x-px h-[3px] rounded-full bg-white shadow-[0_0_0_1px_rgba(18,40,76,0.55)]"
                           style={{ bottom: `calc(${barPct(p.before!, max)}% - 1px)` }}
                         />
                       )}
@@ -254,7 +254,7 @@ function Plot({
                   )}
                   {settings.values && (p.value ?? 0) > 0 && (
                     <span
-                      className="pointer-events-none absolute left-1/2 -translate-x-1/2 text-[11px] leading-4 font-semibold text-white tabular-nums [text-shadow:0_1px_2px_#07302e]"
+                      className="pointer-events-none absolute left-1/2 -translate-x-1/2 text-xs leading-4 font-semibold text-white tabular-nums [text-shadow:0_1px_2px_#0b1b36]"
                       style={{ bottom: `calc(${Math.max(barPct(p.value!, max), barPct(p.before ?? 0, max))}% + 5px)` }}
                     >
                       {compact(p.value!)}
@@ -268,14 +268,14 @@ function Plot({
                 {line && marked.value !== null && (
                   <span
                     aria-hidden
-                    className="pointer-events-none absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#0a423f] bg-[#f1d9a4]"
+                    className="pointer-events-none absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#12284c] bg-[#ffe09a]"
                     style={{ left: `${x(at)}%`, top: `${y(marked.value)}%` }}
                   />
                 )}
                 <span
                   aria-hidden
                   className={cn(
-                    'pointer-events-none absolute z-10 rounded-md bg-white px-2 py-1 text-[11px] leading-4 font-semibold whitespace-nowrap text-[#11211f] tabular-nums shadow-md',
+                    'pointer-events-none absolute z-10 rounded-md bg-white px-2 py-1 text-xs leading-4 font-semibold whitespace-nowrap text-[#14213a] tabular-nums shadow-md',
                     // Kept inside the graph at both ends.
                     x(at) < 22 ? '-translate-x-3' : x(at) > 78 ? '-translate-x-[calc(100%-12px)]' : '-translate-x-1/2',
                   )}
@@ -294,7 +294,7 @@ function Plot({
               </>
             )}
           </div>
-          <div aria-hidden className="absolute inset-x-0 bottom-0 grid text-center text-[11px] leading-5 text-[#a3d3cd]" style={columns}>
+          <div aria-hidden className="absolute inset-x-0 bottom-0 grid text-center text-xs leading-5 text-[#b9cdea]" style={columns}>
             {points.map((p, i) => (
               <span key={p.key} className={cn('min-w-0 overflow-visible whitespace-nowrap', points.length > 7 && (i / every) % 2 === 1 && '@max-2xl:invisible')}>
                 {i % every === 0 ? p.label : ''}

@@ -139,7 +139,7 @@ export function StoreLedgerPage() {
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
                 <div className="text-lg font-bold">{it.name}</div>
-                <div className="text-[13px] text-muted-foreground">
+                <div className="text-sm text-muted-foreground">
                   {it.itemNo} · {it.itemCode} · {it.category} · 1 {it.purchaseUnit} = {num(it.conversionQty)} {u}
                 </div>
               </div>
@@ -213,7 +213,7 @@ export function StoreLedgerPage() {
 function Stat({ k, v, className }: { k: string; v: string; className?: string }) {
   return (
     <div className="min-w-0 rounded-xl bg-muted/50 px-3 py-2.5">
-      <div className="text-[13px] font-semibold text-muted-foreground">{k}</div>
+      <div className="text-sm font-semibold text-muted-foreground">{k}</div>
       <div className={cn('truncate text-lg font-extrabold tabular-nums', className)} title={v}>{v}</div>
     </div>
   );
@@ -232,7 +232,7 @@ function Movements({ ledgerQ, unit, today, range, onRange, type, onType }: {
 }) {
   const L = ledgerQ.data;
   const shown = (L?.rows ?? []).filter((x) => !type || x.type === type);
-  const th = 'px-3 py-2.5 text-[13px] font-semibold text-muted-foreground whitespace-nowrap';
+  const th = 'px-3 py-2.5 text-sm font-semibold text-muted-foreground whitespace-nowrap';
   const td = 'px-3 py-2.5';
   return (
     <div className="flex flex-col gap-2.5">
@@ -258,7 +258,7 @@ function Movements({ ledgerQ, unit, today, range, onRange, type, onType }: {
         <ErrorBlock error={ledgerQ.error} onRetry={() => void ledgerQ.refetch()} />
       ) : (
         <Card className="overflow-x-auto">
-          <table className="w-full min-w-[860px] border-collapse text-[13.5px]">
+          <table className="w-full min-w-[860px] border-collapse text-sm">
             <thead>
               <tr>
                 <th className={cn(th, 'text-left')}>Date</th>
@@ -281,7 +281,7 @@ function Movements({ ledgerQ, unit, today, range, onRange, type, onType }: {
               ) : (
                 <>
                   <tr className="bg-muted/50">
-                    <td colSpan={6} className={cn(td, 'text-[13px] font-semibold text-muted-foreground')}>
+                    <td colSpan={6} className={cn(td, 'text-sm font-semibold text-muted-foreground')}>
                       Opening balance on {fd(range.from)}
                     </td>
                     <td className={cn(td, 'whitespace-nowrap text-center font-bold tabular-nums')}>{qty(L.opening, unit)}</td>
@@ -291,12 +291,12 @@ function Movements({ ledgerQ, unit, today, range, onRange, type, onType }: {
                     <tr key={x.id} className="border-t border-border/70">
                       <td className={cn(td, 'whitespace-nowrap')}>{fd(x.businessDate)}</td>
                       <td className={td}><Pill tone={MOVE_TONE[x.type] ?? 'muted'}>{STORE_MOVEMENT_LABELS[x.type] ?? x.type}</Pill></td>
-                      <td className={cn(td, 'whitespace-nowrap font-mono text-[12.5px]')}>{x.refNo}</td>
+                      <td className={cn(td, 'whitespace-nowrap font-mono text-xs')}>{x.refNo}</td>
                       <td className={cn(td, 'min-w-[220px] text-foreground/80')}>{x.detail || '—'}</td>
                       <td className={cn(td, 'whitespace-nowrap text-center tabular-nums text-emerald-700 dark:text-emerald-400')}>{x.qtyDelta > 0 ? num(x.qtyDelta) : ''}</td>
                       <td className={cn(td, 'whitespace-nowrap text-center tabular-nums text-red-700 dark:text-red-400')}>{x.qtyDelta < 0 ? num(-x.qtyDelta) : ''}</td>
                       <td className={cn(td, 'whitespace-nowrap text-center font-bold tabular-nums')}>{qty(x.balance, unit)}</td>
-                      <td className={cn(td, 'whitespace-nowrap text-[12.5px] text-muted-foreground')}>{x.createdByName ?? '—'}</td>
+                      <td className={cn(td, 'whitespace-nowrap text-xs text-muted-foreground')}>{x.createdByName ?? '—'}</td>
                     </tr>
                   ))}
                   {!shown.length && (
@@ -305,7 +305,7 @@ function Movements({ ledgerQ, unit, today, range, onRange, type, onType }: {
                     </tr>
                   )}
                   <tr className="border-t-2 border-border bg-muted/50">
-                    <td colSpan={4} className={cn(td, 'text-[13px] font-bold text-muted-foreground')}>
+                    <td colSpan={4} className={cn(td, 'text-sm font-bold text-muted-foreground')}>
                       Closing balance on {fd(range.to)}
                     </td>
                     <td className={cn(td, 'whitespace-nowrap text-center font-bold tabular-nums text-emerald-700 dark:text-emerald-400')}>{qty(L.totalIn, unit)}</td>
@@ -319,7 +319,7 @@ function Movements({ ledgerQ, unit, today, range, onRange, type, onType }: {
           </table>
         </Card>
       )}
-      {type && <span className="text-[12.5px] text-muted-foreground">Filtered to one movement type. Balances still include every movement.</span>}
+      {type && <span className="text-xs text-muted-foreground">Filtered to one movement type. Balances still include every movement.</span>}
     </div>
   );
 }
@@ -347,7 +347,7 @@ function Batches({ batches, loading, unit, today }: { batches: StoreBatch[] | un
       meta: { mobile: 'title' },
       cell: (c) => (
         <span className={cn('flex items-center gap-1.5 whitespace-nowrap', Number(c.row.original.remainingQty) <= 0 && 'opacity-60')}>
-          <span className="font-mono text-[12.5px]">{c.getValue()}</span>
+          <span className="font-mono text-xs">{c.getValue()}</span>
           {c.row.original.nextOut && <Pill tone="blue">Next out</Pill>}
         </span>
       ),
@@ -370,7 +370,7 @@ function Batches({ batches, loading, unit, today }: { batches: StoreBatch[] | un
       header: 'Received qty',
       meta: { align: 'center', mobile: 'figure' },
       cell: (c) => <span className="whitespace-nowrap tabular-nums">{num(c.getValue())}</span>,
-      footer: () => <span className="text-[13px] font-bold text-muted-foreground">Total</span>,
+      footer: () => <span className="text-sm font-bold text-muted-foreground">Total</span>,
     }),
     bCol.accessor('remainingQty', {
       header: 'Remaining',
@@ -401,9 +401,9 @@ function Batches({ batches, loading, unit, today }: { batches: StoreBatch[] | un
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[12.5px] text-muted-foreground">Oldest stock goes out first. Value is what each batch cost.</span>
+        <span className="text-xs text-muted-foreground">Oldest stock goes out first. Value is what each batch cost.</span>
         {usedCount > 0 && (
-          <label className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-2.5 text-[13px]">
+          <label className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-2.5 text-sm">
             <input type="checkbox" checked={showUsed} onChange={(e) => setShowUsed(e.target.checked)} className="h-4 w-4 accent-primary" />
             Include used-up batches ({usedCount})
           </label>
@@ -433,22 +433,22 @@ function History({ h, unit, canOpenApproval }: {
   return (
     <div className="grid items-start gap-4 lg:grid-cols-2">
       <Card className="flex flex-col gap-2 px-4 py-3.5">
-        <span className="text-[15px] font-bold">Item changes</span>
+        <span className="text-sm font-bold">Item changes</span>
         {h.events.map((ev) => (
-          <div key={ev.id} className="border-l-[3px] border-primary/40 bg-muted/40 px-2.5 py-2 text-[13px] leading-snug">
+          <div key={ev.id} className="border-l-[3px] border-primary/40 bg-muted/40 px-2.5 py-2 text-sm leading-snug">
             <b className="capitalize">{ev.action}</b> · {ev.actorName ?? '—'} · {fdt(ev.createdAt)}
             {ev.detail ? <div className="text-muted-foreground">{ev.detail}</div> : null}
           </div>
         ))}
-        {!h.events.length && <span className="text-[13px] text-muted-foreground">No changes recorded.</span>}
+        {!h.events.length && <span className="text-sm text-muted-foreground">No changes recorded.</span>}
       </Card>
 
       <Card className="flex flex-col gap-2 px-4 py-3.5">
-        <span className="text-[15px] font-bold">Price history</span>
+        <span className="text-sm font-bold">Price history</span>
         {prices.map((p) => {
           const st = PRICE_STATE[p.state] ?? PRICE_STATE.inactive;
           return (
-            <div key={p.id} className="flex items-center justify-between gap-2.5 rounded-lg bg-muted/40 px-2.5 py-2 text-[13px]">
+            <div key={p.id} className="flex items-center justify-between gap-2.5 rounded-lg bg-muted/40 px-2.5 py-2 text-sm">
               <span className="min-w-0">
                 <b className="tabular-nums">{rs(p.price)}</b> · {p.packageName} of {num(p.packageQty)} {p.baseUnit || unit}
                 <span className="block text-xs text-muted-foreground">
@@ -459,16 +459,16 @@ function History({ h, unit, canOpenApproval }: {
             </div>
           );
         })}
-        {!prices.length && <span className="text-[13px] text-muted-foreground">No prices set.</span>}
+        {!prices.length && <span className="text-sm text-muted-foreground">No prices set.</span>}
       </Card>
 
       <Card className="flex flex-col gap-2 px-4 py-3.5 lg:col-span-2">
-        <span className="text-[15px] font-bold">Production demand references</span>
+        <span className="text-sm font-bold">Production demand references</span>
         {h.demandLines.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] border-collapse text-[13px]">
+            <table className="w-full min-w-[560px] border-collapse text-sm">
               <thead>
-                <tr className="text-[13px] font-semibold text-muted-foreground">
+                <tr className="text-sm font-semibold text-muted-foreground">
                   <th className="px-2.5 py-2 text-left">Demand</th>
                   <th className="px-2.5 py-2 text-left">Date</th>
                   <th className="px-2.5 py-2 text-center">Requested</th>
@@ -480,7 +480,7 @@ function History({ h, unit, canOpenApproval }: {
               <tbody>
                 {h.demandLines.map((l) => (
                   <tr key={l.id} className="border-t border-border/70">
-                    <td className="whitespace-nowrap px-2.5 py-2 font-mono text-[12.5px]">
+                    <td className="whitespace-nowrap px-2.5 py-2 font-mono text-xs">
                       {canOpenApproval ? <Link href={ROUTES.STORE_APPROVAL} className="hover:text-primary hover:underline">{l.demandNo}</Link> : l.demandNo}
                     </td>
                     <td className="whitespace-nowrap px-2.5 py-2">{fd(l.demandDate)}</td>
@@ -494,7 +494,7 @@ function History({ h, unit, canOpenApproval }: {
             </table>
           </div>
         ) : (
-          <span className="text-[13px] text-muted-foreground">No production demand has asked for this item yet.</span>
+          <span className="text-sm text-muted-foreground">No production demand has asked for this item yet.</span>
         )}
       </Card>
     </div>

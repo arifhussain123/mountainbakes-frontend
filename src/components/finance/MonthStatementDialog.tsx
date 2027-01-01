@@ -120,7 +120,7 @@ function BranchStatement({ b, showName }: { b: MonthStatementBranch; showName: b
       {showName && <h3 className="border-b px-4 py-2.5 text-sm font-semibold">{b.branchName.replace(/\s+branch$/i, '')}</h3>}
       <div className="grid gap-x-8 gap-y-4 p-4 md:grid-cols-2">
         <div>
-          <h4 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Remaining payment</h4>
+          <h4 className="mb-1.5 text-xs font-semibold text-muted-foreground">Remaining payment</h4>
           <Line label="Opening balance" value={<Balance value={p.openingBalance} />} />
           <Line label="Delivered" value={<Money value={p.delivered} />} muted />
           <Line label="− Returns" value={<Money value={p.returns} />} muted />
@@ -136,7 +136,7 @@ function BranchStatement({ b, showName }: { b: MonthStatementBranch; showName: b
           </p>
         </div>
         <div>
-          <h4 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Remaining stock</h4>
+          <h4 className="mb-1.5 text-xs font-semibold text-muted-foreground">Remaining stock</h4>
           <StockLine label="Opening stock" qty={st.openingQty} amount={st.openingAmount} />
           <StockLine label="+ New stock" qty={st.newQty} amount={st.newAmount} />
           <StockLine label="− Sold" qty={st.soldQty} amount={st.soldAmount} />
@@ -196,7 +196,7 @@ function Balance({ value }: { value: number }) {
   return (
     <span className="inline-flex items-baseline gap-1">
       <Money value={standing === 'credit' ? -value : value} className={cn(standing === 'credit' && 'text-emerald-700 dark:text-emerald-400')} />
-      {standing !== 'owed' && <span className="text-[11px] font-normal text-muted-foreground">{standing === 'credit' ? 'credit' : 'settled'}</span>}
+      {standing !== 'owed' && <span className="text-xs font-normal text-muted-foreground">{standing === 'credit' ? 'credit' : 'settled'}</span>}
     </span>
   );
 }

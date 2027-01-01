@@ -68,13 +68,13 @@ export function GeofenceGate({
       {verdict.outcome === 'blocked' && verdict.distanceKm !== null && (
         <dl className="grid w-full grid-cols-2 gap-3 rounded-lg border bg-card p-4 text-sm">
           <div>
-            <dt className="text-xs uppercase tracking-wide text-muted-foreground">Current Distance</dt>
+            <dt className="text-xs text-muted-foreground">Current Distance</dt>
             <dd className="mt-1 text-xl font-bold tabular-nums text-destructive">
               {formatDistanceKm(verdict.distanceKm)}
             </dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-wide text-muted-foreground">Allowed Radius</dt>
+            <dt className="text-xs text-muted-foreground">Allowed Radius</dt>
             <dd className="mt-1 text-xl font-bold tabular-nums">
               {formatDistanceKm(verdict.radiusKm)}
             </dd>

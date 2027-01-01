@@ -51,7 +51,7 @@ export function DemandSummary({ view }: { view: SupplierPortalView }) {
     <Section
       title={`Purchase request ${view.demandNo}`}
       description={`From ${view.business} to ${view.supplierName}`}
-      actions={<StatusPill label={view.statusLabel} cls="bg-primary/10 text-primary" />}
+      actions={<StatusPill label={view.statusLabel} cls="bg-accent text-primary" />}
     >
       <dl className="grid grid-cols-2 gap-3 text-sm">
         <div>
@@ -87,7 +87,7 @@ export function DemandSummary({ view }: { view: SupplierPortalView }) {
       )}
 
       <div className="mt-4">
-        <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">Items requested</p>
+        <p className="mb-1.5 text-xs font-medium text-muted-foreground">Items requested</p>
         <ul className="divide-y rounded-xl border">
           {view.items.map((i) => (
             <li key={i.id} className="flex items-start justify-between gap-3 px-3 py-2.5 text-sm">

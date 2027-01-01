@@ -18,7 +18,7 @@ export function StoreStockPrintSheet({ rows, from, to, storeCode }: { rows: Stor
           <p>{from === to ? fd(from) : `${fd(from)} to ${fd(to)}`}</p>
         </div>
       </div>
-      <table className="w-full border-collapse text-[11px]">
+      <table className="w-full border-collapse text-xs">
         <thead>
           <tr>
             {['Item ID', 'Item'].map((h) => <th key={h} className={`${th} text-left`}>{h}</th>)}

@@ -209,7 +209,7 @@ function ConfirmSection({
   return (
     <div>
       <div className="mb-1.5 flex items-baseline justify-between">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h4>
+        <h4 className="text-xs font-semibold text-muted-foreground">{title}</h4>
         <span className="text-xs text-muted-foreground">{count}</span>
       </div>
       <ul className="divide-y rounded-lg border">{children}</ul>
@@ -237,7 +237,7 @@ function ConfirmLine({
       <div className="min-w-0">
         <p className="font-medium leading-tight">{name}</p>
         {note && <p className="mt-0.5 text-xs text-muted-foreground">{note}</p>}
-        {badge && <p className="mt-0.5 text-[11px] text-muted-foreground">{badge}</p>}
+        {badge && <p className="mt-0.5 text-xs text-muted-foreground">{badge}</p>}
       </div>
       <div className="shrink-0 text-right">
         <p className="font-semibold tabular-nums">{qty}</p>
@@ -252,7 +252,7 @@ function Meta({ icon: Icon, label, value }: { icon: ElementType; label: string; 
     <div className="flex items-center gap-2">
       <Icon className="h-4 w-4 shrink-0 text-primary" />
       <div className="min-w-0">
-        <p className="text-[11px] font-medium uppercase leading-none tracking-wide text-muted-foreground">{label}</p>
+        <p className="text-xs font-medium leading-none text-muted-foreground">{label}</p>
         <p className="truncate font-medium leading-tight" title={value}>{value}</p>
       </div>
     </div>
@@ -776,24 +776,24 @@ export function NewOrderModal({
             ) : (
               <>
                 {/* Desktop / tablet table with sticky column header */}
-                <div className="hidden overflow-hidden rounded-lg border md:block">
+                <div className="hidden overflow-hidden rounded-lg border md:block bg-card">
                   <Table>
                     <TableHeader>
                       <TableRow className="sticky top-0 z-10 bg-muted hover:bg-muted">
-                        <TableHead className="text-xs uppercase tracking-wide text-muted-foreground">Product</TableHead>
-                        <TableHead className="text-xs uppercase tracking-wide text-muted-foreground">Current Stock</TableHead>
+                        <TableHead className="text-xs text-muted-foreground">Product</TableHead>
+                        <TableHead className="text-xs text-muted-foreground">Current Stock</TableHead>
                         {/* Read-only: the rate is Admin-owned and there is no input
                             bound to it anywhere on this form (§18). */}
-                        <TableHead className="w-24 text-right text-xs uppercase tracking-wide text-muted-foreground">Rate</TableHead>
-                        <TableHead className="w-28 text-xs uppercase tracking-wide text-muted-foreground">Qty</TableHead>
-                        <TableHead className="w-32 text-right text-xs uppercase tracking-wide text-muted-foreground">Amount</TableHead>
+                        <TableHead className="w-24 text-right text-xs text-muted-foreground">Rate</TableHead>
+                        <TableHead className="w-28 text-xs text-muted-foreground">Qty</TableHead>
+                        <TableHead className="w-32 text-right text-xs text-muted-foreground">Amount</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {orderedProducts.map((p, flatIndex) => {
                         const active = parseQty(qtyById[p.id]) > 0;
                         return (
-                          <TableRow key={p.id} className={active ? 'bg-primary/5' : undefined}>
+                          <TableRow key={p.id} className={active ? 'bg-accent' : undefined}>
                             <TableCell>
                               <div className="font-medium">{p.name}</div>
                               {p.categoryName && <div className="text-xs text-muted-foreground">{p.categoryName}</div>}
@@ -857,7 +857,7 @@ export function NewOrderModal({
                         <p className="min-w-0 flex-1 truncate text-sm font-medium leading-tight" title={p.name}>
                           {p.name}
                         </p>
-                        <span className="shrink-0 text-[11px] text-muted-foreground">
+                        <span className="shrink-0 text-xs text-muted-foreground">
                           Stock <span className="font-semibold tabular-nums text-foreground">{stockText(p.id)}</span>
                         </span>
                         {/* inputMode="numeric" + pattern="[0-9]*" makes phones open the
@@ -877,7 +877,7 @@ export function NewOrderModal({
                         />
                         </div>
                         {active && (
-                          <p className="mt-1.5 flex items-baseline justify-between border-t pt-1.5 text-[11px] text-muted-foreground">
+                          <p className="mt-1.5 flex items-baseline justify-between border-t pt-1.5 text-xs text-muted-foreground">
                             <span className="tabular-nums">
                               {money(rate)} &times; {qty}
                             </span>
@@ -908,7 +908,7 @@ export function NewOrderModal({
                   Packing Materials
                   <span className="text-sm font-normal text-muted-foreground">(Optional)</span>
                   {packingCount > 0 && (
-                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                    <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-primary">
                       {packingCount} selected
                     </span>
                   )}
@@ -1018,7 +1018,7 @@ export function NewOrderModal({
                   Special Order Items
                   <span className="text-sm font-normal text-muted-foreground">(Optional)</span>
                   {specialCount > 0 && (
-                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                    <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-primary">
                       {specialCount} added
                     </span>
                   )}
@@ -1176,7 +1176,7 @@ export function NewOrderModal({
             <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
               <label
                 htmlFor="po-required-date"
-                className="flex shrink-0 items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground"
+                className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-muted-foreground"
               >
                 <Calendar className="h-3.5 w-3.5" />
                 Required Date <span className="text-destructive">*</span>
@@ -1207,11 +1207,11 @@ export function NewOrderModal({
 
             <div className="flex flex-wrap items-center gap-x-8 gap-y-1">
               <div className="flex items-baseline gap-2">
-                <span className="text-xs uppercase tracking-wide text-muted-foreground">Selected Products</span>
+                <span className="text-xs text-muted-foreground">Selected Products</span>
                 <span className="text-lg font-bold tabular-nums text-primary">{totalProducts}</span>
               </div>
               <div className="flex items-baseline gap-2">
-                <span className="text-xs uppercase tracking-wide text-muted-foreground">Total Quantity</span>
+                <span className="text-xs text-muted-foreground">Total Quantity</span>
                 <span className="text-lg font-bold tabular-nums text-primary">{totalQty}</span>
               </div>
               {/* Total Amount (§18). Sits in the sticky footer beside Submit
@@ -1219,7 +1219,7 @@ export function NewOrderModal({
                   branch is about to commit to and it must be on screen at the
                   moment the button is pressed. */}
               <div className="flex items-baseline gap-2">
-                <span className="text-xs uppercase tracking-wide text-muted-foreground">Total Amount</span>
+                <span className="text-xs text-muted-foreground">Total Amount</span>
                 <span className="text-lg font-bold tabular-nums text-primary">{money(totalAmount)}</span>
               </div>
             </div>

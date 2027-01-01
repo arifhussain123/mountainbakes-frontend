@@ -80,13 +80,13 @@ export function ConversationsPanel({ token, onOpenDemand }: { token: string; onO
                     <p className="flex items-center justify-between gap-2">
                       <span className="truncate text-sm font-medium">{c.supplierName ?? c.profileName ?? c.waId}</span>
                       {c.unreadCount > 0 && (
-                        <span className="shrink-0 rounded-full bg-emerald-600 px-1.5 text-[11px] font-semibold text-white">{c.unreadCount}</span>
+                        <span className="shrink-0 rounded-full bg-emerald-600 px-1.5 text-xs font-semibold text-white">{c.unreadCount}</span>
                       )}
                     </p>
                     <p className="truncate text-xs text-muted-foreground">
                       {c.lastMessage ? `${c.lastMessage.direction === 'outbound' ? 'You: ' : ''}${c.lastMessage.body ?? ''}` : c.waId}
                     </p>
-                    <p className="text-[11px] text-muted-foreground">{c.lastMessageAt ? formatDateTime(c.lastMessageAt) : ''}</p>
+                    <p className="text-xs text-muted-foreground">{c.lastMessageAt ? formatDateTime(c.lastMessageAt) : ''}</p>
                   </div>
                 </button>
               </li>

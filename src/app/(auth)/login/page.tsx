@@ -1,14 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 // Aliased: `setRememberMe` is already the useState setter for the checkbox below.
 import { signIn, signOut, setRememberMe as persistRememberMeChoice } from '@/lib/auth/session';
 import { isValidRole } from '@/utils/roleHome';
 import { ROUTES } from '@/utils/routes';
 import { APP_NAME } from '@/utils/constants';
-import { IMAGES } from '@/utils/images';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -131,20 +129,10 @@ export default function LoginPage() {
 
   return (
     <>
-      <div className="rounded-3xl bg-card px-6 py-8 shadow-2xl sm:px-10 sm:py-9">
-        <Image
-          src={IMAGES.logo}
-          alt=""
-          width={64}
-          height={64}
-          className="hidden size-16 scale-[1.14] object-contain lg:block"
-          priority
-          unoptimized
-        />
-
+      <div>
         {/* Heading */}
-        <div className="mb-6 lg:mt-4">
-          <h2 className="text-[31px] leading-tight font-bold tracking-tight text-foreground">Welcome back</h2>
+        <div className="mb-6">
+          <h2 className="text-3xl leading-tight font-bold text-foreground">Welcome back</h2>
           <p className="mt-1 text-base font-medium text-muted-foreground">
             Sign in to your {APP_NAME} account
           </p>
@@ -154,8 +142,8 @@ export default function LoginPage() {
 
         {/* Error banner */}
         {error && (
-          <div className="flex items-start gap-2.5 bg-destructive/8 border border-destructive/20 text-destructive rounded-xl px-4 py-3 mb-5 text-sm">
-            <AlertCircle className="h-4 w-4 flex-shrink-0 mt-0.5" />
+          <div className="flex items-start gap-3 rounded-lg border border-destructive bg-destructive-bg px-4 py-3.5 mb-5 text-sm font-medium text-foreground">
+            <AlertCircle className="size-5 flex-shrink-0 text-destructive" />
             <span>{error}</span>
           </div>
         )}
@@ -177,7 +165,7 @@ export default function LoginPage() {
                 required
                 autoComplete="email"
                 autoFocus
-                className="h-12 rounded-xl pl-11 font-medium not-dark:border-[#a9bebb]!"
+                className="h-[52px] pl-11 font-medium"
                 disabled={loading}
               />
             </div>
@@ -198,7 +186,7 @@ export default function LoginPage() {
                 onChange={(e) => { setPassword(e.target.value); setError(''); }}
                 required
                 autoComplete="current-password"
-                className="h-12 rounded-xl pr-11 pl-11 font-medium not-dark:border-[#a9bebb]!"
+                className="h-[52px] pr-11 pl-11 font-medium"
                 disabled={loading}
               />
               <button
@@ -240,7 +228,8 @@ export default function LoginPage() {
           {/* Submit */}
           <Button
             type="submit"
-            className="h-12 w-full rounded-xl [background-image:none]! text-base font-bold shadow-none!"
+            size="lg"
+            className="w-full text-lg"
             disabled={loading || !email || !password}
           >
             {loading ? (

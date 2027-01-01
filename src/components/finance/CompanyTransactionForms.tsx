@@ -170,7 +170,7 @@ export function PartnerTxnForm({
               onClick={() => form.setValue('account', a)}
               className={cn(
                 'rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
-                account === a ? 'border-primary bg-primary/10 text-primary' : 'border-input hover:bg-accent',
+                account === a ? 'border-primary bg-accent text-primary' : 'border-input hover:bg-accent',
               )}
             >
               {FINANCE_ACCOUNT_LABELS[a]}
@@ -355,7 +355,7 @@ export function BranchShareForm({
       {!payment && branchId && balance && (
         <div className="space-y-2 rounded-lg border bg-muted/40 p-3 text-sm">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <span className="text-xs uppercase tracking-wide text-muted-foreground">Still owed to this branch</span>
+            <span className="text-xs text-muted-foreground">Still owed to this branch</span>
             <span className="text-xs text-muted-foreground">
               on {balance.companySharePct}% / {balance.branchSharePct}%
               {balance.isOverride ? ' (branch rate)' : ' (global default)'}
@@ -429,7 +429,7 @@ export function BranchShareForm({
               onClick={() => form.setValue('account', a)}
               className={cn(
                 'rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
-                account === a ? 'border-primary bg-primary/10 text-primary' : 'border-input hover:bg-accent',
+                account === a ? 'border-primary bg-accent text-primary' : 'border-input hover:bg-accent',
               )}
             >
               {FINANCE_ACCOUNT_LABELS[a]}

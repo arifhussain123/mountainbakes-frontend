@@ -137,8 +137,8 @@ export function BranchOrderEditor({
         </p>
 
         <div>
-          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Products</h4>
-          <div className="overflow-x-auto rounded-lg border">
+          <h4 className="mb-2 text-xs font-semibold text-muted-foreground">Products</h4>
+          <div className="overflow-x-auto rounded-lg border bg-card">
             <table className="w-full text-sm">
               <thead data-table-head className="text-left text-xs">
                 <tr>
@@ -231,9 +231,9 @@ export function BranchOrderEditor({
         </div>
 
         <div>
-          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Packing Materials</h4>
+          <h4 className="mb-2 text-xs font-semibold text-muted-foreground">Packing Materials</h4>
           {packRows.length > 0 && (
-            <div className="overflow-x-auto rounded-lg border">
+            <div className="overflow-x-auto rounded-lg border bg-card">
               <table className="w-full text-sm">
                 <thead data-table-head className="text-left text-xs">
                   <tr>

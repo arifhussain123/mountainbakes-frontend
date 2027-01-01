@@ -16,7 +16,7 @@ export function ReorderOrders({ order, session }: { order: StoreReorder; session
   const [open, setOpen] = useState(false);
   if (order.purchaseOrders.length) {
     return (
-      <p className="mt-3 flex flex-wrap gap-x-4 text-[15px]">
+      <p className="mt-3 flex flex-wrap gap-x-4 text-sm">
         {order.purchaseOrders.map((p) => (
           <Link key={p.id} href={`${ROUTES.STORE_PURCHASE_ORDERS}?id=${p.id}`} className="flex min-h-9 items-center font-bold text-primary hover:underline">{p.poNo}</Link>
         ))}

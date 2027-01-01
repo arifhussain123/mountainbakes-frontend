@@ -184,7 +184,7 @@ export function StockLedgerPanel({ date }: StockLedgerPanelProps) {
                   onClick={() => changeRange(key)}
                   className={cn(
                     'rounded-full border px-3 py-1 text-xs font-medium transition-colors max-md:py-2',
-                    range === key ? 'border-primary bg-primary/10 text-primary' : 'hover:bg-muted',
+                    range === key ? 'border-primary bg-accent text-primary' : 'hover:bg-muted',
                   )}
                 >
                   {label}
@@ -208,7 +208,7 @@ export function StockLedgerPanel({ date }: StockLedgerPanelProps) {
       />
       <ActiveFilters filters={list.activeFilters} configs={filters} search={list.state.search} onRemove={list.clearFilter} onClearSearch={() => list.setSearch('')} onClearAll={list.clearAll} />
 
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="overflow-x-auto rounded-lg border bg-card">
         <table className="w-full min-w-[820px] text-sm">
           <thead className="bg-muted text-left text-xs">
             <tr>

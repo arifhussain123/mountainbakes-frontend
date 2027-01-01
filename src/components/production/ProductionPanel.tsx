@@ -16,7 +16,7 @@ export function Panel({
     <section className={cn('mb-card flex h-full min-w-0 flex-col gap-3.5 rounded-[14px] border bg-card px-5 py-[18px] text-card-foreground', className)}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[15px] font-bold max-md:text-[17px] max-md:leading-[22px] max-md:font-semibold max-md:tracking-[-0.2px]">{title}</h2>
+          <h2 className="text-sm font-bold max-md:text-lg max-md:leading-[22px] max-md:font-semibold max-md:tracking-[-0.2px]">{title}</h2>
           {subtitle && <p className="mt-0.5 text-xs text-muted-foreground">{subtitle}</p>}
         </div>
         {action}

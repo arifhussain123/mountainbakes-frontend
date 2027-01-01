@@ -97,7 +97,7 @@ export function SummaryTotalCard({
             corner sphere. */}
         <p
           className={cn(
-            'text-xl font-bold text-primary max-md:text-[26px] max-md:leading-8 max-md:tracking-[-0.6px]',
+            'text-xl font-bold text-primary max-md:text-2xl max-md:leading-8 max-md:tracking-[-0.6px]',
             layout === 'inline' && 'max-md:mr-9',
           )}
           aria-busy={busy}

@@ -26,7 +26,7 @@ const TONE: Record<RestrictionSeverity, { box: string; accent: string; dot: stri
     accent: 'text-amber-800 dark:text-amber-300',
     dot: 'bg-amber-700 dark:bg-amber-600',
     chip: 'border-amber-300 dark:border-amber-900/60',
-    level: 'WARNING',
+    level: 'Warning',
     glyph: '!',
   },
   blocking: {
@@ -34,7 +34,7 @@ const TONE: Record<RestrictionSeverity, { box: string; accent: string; dot: stri
     accent: 'text-red-700 dark:text-red-300',
     dot: 'bg-red-700 dark:bg-red-600',
     chip: 'border-red-300 dark:border-red-900/60',
-    level: 'BLOCKING',
+    level: 'Blocking',
     glyph: '!',
   },
   admin_approval_required: {
@@ -42,7 +42,7 @@ const TONE: Record<RestrictionSeverity, { box: string; accent: string; dot: stri
     accent: 'text-blue-800 dark:text-blue-300',
     dot: 'bg-blue-800 dark:bg-blue-600',
     chip: 'border-blue-300 dark:border-blue-900/60',
-    level: 'ADMIN APPROVAL REQUIRED',
+    level: 'Admin approval required',
     glyph: '?',
   },
   approved: {
@@ -50,7 +50,7 @@ const TONE: Record<RestrictionSeverity, { box: string; accent: string; dot: stri
     accent: 'text-emerald-800 dark:text-emerald-300',
     dot: 'bg-emerald-700 dark:bg-emerald-600',
     chip: 'border-emerald-300 dark:border-emerald-900/60',
-    level: 'APPROVED',
+    level: 'Approved',
     glyph: '✓',
   },
   info: {
@@ -58,7 +58,7 @@ const TONE: Record<RestrictionSeverity, { box: string; accent: string; dot: stri
     accent: 'text-muted-foreground',
     dot: 'bg-muted-foreground',
     chip: 'border-border',
-    level: 'INFO',
+    level: 'Info',
     glyph: 'i',
   },
 };
@@ -88,8 +88,8 @@ export function RestrictionNotice({
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-col gap-0.5">
-          <span className={cn('text-[10px] font-bold tracking-wider', tone.accent)}>{tone.level}</span>
-          <span className="text-[14.5px] font-bold text-foreground">{r.title}</span>
+          <span className={cn('text-xs font-bold', tone.accent)}>{tone.level}</span>
+          <span className="text-sm font-bold text-foreground">{r.title}</span>
         </div>
 
         {r.messages.map((m) => (
@@ -159,12 +159,12 @@ export function RestrictionNotice({
 
         {r.reason && (
           <div className="flex flex-col gap-0.5 rounded-md bg-background px-3 py-2.5">
-            <span className="text-[11px] text-muted-foreground">Reason</span>
+            <span className="text-xs text-muted-foreground">Reason</span>
             <span className="leading-normal">{r.reason}</span>
           </div>
         )}
 
-        {note && <p className="text-[11.5px] text-muted-foreground">{note}</p>}
+        {note && <p className="text-xs text-muted-foreground">{note}</p>}
         {children}
       </div>
     </div>

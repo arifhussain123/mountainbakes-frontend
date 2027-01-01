@@ -11,7 +11,7 @@ interface StatCardProps {
   loading?: boolean;
 }
 
-// One teal for every icon; only a loss keeps red (2026-12-26).
+// One blue for every icon; only a loss keeps red.
 const colorMap = {
   orange: 'bg-accent text-primary',
   brown: 'bg-accent text-primary',
@@ -22,7 +22,7 @@ const colorMap = {
 
 export function StatCard({ title, value, icon: Icon, trend, color = 'orange', loading }: StatCardProps) {
   return (
-    <Card className="mb-tile hover:shadow-md transition-shadow">
+    <Card className="mb-tile">
       <CardContent className="p-5">
         <div className="flex items-start justify-between">
           <div className="space-y-1 min-w-0">
@@ -30,7 +30,7 @@ export function StatCard({ title, value, icon: Icon, trend, color = 'orange', lo
             {loading ? (
               <div className="h-7 w-24 bg-muted animate-pulse rounded" />
             ) : (
-              <p className="text-2xl font-semibold tracking-[-0.02em] text-foreground max-md:tracking-[-0.6px]">{value}</p>
+              <p className="text-2xl font-bold text-foreground tabular-nums">{value}</p>
             )}
             {trend && (
               <p className={cn('text-xs font-medium', trend.value >= 0 ? 'text-emerald-600' : 'text-red-500')}>

@@ -85,7 +85,7 @@ export function LocalPhotoCapture({
             type="button"
             onClick={() => setPreviewing(true)}
             aria-label={`Preview ${label.toLowerCase()}`}
-            className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border transition-opacity hover:opacity-80"
+            className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg border transition-opacity hover:opacity-80 bg-card"
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- an object URL
                 over a blob in memory; next/image has nothing to optimise and is

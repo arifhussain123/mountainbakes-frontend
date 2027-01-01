@@ -113,7 +113,7 @@ const RECORD_FACTS: { keys: string[]; label: string; kind: 'date' | 'text' | 'ty
 
 const box = 'rounded-lg border bg-card';
 const fieldLabel = 'text-xs font-semibold text-muted-foreground';
-const sectionLabel = 'text-xs font-semibold uppercase tracking-wider text-muted-foreground';
+const sectionLabel = 'text-xs font-semibold text-muted-foreground';
 const control =
   'h-10 w-full rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring/50 md:text-sm';
 
@@ -456,7 +456,7 @@ function FinanceRecordCorrectionPopup({
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex min-w-[180px] flex-1 flex-col gap-0.5">
                 <span className={sectionLabel}>Linked record</span>
-                <span className="text-[15px] font-semibold">
+                <span className="text-sm font-semibold">
                   {typeLabel} · <span className="font-mono font-medium">{ticket.referenceNo}</span>
                 </span>
               </div>
@@ -578,7 +578,7 @@ function FinanceRecordCorrectionPopup({
                 <label htmlFor={id} className={cn(fieldLabel, 'flex items-center gap-2')}>
                   {spec.label}
                   {change && (
-                    <span className="rounded bg-amber-100 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                    <span className="rounded bg-amber-100 px-1.5 py-px text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
                       Edited
                     </span>
                   )}
@@ -593,7 +593,7 @@ function FinanceRecordCorrectionPopup({
                       value={draft[spec.key] ?? ''}
                       onChange={(e) => set(e.target.value.replace(/[^\d.]/g, ''))}
                       aria-invalid={bad || undefined}
-                      className="h-full min-w-0 flex-1 bg-transparent px-3 font-mono text-base outline-none md:text-[15px]"
+                      className="h-full min-w-0 flex-1 bg-transparent px-3 font-mono text-base outline-none md:text-sm"
                     />
                   </div>
                 ) : spec.kind === 'select' ? (
@@ -785,9 +785,9 @@ function FinanceRecordCorrectionPopup({
           {entries.map((h) => (
             <li key={h.id} className="flex flex-col gap-2 border-b py-3.5 last:border-b-0">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="text-[15px] font-semibold">{h.summary}</span>
+                <span className="text-sm font-semibold">{h.summary}</span>
                 {h.source === 'record' && (
-                  <span className="rounded bg-muted px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Record</span>
+                  <span className="rounded bg-muted px-1.5 py-px text-xs font-semibold text-muted-foreground">Record</span>
                 )}
                 <span className="text-sm text-muted-foreground">
                   {h.actorName} · {formatQueryDate(h.at)}
@@ -836,7 +836,7 @@ function FinanceRecordCorrectionPopup({
 
           {confirming && (
             <Overlay>
-              <p className="text-[17px] font-semibold">
+              <p className="text-lg font-semibold">
                 {willResolve
                   ? `Apply changes to ${ticket.referenceNo} and resolve the query?`
                   : `Apply these changes to ${ticket.referenceNo}?`}
@@ -881,7 +881,7 @@ function FinanceRecordCorrectionPopup({
 
           {deleting && (
             <Overlay>
-              <p className="text-[17px] font-semibold text-destructive">Delete {ticket.referenceNo}?</p>
+              <p className="text-lg font-semibold text-destructive">Delete {ticket.referenceNo}?</p>
               <p className="text-sm text-muted-foreground">
                 The {typeLabel.toLowerCase()} is removed using the existing delete flow and kept on file for an Admin. Query{' '}
                 {ticket.queryNo} is kept and stays open.

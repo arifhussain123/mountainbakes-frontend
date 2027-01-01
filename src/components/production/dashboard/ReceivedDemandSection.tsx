@@ -66,12 +66,12 @@ export function ReceivedDemandSection({ token, period, branchId, scope, periodNa
               <DemandStatusColumns data={d.series} bucket={d.bucket} />
             </Figure>
             <div className="flex min-w-0 flex-col gap-2.5">
-              <p className="text-xs font-bold uppercase tracking-[0.5px] text-muted-foreground">Top 5 products</p>
+              <p className="text-xs font-bold text-muted-foreground">Top 5 products</p>
               <ol className="flex flex-col gap-2.5" aria-label="Top 5 products by units received">
                 {top.map((p, i) => (
-                  <li key={p.productId ?? p.productName} className="flex flex-col gap-1 text-[12.5px]">
+                  <li key={p.productId ?? p.productName} className="flex flex-col gap-1 text-xs">
                     <span className="flex items-baseline gap-2">
-                      <span className="text-[11px] font-bold tabular-nums text-muted-foreground">{i + 1}</span>
+                      <span className="text-xs font-bold tabular-nums text-muted-foreground">{i + 1}</span>
                       <span className="min-w-0 flex-1 truncate font-semibold" title={p.productName}>{p.productName}</span>
                       <b className="tabular-nums">{fmt(p.units)}</b>
                     </span>

@@ -465,7 +465,7 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
     col.accessor('orderNumber', { header: 'ID', cell: (i) => (
       <span className="font-mono text-xs text-muted-foreground">
         {i.getValue()}
-        {i.row.original.specialOrder && <span className="block font-sans text-[11px] font-medium text-primary">Special Order · Verified</span>}
+        {i.row.original.specialOrder && <span className="block font-sans text-xs font-medium text-primary">Special Order · Verified</span>}
       </span>
     ) }),
     col.accessor('createdAt', { header: 'Time', cell: (i) => <span className="text-sm">{i.getValue() ? karachiTimeStr(new Date(i.getValue())) : ''}</span> }),
@@ -605,7 +605,7 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
               )}
             >
               <span className="flex items-baseline justify-between gap-2">
-                <span className="text-[13px] font-medium text-muted-foreground">{PAYMENT_METHOD_LABELS[m]}</span>
+                <span className="text-sm font-medium text-muted-foreground">{PAYMENT_METHOD_LABELS[m]}</span>
                 <span className="text-xs text-muted-foreground tabular-nums">{Math.round(share(summary.totals[m]!, summary.total) ?? 0)}%</span>
               </span>
               <span className="mt-0.5 block text-lg font-semibold tabular-nums">{cur}{summary.totals[m]!.toLocaleString()}</span>
@@ -633,7 +633,7 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
           <Panel
             title="Items sold"
             aside={
-              <p className="text-[13px] text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 <span className="text-sm font-bold tabular-nums text-foreground">{itemsSold.totalQty.toLocaleString()}</span>
                 {' '}units · {itemsSold.rows.length} {itemsSold.rows.length === 1 ? 'product' : 'products'}
               </p>
@@ -828,9 +828,9 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
               {/* Items — five columns cannot hold their shape inside a sheet on a
                   360px screen, so a phone gets four compact ones, with any
                   discount under the product name. */}
-              <div className="overflow-hidden rounded-lg border md:hidden">
-                <table aria-label="Sale items" className="w-full border-collapse text-[13px] leading-[17px]">
-                  <thead data-table-head className="text-left text-[11px] leading-[14px]">
+              <div className="overflow-hidden rounded-lg border md:hidden bg-card">
+                <table aria-label="Sale items" className="w-full border-collapse text-sm leading-[17px]">
+                  <thead data-table-head className="text-left text-xs leading-[14px]">
                     <tr>
                       <th scope="col" className="px-2 py-1.5 font-semibold">Product</th>
                       <th scope="col" className="px-1.5 py-1.5 text-right font-semibold">Qty</th>
@@ -843,9 +843,9 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
                       <tr key={idx} className="border-t align-top">
                         <td className="px-2 py-1.5 [overflow-wrap:anywhere]">
                           {it.productName}
-                          {it.branchProductCode && <span className="block font-mono text-[11px] text-muted-foreground">{it.branchProductCode}</span>}
+                          {it.branchProductCode && <span className="block font-mono text-xs text-muted-foreground">{it.branchProductCode}</span>}
                           {it.discount ? (
-                            <span className="block text-[11px] leading-[15px] text-muted-foreground tabular-nums">
+                            <span className="block text-xs leading-[15px] text-muted-foreground tabular-nums">
                               Discount -{cur}{it.discount.toLocaleString()}
                             </span>
                           ) : null}
@@ -859,7 +859,7 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
                 </table>
               </div>
 
-              <div className="hidden overflow-x-auto rounded-lg border md:block">
+              <div className="hidden overflow-x-auto rounded-lg border md:block bg-card">
                 <table className="w-full text-sm">
                   <thead data-table-head className="text-left">
                     <tr>
@@ -875,7 +875,7 @@ export function SalesPage({ mode = 'branch' }: { mode?: 'branch' | 'production' 
                       <tr key={idx} className="border-t">
                         <td className="p-2">
                           {it.productName}
-                          {it.branchProductCode && <span className="block font-mono text-[11px] text-muted-foreground">{it.branchProductCode}</span>}
+                          {it.branchProductCode && <span className="block font-mono text-xs text-muted-foreground">{it.branchProductCode}</span>}
                         </td>
                         <td className="p-2 text-center tabular-nums">{it.qty}</td>
                         <td className="p-2 text-right tabular-nums">{cur}{it.unitPrice.toLocaleString()}</td>

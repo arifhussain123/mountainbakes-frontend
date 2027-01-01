@@ -158,16 +158,14 @@ export default function FinanceLoginPage() {
 
   return (
     <>
-      <div className="overflow-hidden rounded-3xl bg-card shadow-2xl">
-        <div className="h-1 w-full bg-gradient-to-r from-emerald-500 via-emerald-400/70 to-emerald-300/30" />
-
-        <div className="px-8 pt-8 pb-9">
+      <div>
+        <div>
           <div className="mb-7 flex items-start gap-3">
-            <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400">
+            <div className="rounded-lg bg-secondary p-2.5 text-secondary-foreground">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-2xl font-bold tracking-tight text-foreground">Finance Ledger</h2>
+              <h2 className="text-3xl leading-tight font-bold text-foreground">Finance Ledger</h2>
               <p className="mt-0.5 text-sm text-muted-foreground">
                 Accounts department sign-in
               </p>
@@ -175,8 +173,8 @@ export default function FinanceLoginPage() {
           </div>
 
           {error && (
-            <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-destructive/20 bg-destructive/8 px-4 py-3 text-sm text-destructive">
-              <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+            <div className="flex items-start gap-3 rounded-lg border border-destructive bg-destructive-bg px-4 py-3.5 mb-5 text-sm font-medium text-foreground">
+              <AlertCircle className="size-5 flex-shrink-0 text-destructive" />
               <span>{error}</span>
             </div>
           )}
@@ -201,7 +199,7 @@ export default function FinanceLoginPage() {
                   autoFocus
                   autoCapitalize="none"
                   spellCheck={false}
-                  className="h-12 rounded-xl pl-11 font-medium not-dark:border-[#a9bebb]!"
+                  className="h-[52px] pl-11 font-medium"
                   disabled={loading}
                 />
               </div>
@@ -224,7 +222,7 @@ export default function FinanceLoginPage() {
                   }}
                   required
                   autoComplete="current-password"
-                  className="h-12 rounded-xl pr-11 pl-11 font-medium not-dark:border-[#a9bebb]!"
+                  className="h-[52px] pr-11 pl-11 font-medium"
                   disabled={loading}
                 />
                 <button
@@ -250,7 +248,7 @@ export default function FinanceLoginPage() {
               Keep me signed in on this device
             </label>
 
-            <Button type="submit" className="h-12 w-full rounded-xl [background-image:none]! text-base font-bold shadow-none!" disabled={loading}>
+            <Button type="submit" size="lg" className="w-full text-lg" disabled={loading}>
               {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
               {loading ? 'Signing in…' : 'Sign in'}
             </Button>
@@ -268,7 +266,7 @@ export default function FinanceLoginPage() {
         </div>
       </div>
 
-      <p className="mt-4 text-center text-xs text-[#e4f1ef]">
+      <p className="mt-4 text-center text-sm text-muted-foreground">
         Access is restricted to Finance and Super Admin accounts.
       </p>
     </>

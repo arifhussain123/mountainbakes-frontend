@@ -150,7 +150,7 @@ function StageCard({
                   key={preset}
                   type="button"
                   size="sm"
-                  variant={percentage === preset ? 'default' : 'outline'}
+                  variant={percentage === preset ? 'secondary' : 'outline'}
                   className="min-h-11 flex-1 md:min-h-8"
                   onClick={() => setPercentage(preset)}
                 >

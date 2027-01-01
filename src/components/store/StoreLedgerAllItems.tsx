@@ -83,7 +83,7 @@ export function StoreLedgerAllItems({ token, today, range, onRange, onOpen }: {
           {categories.map((c) => <option key={c} value={c}>{c}</option>)}
         </FilterSelect>
         <DateRange today={today} from={range.from} to={range.to} preset={range.preset} onChange={onRange} />
-        {stockQ.data ? <span className="ml-auto text-[13px] text-muted-foreground">{plural(rows.length, 'item')}</span> : null}
+        {stockQ.data ? <span className="ml-auto text-sm text-muted-foreground">{plural(rows.length, 'item')}</span> : null}
       </div>
       {stockQ.isError ? (
         <ErrorBlock error={stockQ.error} onRetry={() => void stockQ.refetch()} />
@@ -105,7 +105,7 @@ export function StoreLedgerAllItems({ token, today, range, onRange, onOpen }: {
           }
         />
       )}
-      <span className="text-[12.5px] text-muted-foreground">Balance = Opening + Received + Returned − Issued ± Adjusted. Open an item to see its every movement.</span>
+      <span className="text-xs text-muted-foreground">Balance = Opening + Received + Returned − Issued ± Adjusted. Open an item to see its every movement.</span>
     </div>
   );
 }

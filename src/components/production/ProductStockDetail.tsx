@@ -118,7 +118,7 @@ export function ProductStockDetail({ open, onOpenChange, row, date }: ProductSto
                   {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-9 w-full" />)}
                 </div>
               ) : (
-                <div className="overflow-x-auto rounded-lg border">
+                <div className="overflow-x-auto rounded-lg border bg-card">
                   <table className="w-full min-w-[640px] text-sm">
                     <thead className="bg-muted text-left text-xs">
                       <tr>

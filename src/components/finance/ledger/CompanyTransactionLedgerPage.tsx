@@ -203,7 +203,7 @@ export function CompanyTransactionLedgerPage() {
             </>
           )}
 
-          <p className="text-[12.5px] text-pretty text-muted-foreground">
+          <p className="text-xs print:text-[12.5px] text-pretty text-muted-foreground">
             Counted: approved partner advances and partner draws, in the month their voucher is dated. Pending, draft and
             rejected transactions are excluded, as is any transaction whose voucher was removed from the Daily Ledger; a
             voucher corrected there shows its corrected amount. Other company income and expenses are not part of this
@@ -291,7 +291,7 @@ function PartnerSheet({
           <SheetTotal value={fmt.money(data.countedTotal)} note={`${data.countedCount} approved · counted once`} />
           {data.transactions.length > 0 ? (
             <div className="space-y-2">
-              <p className="text-[13px] font-bold text-foreground/80">Underlying transactions</p>
+              <p className="text-sm print:text-[13px] font-bold text-foreground/80">Underlying transactions</p>
               <ul className="space-y-2">
                 {data.transactions.map((t) => (
                   <SourceItem

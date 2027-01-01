@@ -72,12 +72,12 @@ export function StoreItemDetail({ row, plan, token, from, to, canAdjust, canOrde
       <div className={cn('px-5 py-5 pr-14', heroBg)}>
         <h2 className="text-xl font-bold leading-tight">{titleCase(row.name)}</h2>
         <p className="text-sm text-white/90">{row.itemCode}, {row.category}</p>
-        <p className="mt-3 text-[34px] font-extrabold leading-tight tabular-nums">{qty(row.availableQty, u)}</p>
-        <p className="text-[15px] text-white/90">in store, worth {rs(row.stockValue)}</p>
+        <p className="mt-3 text-3xl font-extrabold leading-tight tabular-nums">{qty(row.availableQty, u)}</p>
+        <p className="text-sm text-white/90">in store, worth {rs(row.stockValue)}</p>
       </div>
       <div className="px-5 pt-3">
         {plan && (
-          <dl className="divide-y divide-border text-[15px]">
+          <dl className="divide-y divide-border text-sm">
             {([
               ['Will last', daysText(plan)],
               ['Used each day', plan.dailyUse ? qty(plan.dailyUse, u) : 'Not used lately'],
@@ -100,7 +100,7 @@ export function StoreItemDetail({ row, plan, token, from, to, canAdjust, canOrde
       </div>
 
       <Section title="Item info">
-        <dl className="grid grid-cols-[130px_minmax(0,1fr)] gap-y-2 text-[13px]">
+        <dl className="grid grid-cols-[130px_minmax(0,1fr)] gap-y-2 text-sm">
           {info.map(([k, v]) => (
             <div key={k} className="contents">
               <dt className="text-muted-foreground">{k}</dt>
@@ -137,8 +137,8 @@ function Batches({ token, id, unit }: { token: string; id: string; unit: string 
   if (!rows.length) return null;
   return (
     <div className="pt-3">
-      <h3 className="text-[15px] font-bold">Batches, use the first one first</h3>
-      <ul className="divide-y divide-border text-[15px]">
+      <h3 className="text-sm font-bold">Batches, use the first one first</h3>
+      <ul className="divide-y divide-border text-sm">
         {rows.slice(0, 6).map((b) => (
           <li key={b.id} className="flex justify-between gap-3 py-2">
             <span>{b.batchNo}</span>
@@ -156,7 +156,7 @@ function Section({ title, right, children }: { title: string; right?: React.Reac
   return (
     <section className="border-t px-5 py-4">
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h3 className="text-[15px] font-bold">{title}</h3>
+        <h3 className="text-sm font-bold">{title}</h3>
         {right ? <span className="text-xs text-muted-foreground">{right}</span> : null}
       </div>
       {children}
@@ -172,7 +172,7 @@ function BalanceChart({ token, row, from, to }: { token: string; row: StoreStock
   if (!q.data) return <Skeleton className="h-44 w-full" />;
   const points = balancePoints(q.data, from, to);
   if (points.length < 2) {
-    return <p className="text-[13px] text-muted-foreground">Pick a range longer than one day to see the balance change.</p>;
+    return <p className="text-sm text-muted-foreground">Pick a range longer than one day to see the balance change.</p>;
   }
   return (
     <div className="h-44">

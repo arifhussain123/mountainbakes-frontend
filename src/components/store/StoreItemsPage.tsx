@@ -295,7 +295,7 @@ export function StoreItemsPage() {
       </div>
 
       {canEdit && selected.size > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/40 bg-primary/5 px-3 py-2 text-sm">
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/40 bg-accent px-3 py-2 text-sm">
           <b>{selected.size} selected</b>
           <Button size="sm" variant="outline" disabled={bulkM.isPending} onClick={() => runBulk('activate')}><Power className="mr-1 h-3.5 w-3.5 text-emerald-700" />Activate</Button>
           <Button size="sm" variant="outline" disabled={bulkM.isPending} onClick={() => runBulk('deactivate')}><Power className="mr-1 h-3.5 w-3.5 text-red-700" />Deactivate</Button>
@@ -564,14 +564,14 @@ const SHORT = { ok: 'In stock', low: 'Low', out: 'Out', inactive: 'Inactive' } a
 /** One item in the list: name, what is in store and how full that is, and its status. */
 function ItemRow({ item, on, onOpen }: { item: StoreItem; on: boolean; onOpen: () => void }) {
   const t = stockTone(item.status, item.availableQty, item.minStock);
-  const bar = t.tone === 'green' ? 'bg-[#1c7449]' : t.tone === 'amber' ? 'bg-[#d8b26a]' : t.tone === 'red' ? 'bg-primary' : 'bg-muted-foreground';
+  const bar = t.tone === 'green' ? 'bg-[#1b6e3c]' : t.tone === 'amber' ? 'bg-chart-2' : t.tone === 'red' ? 'bg-destructive' : 'bg-muted-foreground';
   return (
     <li className="border-b border-border last:border-b-0">
       <button type="button" onClick={onOpen} aria-pressed={on} aria-label={`Detail of ${item.name}`}
         className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors sm:gap-4 sm:px-4', on ? 'bg-accent' : 'hover:bg-muted')}>
         <span className="min-w-0 flex-1">
           <b className="block truncate text-base">{titleCase(item.name)}</b>
-          <span className="block truncate text-[13px] text-muted-foreground">
+          <span className="block truncate text-sm text-muted-foreground">
             {item.category}, {item.purchaseUnit} of {num(item.conversionQty)} {item.baseUnit}
           </span>
         </span>
@@ -611,7 +611,7 @@ function ItemBarcodes({ token, item, canEdit }: { token: string; item: StoreItem
   const codes = bcQ.data ?? [];
   return (
     <div>
-      <div className="mb-1.5 text-[13px] font-bold text-muted-foreground">Barcodes</div>
+      <div className="mb-1.5 text-sm font-bold text-muted-foreground">Barcodes</div>
       {bcQ.isLoading ? (
         <Skeleton className="h-10 w-full" />
       ) : (
@@ -668,7 +668,7 @@ function ItemPackages({ token, item, canEdit }: { token: string; item: StoreItem
   const pkgs = pkgsQ.data ?? [];
   return (
     <div>
-      <div className="mb-1.5 text-[13px] font-bold text-muted-foreground">Purchase packages</div>
+      <div className="mb-1.5 text-sm font-bold text-muted-foreground">Purchase packages</div>
       {pkgsQ.isLoading ? (
         <Skeleton className="h-10 w-full" />
       ) : (
@@ -740,7 +740,7 @@ function ItemViewDialog({ token, id, canEdit, onClose }: { token: string; id: st
             <ItemPackages token={token} item={i} canEdit={canEdit} />
             <ItemBarcodes token={token} item={i} canEdit={canEdit} />
             <div>
-              <div className="mb-1.5 text-[13px] font-bold text-muted-foreground">Item history</div>
+              <div className="mb-1.5 text-sm font-bold text-muted-foreground">Item history</div>
               {events.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No changes recorded.</p>
               ) : (

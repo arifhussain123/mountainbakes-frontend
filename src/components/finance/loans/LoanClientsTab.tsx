@@ -409,7 +409,7 @@ function LoanClientDetailDialog({ clientId, onClose }: { clientId: string | null
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-lg border">
+            <div className="overflow-x-auto rounded-lg border bg-card">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -422,7 +422,7 @@ function LoanClientDetailDialog({ clientId, onClose }: { clientId: string | null
                 </TableHeader>
                 <TableBody>
                   <TableRow className="bg-muted/30 hover:bg-muted/30">
-                    <TableCell colSpan={7} className="text-xs uppercase tracking-wide text-muted-foreground">
+                    <TableCell colSpan={7} className="text-xs text-muted-foreground">
                       Opening balance brought forward
                     </TableCell>
                     <TableCell className="text-right font-semibold">
@@ -471,7 +471,7 @@ function LoanClientDetailDialog({ clientId, onClose }: { clientId: string | null
                     })
                   )}
                   <TableRow className="border-t-2 bg-muted/40 font-semibold hover:bg-muted/40">
-                    <TableCell colSpan={5} className="text-xs uppercase tracking-wide text-muted-foreground">
+                    <TableCell colSpan={5} className="text-xs text-muted-foreground">
                       Totals · {ledgerQ.data?.total ?? 0} entries
                     </TableCell>
                     <TableCell className="text-right">

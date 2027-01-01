@@ -40,7 +40,7 @@ function ItemLink({ id, name, sub }: { id: string; name: string; sub: string }) 
   return (
     <div className="min-w-[140px]">
       <Link href={ledgerHref(id)} className="font-semibold text-foreground hover:text-primary hover:underline">{name}</Link>
-      <div className="font-mono text-[11.5px] text-muted-foreground">{sub}</div>
+      <div className="font-mono text-xs text-muted-foreground">{sub}</div>
     </div>
   );
 }
@@ -215,10 +215,10 @@ function MovementTable({ rows, period }: { rows: StoreDashboard['movement'] | un
   }
   const max = Math.max(1, ...rows.map((m) => Math.max(m.received, m.issued)));
   const tot = rows.reduce((a, m) => ({ rec: a.rec + m.received, iss: a.iss + m.issued, adj: a.adj + m.adjusted }), { rec: 0, iss: 0, adj: 0 });
-  const th = 'px-3.5 py-2.5 text-[13px] font-semibold text-muted-foreground whitespace-nowrap';
+  const th = 'px-3.5 py-2.5 text-sm font-semibold text-muted-foreground whitespace-nowrap';
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] border-collapse text-[13.5px]">
+      <table className="w-full min-w-[640px] border-collapse text-sm">
         <thead>
           <tr>
             <th className={cn(th, 'text-left')}>Period</th>
@@ -242,7 +242,7 @@ function MovementTable({ rows, period }: { rows: StoreDashboard['movement'] | un
             </tr>
           )}
           <tr className="border-t-2 border-border bg-muted/50">
-            <td className="px-3.5 py-2.5 text-[13px] font-bold text-muted-foreground">Total</td>
+            <td className="px-3.5 py-2.5 text-sm font-bold text-muted-foreground">Total</td>
             <td className="px-3.5 py-2.5 font-extrabold tabular-nums">{rs(tot.rec)}</td>
             <td className="px-3.5 py-2.5 font-extrabold tabular-nums">{rs(tot.iss)}</td>
             <td className="px-3.5 py-2.5 text-center font-extrabold tabular-nums">{signedRs(tot.adj)}</td>

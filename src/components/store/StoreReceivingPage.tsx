@@ -435,7 +435,7 @@ export function StoreReceivingPage() {
       needs="receive"
     >
       {last && (
-        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl bg-[#e4f3ea] px-5 py-4 text-[15px] text-[#1c7449] dark:bg-emerald-500/15 dark:text-emerald-200">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl bg-[#edf7f0] px-5 py-4 text-sm text-[#1b6e3c] dark:bg-emerald-500/15 dark:text-emerald-200">
           <span className="flex items-center gap-2.5"><CheckCircle2 className="size-5 shrink-0" /><span><b>{last.receiptNo}</b> saved. Store stock has been updated.</span></span>
           <div className="flex gap-4 font-bold">
             <button type="button" className="min-h-9 underline-offset-2 hover:underline" onClick={() => setViewing(last.id)}>View receipt</button>
@@ -501,12 +501,12 @@ export function StoreReceivingPage() {
               </div>
               {askedPoQ.isError && <Problem>The order could not be loaded. {errorMessage(askedPoQ.error)}</Problem>}
               {f.po ? (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#f5e8c9] px-4 py-3 text-[15px] text-[#4a2c00]">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#fff6e0] px-4 py-3 text-sm text-[#744500]">
                   <span>For order <b>{f.po.poNo}</b>. The items still missing are filled in. Change what did not come.</span>
                   <button type="button" className="min-h-9 font-bold underline-offset-2 hover:underline" onClick={() => setF((x) => ({ ...x, po: null }))}>Not for this order</button>
                 </div>
               ) : openPo && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#f5e8c9] px-4 py-3 text-[15px] text-[#4a2c00]">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#fff6e0] px-4 py-3 text-sm text-[#744500]">
                   <span><b>{openPo.poNo}</b> from this supplier is still open.</span>
                   <button type="button" className="min-h-9 font-bold underline-offset-2 hover:underline" onClick={() => fillFrom(openPo)}>Fill in from the order</button>
                 </div>
@@ -520,7 +520,7 @@ export function StoreReceivingPage() {
                   </div>
                 ) : (
                   <div>
-                    <b className="block text-[15px]">Picture of the bill</b>
+                    <b className="block text-sm">Picture of the bill</b>
                     <span className="text-sm text-muted-foreground">Select the supplier, then take the picture. It shows in Recent receipts.</span>
                   </div>
                 )}
@@ -630,7 +630,7 @@ export function StoreReceivingPage() {
                     </div>
 
                     {x.received > 0 && (
-                      <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1 border-t border-border pt-3 text-[15px]">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1 border-t border-border pt-3 text-sm">
                         <span>Adds <b>{qty(x.received, u)}</b></span>
                         <span>Stock will be <b>{qty((it?.availableQty ?? 0) + x.received, u)}</b></span>
                         {x.change !== null && x.lastPrice !== null && (
@@ -649,7 +649,7 @@ export function StoreReceivingPage() {
                       </Field>
                     )}
                     <details open={!!(l.batch || l.expiry) || undefined}>
-                      <summary className="w-fit cursor-pointer py-1 text-[15px] font-semibold text-primary">Batch number and expiry date (optional)</summary>
+                      <summary className="w-fit cursor-pointer py-1 text-sm font-semibold text-primary">Batch number and expiry date (optional)</summary>
                       <div className="grid gap-4 pt-2 sm:grid-cols-2">
                         <Field label="Batch number">
                           <input className={inputCls()} value={l.batch} maxLength={60} onChange={(e) => setLine(l.key, { batch: e.target.value })} />
@@ -678,33 +678,33 @@ export function StoreReceivingPage() {
             <Step n={3} title="Check and save" />
             <ul className="divide-y divide-border">
               <li className="pb-3">
-                <b className="block text-[15px]">{supplier ?? 'No supplier yet'}</b>
-                <span className="text-[13px] text-muted-foreground">
+                <b className="block text-sm">{supplier ?? 'No supplier yet'}</b>
+                <span className="text-sm text-muted-foreground">
                   {fd(date)}{f.po ? `, order ${f.po.poNo}` : ''}{f.invoiceNo.trim() ? `, bill ${f.invoiceNo.trim()}` : ''}{f.photos.length ? `, ${plural(f.photos.length, 'picture')}` : ''}
                 </span>
               </li>
               {lines.filter((x) => x.it).map((x) => (
                 <li key={x.l.key} className="flex items-center justify-between gap-3 py-3">
                   <span className="min-w-0">
-                    <b className="block truncate text-[15px]">{titleCase(x.it!.name)}</b>
-                    <span className="text-[13px] text-muted-foreground">
+                    <b className="block truncate text-sm">{titleCase(x.it!.name)}</b>
+                    <span className="text-sm text-muted-foreground">
                       {x.pk && x.ok ? `${num(x.pkgs)} ${x.pkgs === 1 ? x.pk.name : many(x.pk.name)}, ${qty(x.received, x.it!.baseUnit)}` : 'Not filled in yet'}
                     </span>
                   </span>
-                  <b className="whitespace-nowrap text-[15px] tabular-nums">{x.amount ? rs(x.amount) : '—'}</b>
+                  <b className="whitespace-nowrap text-sm tabular-nums">{x.amount ? rs(x.amount) : '—'}</b>
                 </li>
               ))}
             </ul>
             <div className="flex items-baseline justify-between gap-3">
               <b className="text-lg">Total</b>
-              <b className="text-[26px] font-extrabold tabular-nums">{rs(total)}</b>
+              <b className="text-2xl font-extrabold tabular-nums">{rs(total)}</b>
             </div>
             <Field label="Remarks" optional>
               <Textarea rows={2} maxLength={500} value={f.remarks} placeholder="Vehicle, condition of goods…"
                 onChange={(e) => { const v = e.target.value; setF((x) => ({ ...x, remarks: v })); }} />
             </Field>
             {dearer.length > 0 && (
-              <p className="rounded-xl bg-[#f5e8c9] px-4 py-3 text-sm font-semibold text-[#4a2c00]">
+              <p className="rounded-xl bg-[#fff6e0] px-4 py-3 text-sm font-semibold text-[#744500]">
                 {dearer.map((x) => titleCase(x.it!.name)).join(', ')} {dearer.length === 1 ? 'costs' : 'cost'} more than last time. Check the bill before you save.
               </p>
             )}
@@ -725,7 +725,7 @@ export function StoreReceivingPage() {
               <Button size="lg" onClick={save} disabled={receiveM.isPending}>{receiveM.isPending ? 'Saving…' : 'Save delivery'}</Button>
               <Button variant="ghost" onClick={clear} disabled={receiveM.isPending}>Clear the form</Button>
             </div>
-            <p className="text-[13px] text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               The prices here are saved on this receipt only. Price Control does not change. Received by {userName || '—'} for {store?.storeCode ?? 'the store'}.
             </p>
             <Button variant="ghost" className="md:hidden" onClick={clear} disabled={receiveM.isPending}>Clear the form</Button>
@@ -755,7 +755,7 @@ export function StoreReceivingPage() {
       {isReady && (
         <div className="store-action-bar fixed inset-x-0 bottom-0 z-50 flex items-center justify-between gap-4 border-t border-border bg-card px-5 pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-3.5 md:hidden">
           <div>
-            <div className="text-[13px] text-muted-foreground">Total so far</div>
+            <div className="text-sm text-muted-foreground">Total so far</div>
             <div className="text-xl font-extrabold tabular-nums">{rs(total)}</div>
           </div>
           {step < 3
@@ -785,7 +785,7 @@ function Problem({ children }: { children: ReactNode }) {
 function Chips({ caption, children }: { caption?: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      {caption && <span className="text-[13px] text-muted-foreground">{caption}</span>}
+      {caption && <span className="text-sm text-muted-foreground">{caption}</span>}
       <div className="flex flex-wrap gap-2">{children}</div>
     </div>
   );
@@ -794,7 +794,7 @@ function Chips({ caption, children }: { caption?: string; children: ReactNode })
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button type="button" role="radio" aria-checked={on} onClick={onClick}
-      className={cn('flex h-11 items-center gap-1.5 rounded-xl border px-4 text-[15px] font-bold transition-colors',
+      className={cn('flex h-11 items-center gap-1.5 rounded-xl border px-4 text-sm font-bold transition-colors',
         on ? 'border-primary bg-accent text-primary ring-1 ring-primary' : 'border-border bg-card text-foreground hover:border-primary/50')}>
       {on && <Check aria-hidden className="size-4" />}
       {children}
@@ -808,7 +808,7 @@ function ReceiptDialog({ token, id, storeCode, onClose }: { token: string; id: s
   const sub = r
     ? [fd(r.receiptDate), r.supplierName, r.invoiceNo ? `Invoice ${r.invoiceNo}` : null, r.receivedByName, storeCode || null].filter(Boolean).join(' · ')
     : '';
-  const th = 'px-2.5 py-2 text-[13px] font-semibold text-muted-foreground';
+  const th = 'px-2.5 py-2 text-sm font-semibold text-muted-foreground';
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="md:max-w-[760px]">
@@ -822,8 +822,8 @@ function ReceiptDialog({ token, id, storeCode, onClose }: { token: string; id: s
           <ErrorBlock error={q.error} onRetry={() => void q.refetch()} />
         ) : (
           <div className="flex max-h-[60vh] flex-col gap-3 overflow-y-auto">
-            <div className="overflow-x-auto rounded-lg border border-border">
-              <table className="w-full min-w-[640px] border-collapse text-[13px]">
+            <div className="overflow-x-auto rounded-lg border border-border bg-card">
+              <table className="w-full min-w-[640px] border-collapse text-sm">
                 <thead>
                   <tr>
                     <th className={cn(th, 'text-left')}>Item</th>
@@ -840,13 +840,13 @@ function ReceiptDialog({ token, id, storeCode, onClose }: { token: string; id: s
                     const meta = [l.itemNo, l.batchNo, l.supplierBatchNo ? `batch ${l.supplierBatchNo}` : null, l.expiryDate ? `exp ${fd(l.expiryDate)}` : null].filter(Boolean).join(' · ');
                     return (
                       <tr key={l.id} className="border-t border-border">
-                        <td className="px-2.5 py-2 align-top"><b className="font-semibold">{l.itemName}</b><div className="text-[11.5px] text-muted-foreground">{meta}</div></td>
+                        <td className="px-2.5 py-2 align-top"><b className="font-semibold">{l.itemName}</b><div className="text-xs text-muted-foreground">{meta}</div></td>
                         <td className="whitespace-nowrap px-2.5 py-2 align-top">{l.packageName ? `${l.packageName} of ${num(l.packageQty)} ${u}` : '—'}</td>
                         <td className="px-2.5 py-2 text-center align-top tabular-nums">{l.packages ?? '—'}</td>
                         <td className="whitespace-nowrap px-2.5 py-2 text-center align-top tabular-nums">{qty(l.receivedQty, u)}</td>
                         <td className="whitespace-nowrap px-2.5 py-2 text-center align-top tabular-nums">
                           {rs(l.pricePerPackage)}
-                          {l.overrideReason ? <div className="text-[11px] text-amber-800 dark:text-amber-300">{l.listPrice != null ? `List ${rs(l.listPrice)} · ` : ''}{l.overrideReason}</div> : null}
+                          {l.overrideReason ? <div className="text-xs text-amber-800 dark:text-amber-300">{l.listPrice != null ? `List ${rs(l.listPrice)} · ` : ''}{l.overrideReason}</div> : null}
                         </td>
                         <td className="whitespace-nowrap px-2.5 py-2 text-center align-top font-bold tabular-nums">{rs(l.amount)}</td>
                       </tr>
@@ -860,7 +860,7 @@ function ReceiptDialog({ token, id, storeCode, onClose }: { token: string; id: s
               </table>
             </div>
             <AttachmentGallery attachments={r.attachments} title="Receipt picture" />
-            {r.remarks ? <span className="text-[13px] text-muted-foreground">Remarks: {r.remarks}</span> : null}
+            {r.remarks ? <span className="text-sm text-muted-foreground">Remarks: {r.remarks}</span> : null}
           </div>
         )}
         <DialogFooter>

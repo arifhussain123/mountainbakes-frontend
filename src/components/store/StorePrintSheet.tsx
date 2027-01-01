@@ -28,7 +28,7 @@ export function StorePrintSheet({ title, sub, storeCode, headers, right = [], ro
         </div>
       </div>
       {lead.map((t) => <p key={t} className="mb-1 text-sm">{t}</p>)}
-      <table className="w-full border-collapse text-[12px]">
+      <table className="w-full border-collapse text-xs">
         <thead><tr>{headers.map((h, i) => <th key={h} className={`${cell(i)} font-semibold`}>{h}</th>)}</tr></thead>
         <tbody>
           {rows.map((r, n) => <tr key={n}>{r.map((v, i) => <td key={i} className={cell(i)}>{v || '\u00a0'}</td>)}</tr>)}

@@ -158,7 +158,7 @@ export function BranchesPage() {
                 distinction that decides whether this branch moves when the
                 global split is changed. */}
             {!split.isOverride && (
-              <Badge variant="secondary" className="ml-2 text-[10px]">Default</Badge>
+              <Badge variant="secondary" className="ml-2 text-xs">Default</Badge>
             )}
           </div>
         );

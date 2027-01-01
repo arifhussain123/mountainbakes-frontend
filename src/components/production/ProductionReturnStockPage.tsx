@@ -38,7 +38,7 @@ const ALL = 'all';
 function StatCard({ label, value, hint }: { label: string; value: number | string; hint?: string }) {
   return (
     <div className="rounded-lg border bg-card p-3">
-      <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-xs text-muted-foreground">{label}</p>
       <p className="mt-1 text-xl font-semibold tabular-nums">{value}</p>
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
@@ -228,7 +228,7 @@ export function ProductionReturnStockPage() {
               </Button>
             )}
 
-            <div className="overflow-x-auto rounded-lg border">
+            <div className="overflow-x-auto rounded-lg border bg-card">
               <table className="w-full min-w-[760px] text-sm">
                 <thead className="bg-muted text-left text-xs">
                   <tr>

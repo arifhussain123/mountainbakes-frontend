@@ -66,7 +66,7 @@ function Stat({
             tone === 'default' && 'text-muted-foreground',
           )}
         />
-        <p className="text-[11px] font-medium uppercase leading-none tracking-wide text-muted-foreground">
+        <p className="text-xs font-medium leading-none text-muted-foreground">
           {label}
         </p>
       </div>
@@ -193,17 +193,17 @@ export function BranchLocationsPage() {
       ) : (
         <>
           {/* Desktop / tablet table */}
-          <div className="hidden overflow-hidden rounded-lg border md:block">
+          <div className="hidden overflow-hidden rounded-lg border md:block bg-card">
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted hover:bg-muted">
-                  <TableHead className="text-xs uppercase tracking-wide">Branch</TableHead>
-                  <TableHead className="text-xs uppercase tracking-wide">Address</TableHead>
-                  <TableHead className="text-xs uppercase tracking-wide">Latitude</TableHead>
-                  <TableHead className="text-xs uppercase tracking-wide">Longitude</TableHead>
-                  <TableHead className="text-xs uppercase tracking-wide">Radius</TableHead>
-                  <TableHead className="text-xs uppercase tracking-wide">Status</TableHead>
-                  <TableHead className="text-right text-xs uppercase tracking-wide">Actions</TableHead>
+                  <TableHead className="text-xs">Branch</TableHead>
+                  <TableHead className="text-xs">Address</TableHead>
+                  <TableHead className="text-xs">Latitude</TableHead>
+                  <TableHead className="text-xs">Longitude</TableHead>
+                  <TableHead className="text-xs">Radius</TableHead>
+                  <TableHead className="text-xs">Status</TableHead>
+                  <TableHead className="text-right text-xs">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -228,7 +228,7 @@ export function BranchLocationsPage() {
                           Missing GPS
                         </Badge>
                       ) : row.location.isActive ? (
-                        <Badge className="bg-emerald-600 hover:bg-emerald-600">Enforced</Badge>
+                        <Badge className="bg-success-bg text-success">Enforced</Badge>
                       ) : (
                         <Badge variant="secondary">Disabled</Badge>
                       )}
@@ -298,7 +298,7 @@ export function BranchLocationsPage() {
                       Missing GPS
                     </Badge>
                   ) : row.location.isActive ? (
-                    <Badge className="shrink-0 bg-emerald-600 hover:bg-emerald-600">Enforced</Badge>
+                    <Badge className="shrink-0 bg-success-bg text-success">Enforced</Badge>
                   ) : (
                     <Badge variant="secondary" className="shrink-0">Disabled</Badge>
                   )}

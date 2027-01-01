@@ -335,7 +335,7 @@ export function DailyLedgerPage() {
                     <TableHead
                       key={h}
                       className={cn(
-                        'text-xs font-semibold uppercase tracking-wide text-muted-foreground',
+                        'text-xs font-semibold text-muted-foreground',
                         ['Debit', 'Credit', 'Balance'].includes(h) && 'text-right',
                       )}
                     >
@@ -353,7 +353,7 @@ export function DailyLedgerPage() {
                     reader cannot account for. */}
                 <TableRow className="bg-muted/30 hover:bg-muted/30">
                   {/* Spans Date → Credit, so the figure below lands under Balance. */}
-                  <TableCell colSpan={8} className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <TableCell colSpan={8} className="text-xs font-medium text-muted-foreground">
                     Opening balance brought forward
                   </TableCell>
                   <TableCell className="text-right font-semibold">
@@ -395,7 +395,7 @@ export function DailyLedgerPage() {
                 <TableRow className="border-t-2 bg-muted/40 font-semibold hover:bg-muted/40">
                   {/* Spans Date → Branch, so the three money cells below line up
                       with Debit / Credit / Balance. */}
-                  <TableCell colSpan={6} className="text-xs uppercase tracking-wide text-muted-foreground">
+                  <TableCell colSpan={6} className="text-xs text-muted-foreground">
                     Totals · {total} {total === 1 ? 'voucher' : 'vouchers'} matching the filters
                   </TableCell>
                   <TableCell className="text-right">

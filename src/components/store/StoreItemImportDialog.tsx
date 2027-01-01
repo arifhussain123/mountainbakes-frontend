@@ -152,7 +152,7 @@ export function StoreItemImportDialog({ token, onClose }: { token: string; onClo
             )}
 
             {rows.length > 0 ? (
-              <div className="divide-y overflow-hidden rounded-lg border">
+              <div className="divide-y overflow-hidden rounded-lg border bg-card">
                 {rows.map((r) => (
                   <div key={`${r.rowNumber}-${r.itemCode}`} className="flex items-start gap-3 p-2.5">
                     <Pill tone={r.action === 'create' ? 'green' : 'blue'} className="mt-0.5 shrink-0">

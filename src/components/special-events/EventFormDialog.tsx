@@ -506,7 +506,7 @@ export function EventFormDialog({
                     <Button
                       key={branch.id}
                       type="button"
-                      variant={selected ? 'default' : 'outline'}
+                      variant={selected ? 'secondary' : 'outline'}
                       size="sm"
                       className="min-h-11 md:min-h-8"
                       onClick={() => toggleBranch(branch.id)}

@@ -309,7 +309,7 @@ export function LocationPickerDialog({
               </div>
             </div>
           ) : (
-            <div className="relative overflow-hidden rounded-lg border">
+            <div className="relative overflow-hidden rounded-lg border bg-card">
               <div ref={mapNodeRef} className="h-[280px] w-full sm:h-[360px]" />
               {!mapReady && <Skeleton className="absolute inset-0" />}
             </div>

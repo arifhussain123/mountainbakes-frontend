@@ -84,7 +84,7 @@ const SOURCE_BADGE: Record<Exclude<SupportSource, 'all'>, string> = {
 
 export function SourceBadge({ source }: { source: Exclude<SupportSource, 'all'> }) {
   return (
-    <Badge variant="secondary" className={cn('text-[10px] uppercase tracking-wide', SOURCE_BADGE[source])}>
+    <Badge variant="secondary" className={cn('text-xs', SOURCE_BADGE[source])}>
       {SOURCE_LABELS[source]}
     </Badge>
   );
@@ -197,7 +197,7 @@ function useLiveReference(ticket: SupportTicket) {
  */
 function SaleItemsTable({ items }: { items: SupportSaleItem[] }) {
   return (
-    <div className="overflow-x-auto rounded-lg border">
+    <div className="overflow-x-auto rounded-lg border bg-card">
       <table className="w-full text-sm">
         <thead data-table-head className="text-left">
           <tr>
@@ -1010,7 +1010,7 @@ function SaleItemsDialog({ ticket, reference: snapshot, onClose, onDone }: {
                   onClick={() => setPayment(m)}
                   className={cn(
                     'rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
-                    payment === m ? 'border-primary bg-primary/10 text-primary' : 'border-input hover:bg-accent',
+                    payment === m ? 'border-primary bg-accent text-primary' : 'border-input hover:bg-accent',
                   )}
                 >
                   {PAYMENT_METHOD_LABELS[m]}
@@ -1245,7 +1245,7 @@ function DemandItemsDialog({ ticket, reference: snapshot, onClose, onDone }: {
         )}
 
         <div className="space-y-2">
-          <div className="hidden gap-2 px-1 text-xs uppercase tracking-wide text-muted-foreground sm:grid sm:grid-cols-[1fr_6rem_6rem_2rem]">
+          <div className="hidden gap-2 px-1 text-xs text-muted-foreground sm:grid sm:grid-cols-[1fr_6rem_6rem_2rem]">
             <span>Product</span><span className="text-center">Requested</span><span className="text-center">Approved</span><span />
           </div>
           {rows.map((r) => (
@@ -1298,7 +1298,7 @@ function DemandItemsDialog({ ticket, reference: snapshot, onClose, onDone }: {
 
         {stockMoved && deltas.length > 0 && (
           <div className="rounded-md border border-border p-3 text-sm">
-            <p className="mb-1 text-xs uppercase tracking-wide text-muted-foreground">Stock that will move</p>
+            <p className="mb-1 text-xs text-muted-foreground">Stock that will move</p>
             {deltas.map((d) => (
               <div key={d.productName} className="flex justify-between">
                 <span className="text-muted-foreground">{d.productName}</span>
@@ -1772,7 +1772,7 @@ function StockFiguresDialog({ ticket, onClose, onDone }: { ticket: SupportTicket
                 pair can never both be sent. */}
             <div className="rounded-lg border p-3 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <Label className="text-xs uppercase tracking-wide text-muted-foreground">
+                <Label className="text-xs text-muted-foreground">
                   Set the shelf count, or set the correction
                 </Label>
                 <div className="flex gap-1">

@@ -380,7 +380,7 @@ function ReportView({
                       sorted={sort?.key === c.key ? sort.direction : false}
                       onToggle={() => onToggleSort(c.key)}
                       align={c.align ?? (c.format === 'money' || c.format === 'number' ? 'right' : 'left')}
-                      className="whitespace-nowrap text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                      className="whitespace-nowrap text-xs font-semibold text-muted-foreground"
                     >
                       {c.label}
                     </SortableHeaderCell>
@@ -455,7 +455,7 @@ function ReportView({
 
             {Object.keys(report.totals).length > 0 && (
               <div className="rounded-lg border bg-muted/40 p-3">
-                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Totals</p>
+                <p className="mb-1 text-xs font-semibold text-muted-foreground">Totals</p>
                 <dl className="space-y-1 text-sm">
                   {report.columns
                     .filter((c) => report.totals[c.key] !== undefined)

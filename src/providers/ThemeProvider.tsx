@@ -16,11 +16,11 @@ const ACCENT_KEY = 'accent';
  * override block — selecting it simply removes any other accent's overrides.
  */
 export const ACCENTS: { value: Accent; label: string; swatch: string }[] = [
-  { value: 'orange', label: 'Teal', swatch: '#0b5d5a' }, // the default; stored as 'orange' so saved choices keep working
-  { value: 'blue', label: 'Blue', swatch: 'oklch(0.62 0.16 250)' },
-  { value: 'green', label: 'Green', swatch: 'oklch(0.66 0.16 150)' },
-  { value: 'purple', label: 'Purple', swatch: 'oklch(0.58 0.19 300)' },
-  { value: 'rose', label: 'Rose', swatch: 'oklch(0.64 0.21 15)' },
+  { value: 'orange', label: 'Mountain', swatch: '#1f56a3' }, // the default; stored as 'orange' so saved choices keep working
+  { value: 'blue', label: 'Blue', swatch: 'oklch(0.52 0.16 250)' },
+  { value: 'green', label: 'Green', swatch: 'oklch(0.5 0.13 150)' },
+  { value: 'purple', label: 'Purple', swatch: 'oklch(0.5 0.19 300)' },
+  { value: 'rose', label: 'Rose', swatch: 'oklch(0.54 0.2 15)' },
 ];
 
 const ACCENT_VALUES = ACCENTS.map((a) => a.value);

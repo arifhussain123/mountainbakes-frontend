@@ -504,7 +504,7 @@ function AddedLineCard({
 }) {
   const total = previewLineTotal(line);
   return (
-    <div className="mt-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 p-3">
+    <div className="mt-3 rounded-xl border border-dashed border-primary/40 bg-accent p-3">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-medium">{title}</p>
         <div className="flex items-center gap-2">

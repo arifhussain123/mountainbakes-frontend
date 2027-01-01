@@ -90,7 +90,7 @@ function TabBar<T extends string>({ value, onChange, tabs }: {
             onClick={() => onChange(t.value)}
             className={cn(
               'flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-bold transition-colors',
-              on ? 'border-[#084744] bg-[#084744] text-white' : 'border-border bg-card text-foreground hover:border-primary/50',
+              on ? 'border-[#12284c] bg-[#12284c] text-white' : 'border-border bg-card text-foreground hover:border-primary/50',
             )}
           >
             {t.label}
@@ -163,14 +163,14 @@ export function StoreQueriesPage() {
             aria-pressed={archived}
             onClick={() => { setArchived((a) => !a); setPages(1); }}
             className={cn(
-              'flex h-9 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-medium transition-colors',
+              'flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors',
               archived ? 'border-secondary bg-secondary text-secondary-foreground' : 'border-border bg-card text-foreground hover:border-primary/50',
             )}
           >
             <Archive className="h-3.5 w-3.5" /> Archived
           </button>
         )}
-        {data ? <span className="ml-auto text-[13px] text-muted-foreground">{rows.length} of {data.total}</span> : null}
+        {data ? <span className="ml-auto text-sm text-muted-foreground">{rows.length} of {data.total}</span> : null}
       </div>
 
       {listQ.isError && !data ? (
@@ -189,7 +189,7 @@ export function StoreQueriesPage() {
         />
       ) : (
         <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
-          <div className="hidden grid-cols-[110px_minmax(0,1fr)_150px_160px_100px_110px] gap-3 border-b border-border bg-muted/40 px-4 py-2 text-[13px] font-semibold text-muted-foreground lg:grid">
+          <div className="hidden grid-cols-[110px_minmax(0,1fr)_150px_160px_100px_110px] gap-3 border-b border-border bg-muted/40 px-4 py-2 text-sm font-semibold text-muted-foreground lg:grid">
             <span>Query ID</span><span>Subject</span><span>Related</span><span>Raised by</span><span>Date</span><span>Status</span>
           </div>
           <ul>
@@ -221,7 +221,7 @@ function QueryRow({ q, onOpen }: { q: StoreQuery; onOpen: () => void }) {
         className="grid w-full gap-1 px-4 py-3 text-left transition-colors hover:bg-muted/40 lg:grid-cols-[110px_minmax(0,1fr)_150px_160px_100px_110px] lg:items-center lg:gap-3"
       >
         <div className="flex items-center justify-between gap-2 lg:block">
-          <span className="font-mono text-[13px] font-medium">{q.queryNo}</span>
+          <span className="font-mono text-sm font-medium">{q.queryNo}</span>
           <span className="lg:hidden"><QueryStatusPill status={q.status} /></span>
         </div>
         <div className="min-w-0">
@@ -234,11 +234,11 @@ function QueryRow({ q, onOpen }: { q: StoreQuery; onOpen: () => void }) {
         <div className="font-mono text-xs text-muted-foreground">
           {refs.length ? refs.join(' · ') : <span className="font-sans lg:inline">—</span>}
         </div>
-        <div className="min-w-0 text-[13px]">
+        <div className="min-w-0 text-sm">
           <span className="font-medium">{q.raisedByName ?? '—'}</span>
           {q.raisedByRole ? <span className="text-muted-foreground"> · {RAISER_ROLE[q.raisedByRole] ?? q.raisedByRole}</span> : null}
         </div>
-        <div className="text-[13px] tabular-nums text-muted-foreground">{fd(q.createdAt)}</div>
+        <div className="text-sm tabular-nums text-muted-foreground">{fd(q.createdAt)}</div>
         <div className="hidden lg:block"><QueryStatusPill status={q.status} /></div>
       </button>
     </li>
@@ -395,7 +395,7 @@ export function StoreQueryDialog({ token, id, isAdmin, onClose }: { token: strin
         ) : (
           <div className="flex min-h-0 flex-1 flex-col gap-3 md:max-h-[55vh] md:overflow-y-auto">
             <div className="rounded-xl border border-border bg-muted/30 p-3">
-              <div className="text-[15px] font-semibold">{q.subject}</div>
+              <div className="text-sm font-semibold">{q.subject}</div>
               {refs.length ? (
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   {refs.map((r) => <span key={r} className="rounded-md bg-card px-1.5 py-0.5 font-mono text-xs ring-1 ring-border">{r}</span>)}
@@ -406,7 +406,7 @@ export function StoreQueryDialog({ token, id, isAdmin, onClose }: { token: strin
 
             <ol className="flex flex-col gap-2" aria-label="Conversation">
               {messages.length === 0 ? (
-                <li className="text-center text-[13px] text-muted-foreground">No replies yet.</li>
+                <li className="text-center text-sm text-muted-foreground">No replies yet.</li>
               ) : messages.map((m) => <ThreadMessage key={m.id} m={m} />)}
             </ol>
           </div>
@@ -430,7 +430,7 @@ export function StoreQueryDialog({ token, id, isAdmin, onClose }: { token: strin
                       aria-label="Status"
                       value={status}
                       onChange={(x) => setStatus(x.target.value as StoreQueryStatus | '')}
-                      className="h-9 min-w-0 rounded-lg border border-border bg-card px-2 text-[13px]"
+                      className="h-9 min-w-0 rounded-lg border border-border bg-card px-2 text-sm"
                     >
                       <option value="">Keep status ({STORE_QUERY_STATUS_LABELS[q.status]})</option>
                       {STORE_QUERY_STATUSES.filter((s) => s !== q.status).map((s) => <option key={s} value={s}>Mark {STORE_QUERY_STATUS_LABELS[s]}</option>)}
@@ -440,7 +440,7 @@ export function StoreQueryDialog({ token, id, isAdmin, onClose }: { token: strin
                 )}
               </>
             ) : (
-              <p className="rounded-lg bg-muted px-3 py-2 text-[13px] text-muted-foreground">
+              <p className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
                 {archivedQ ? 'This query is archived. It is kept with its conversation and can no longer be answered.' : `This query is ${STORE_QUERY_STATUS_LABELS[q.status].toLowerCase()}. Raise a new query if something is still wrong.`}
               </p>
             )}
@@ -509,17 +509,17 @@ function ThreadMessage({ m }: { m: StoreQueryMessage }) {
         <div className={cn('flex flex-col gap-0.5', admin ? 'items-start' : 'items-end')}>
           <div className={cn(
             'max-w-[85%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm',
-            admin ? 'rounded-bl-sm bg-primary/10 text-foreground' : 'rounded-br-sm bg-muted text-foreground',
+            admin ? 'rounded-bl-sm bg-accent text-foreground' : 'rounded-br-sm bg-muted text-foreground',
           )}>
             {m.body}
           </div>
-          <span className="px-1 text-[11.5px] text-muted-foreground">
+          <span className="px-1 text-xs text-muted-foreground">
             {m.authorName ?? '—'} · {SIDE_LABEL[m.authorSide]} · {fdt(m.createdAt)}
           </span>
         </div>
       ) : null}
       {change ? (
-        <div className="flex items-center gap-2 text-[11.5px] text-muted-foreground">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <span className="h-px flex-1 bg-border" />
           <span>{change}{m.body ? '' : ` · ${fdt(m.createdAt)}`}</span>
           <span className="h-px flex-1 bg-border" />

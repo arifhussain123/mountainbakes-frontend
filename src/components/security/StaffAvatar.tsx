@@ -35,11 +35,11 @@ import { cn } from '@/lib/utils';
  * warning.
  */
 const PALETTE = [
-  'bg-[#e4f1ef] text-[#0b5d5a] dark:bg-[#153b38] dark:text-[#a3d3cd]',
-  'bg-[#cfe6e3] text-[#084744] dark:bg-[#1d4d49] dark:text-[#cfe6e3]',
-  'bg-[#e0eef2] text-[#1f6470] dark:bg-[#16323a] dark:text-[#a9d6e0]',
-  'bg-[#f5e8c9] text-[#6f4c00] dark:bg-[#3a2f19] dark:text-[#f5e3bd]',
-  'bg-[#e6eeed] text-[#374846] dark:bg-[#2c3a39] dark:text-[#d0dddb]',
+  'bg-[#eef3fa] text-[#1f56a3] dark:bg-[#1c3358] dark:text-[#b9cdea]',
+  'bg-[#d3e1f4] text-[#12284c] dark:bg-[#1d355f] dark:text-[#d3e1f4]',
+  'bg-[#eef5fb] text-[#1d5687] dark:bg-[#16304f] dark:text-[#a9c6f0]',
+  'bg-[#fff6e0] text-[#8a5200] dark:bg-[#3a2f19] dark:text-[#f5e3bd]',
+  'bg-[#f5f0e6] text-[#4e5a70] dark:bg-[#26385a] dark:text-[#a9b5ca]',
 ];
 
 /**
@@ -93,7 +93,7 @@ export function StaffAvatar({
   const colour = PALETTE[paletteIndex(seed || label)]!;
 
   const sizing =
-    size === 'sm' ? 'size-7 text-[11px]' : size === 'lg' ? 'size-12 text-base' : 'size-9 text-xs';
+    size === 'sm' ? 'size-7 text-xs' : size === 'lg' ? 'size-12 text-base' : 'size-9 text-xs';
 
   return (
     <span

@@ -40,7 +40,7 @@ export function MonthlySummaryHeader({ title, subtitle, note }: { title: ReactNo
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-2">
       <div className="min-w-0">
-        <h3 className="text-sm font-semibold max-md:text-[19px] max-md:leading-6 max-md:tracking-[-0.4px]">{title}</h3>
+        <h3 className="text-sm font-semibold max-md:text-xl max-md:leading-6 max-md:tracking-[-0.4px]">{title}</h3>
         {subtitle ? <p className="text-xs text-muted-foreground">{subtitle}</p> : null}
       </div>
       {note ? <p className="text-xs text-muted-foreground">{note}</p> : null}

@@ -58,7 +58,7 @@ function Row({ label, children, mono }: { label: string; children: React.ReactNo
 
 function Section({ title }: { title: string }) {
   return (
-    <dt className="col-span-2 pt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground first:pt-0">
+    <dt className="col-span-2 pt-3 text-xs font-semibold text-muted-foreground first:pt-0">
       {title}
     </dt>
   );

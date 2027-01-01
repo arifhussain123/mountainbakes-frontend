@@ -202,7 +202,7 @@ export function LoanLedgerTab() {
           <CardContent className="space-y-2 p-5">
             <div className="flex items-center justify-between gap-2">
               <p className="text-sm font-medium text-muted-foreground">Name of Client</p>
-              <div className="rounded-xl bg-primary/10 p-2 text-primary">
+              <div className="rounded-xl bg-accent p-2 text-primary">
                 <UserRound className="h-4 w-4" />
               </div>
             </div>
@@ -330,21 +330,21 @@ export function LoanLedgerTab() {
                     <TableHead
                       key={h}
                       className={cn(
-                        'text-xs font-semibold uppercase tracking-wide text-muted-foreground',
+                        'text-xs font-semibold text-muted-foreground',
                         ['Debit', 'Credit', 'Balance'].includes(h) && 'text-right',
                       )}
                     >
                       {h}
                     </TableHead>
                   ))}
-                  <TableHead className="w-px text-xs font-semibold uppercase tracking-wide text-muted-foreground">Action</TableHead>
+                  <TableHead className="w-px text-xs font-semibold text-muted-foreground">Action</TableHead>
                 </TableRow>
               </TableHeader>
 
               <TableBody>
                 <TableRow className="bg-muted/30 hover:bg-muted/30">
                   {/* Spans Date → Credit, so the figure lands under Balance. */}
-                  <TableCell colSpan={showClient ? 9 : 8} className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <TableCell colSpan={showClient ? 9 : 8} className="text-xs font-medium text-muted-foreground">
                     Opening balance brought forward
                   </TableCell>
                   <TableCell className="text-right font-semibold">
@@ -381,7 +381,7 @@ export function LoanLedgerTab() {
 
               <TableBody>
                 <TableRow className="border-t-2 bg-muted/40 font-semibold hover:bg-muted/40">
-                  <TableCell colSpan={showClient ? 7 : 6} className="text-xs uppercase tracking-wide text-muted-foreground">
+                  <TableCell colSpan={showClient ? 7 : 6} className="text-xs text-muted-foreground">
                     Totals · {total} {total === 1 ? 'entry' : 'entries'} matching the filters
                   </TableCell>
                   <TableCell className="text-right">

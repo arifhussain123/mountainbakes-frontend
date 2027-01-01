@@ -116,13 +116,13 @@ export function SummaryCards({ cards, loading }: { cards: SummaryCard[]; loading
       {/* Phone (light): the first figure is the violet hero, the rest pastel tiles. */}
       {cards.map((card, i) => (
         <div key={card.label} className={cn('flex flex-col gap-1 rounded-xl border bg-card px-4 py-3.5', i === 0 ? 'mb-hero mb-hero-strip' : 'mb-tile')}>
-          <p className="text-[13px] text-muted-foreground">{card.label}</p>
+          <p className="text-sm print:text-[13px] text-muted-foreground">{card.label}</p>
           {loading ? (
             <Skeleton className="my-1 h-6 w-28" />
           ) : (
             <p
               className={cn(
-                'text-lg font-bold tracking-tight tabular-nums sm:text-[22px]',
+                'text-lg font-bold tracking-tight tabular-nums sm:text-2xl',
                 card.tone === 'warning' && 'text-amber-700 dark:text-amber-400',
               )}
             >
@@ -290,7 +290,7 @@ export function LedgerLegend({ salary, symbol }: { salary: boolean; symbol: stri
       </span>
       {salary && (
         <span className="flex items-center gap-1.5">
-          <span className="text-[11px] font-bold text-amber-700 dark:text-amber-400">Review</span>
+          <span className="text-xs print:text-[11px] font-bold text-amber-700 dark:text-amber-400">Review</span>
           Approved after resignation — flagged
         </span>
       )}
@@ -302,7 +302,7 @@ export function LedgerLegend({ salary, symbol }: { salary: boolean; symbol: stri
       )}
       {salary && (
         <span className="flex items-center gap-1.5">
-          <span className="text-[11px] font-bold text-red-500">Pending</span>
+          <span className="text-xs print:text-[11px] font-bold text-red-500">Pending</span>
           No salary or advance yet
         </span>
       )}
@@ -374,7 +374,7 @@ export function LedgerGrid(props: LedgerGridProps) {
       {/* md and up, and always on paper */}
       <div className="print-table-wrap hidden overflow-hidden rounded-xl border bg-card md:block print:rounded-none print:border-0">
         <div className="overflow-x-auto print:overflow-visible">
-          <table className="w-full border-separate border-spacing-0 text-[13px] tabular-nums print:text-[9px]">
+          <table className="w-full border-separate border-spacing-0 text-sm print:text-[13px] tabular-nums print:text-[9px]">
             <thead data-table-head>
               <tr>
                 <th
@@ -500,7 +500,7 @@ export function LedgerGrid(props: LedgerGridProps) {
                 )}
               </button>
               <div className="shrink-0 text-right">
-                <p className="text-[11px] text-muted-foreground">Year total</p>
+                <p className="text-xs print:text-[11px] text-muted-foreground">Year total</p>
                 <p className="text-sm font-bold tabular-nums">{row.total ? amount(row.total) : '—'}</p>
               </div>
             </div>
@@ -519,7 +519,7 @@ export function LedgerGrid(props: LedgerGridProps) {
           </li>
         ))}
         {/* Phone (light): the year's totals as the violet hero. */}
-        <li className="mb-hero mb-hero-strip rounded-xl border bg-primary/10 p-3 max-md:p-4">
+        <li className="mb-hero mb-hero-strip rounded-xl border bg-accent p-3 max-md:p-4">
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-sm font-bold">Monthly total</p>
             <p className="text-sm font-bold text-primary tabular-nums">{amount(yearTotal)}</p>
@@ -550,12 +550,11 @@ const TOTAL_COLUMN = 'relative border-l bg-card xl:sticky xl:right-0 print:stati
 /**
  * The heading tint, repainted inside a sticky cell.
  *
- * `[data-table-head]` tints the row with a translucent colour. A sticky cell
- * has to be opaque or the months show through it as they scroll past, so it
- * carries the card colour and this lays the same tint over it.
+ * A sticky cell has to be opaque or the months show through it as they scroll
+ * past, so it carries the card colour and this lays the heading band over it.
  */
 function HeadFill() {
-  return <span aria-hidden className="absolute inset-0 bg-primary/10 print:hidden" />;
+  return <span aria-hidden className="absolute inset-0 bg-muted print:hidden" />;
 }
 
 function CellButton({
@@ -603,31 +602,31 @@ function CellButton({
         cell.state === 'closed' && cn('border-transparent text-muted-foreground/50 hover:border-border', HATCH),
       )}
     >
-      {month && <span className="text-left text-[11px] font-medium text-muted-foreground">{month}</span>}
+      {month && <span className="text-left text-xs print:text-[11px] font-medium text-muted-foreground">{month}</span>}
       <span className={cn('flex flex-col gap-px', month ? 'items-end' : 'items-end')}>
         {paid ? (
           <>
-            <span className="text-[13.5px] font-semibold whitespace-nowrap text-foreground print:text-[9px]">
+            <span className="text-sm print:text-[13.5px] font-semibold whitespace-nowrap text-foreground print:text-[9px]">
               {amount(cell.amount)}
             </span>
             {note && (
-              <span className="text-[11px] whitespace-nowrap text-emerald-700 dark:text-emerald-400 print:hidden">
+              <span className="text-xs print:text-[11px] whitespace-nowrap text-emerald-700 dark:text-emerald-400 print:hidden">
                 {note}
               </span>
             )}
             {cell.flagged && (
-              <span className="text-[11px] font-bold whitespace-nowrap text-amber-700 dark:text-amber-400">Review</span>
+              <span className="text-xs print:text-[11px] font-bold whitespace-nowrap text-amber-700 dark:text-amber-400">Review</span>
             )}
           </>
         ) : cell.state === 'advance' ? (
           <>
-            <span className="text-[13.5px] font-semibold whitespace-nowrap text-foreground print:text-[9px]">
+            <span className="text-sm print:text-[13.5px] font-semibold whitespace-nowrap text-foreground print:text-[9px]">
               {amount(cell.advanceAmount ?? 0)}
             </span>
-            <span className="text-[11px] font-semibold whitespace-nowrap text-sky-700 dark:text-sky-400">Advance</span>
+            <span className="text-xs print:text-[11px] font-semibold whitespace-nowrap text-sky-700 dark:text-sky-400">Advance</span>
           </>
         ) : cell.state === 'unpaid' ? (
-          <span className="text-[12px] font-bold whitespace-nowrap print:text-[9px]">Pending</span>
+          <span className="text-xs print:text-[12px] font-bold whitespace-nowrap print:text-[9px]">Pending</span>
         ) : (
           <span className="font-bold">—</span>
         )}
@@ -659,7 +658,7 @@ export function LedgerSkeleton() {
 export function LedgerEmpty({ title, body }: { title: string; body: string }) {
   return (
     <div className="mb-card flex flex-col items-center gap-2 rounded-xl border border-dashed bg-card px-6 py-14 text-center">
-      <p className="text-[17px] font-semibold">{title}</p>
+      <p className="text-lg print:text-[17px] font-semibold">{title}</p>
       <p className="max-w-md text-sm text-pretty text-muted-foreground">{body}</p>
     </div>
   );
@@ -671,7 +670,7 @@ export function LedgerError({ message, onRetry }: { message: string; onRetry: ()
       role="alert"
       className="flex flex-col items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-6 py-10 text-center dark:border-red-900 dark:bg-red-950/40"
     >
-      <p className="text-[17px] font-semibold text-red-900 dark:text-red-200">The ledger could not be loaded</p>
+      <p className="text-lg print:text-[17px] font-semibold text-red-900 dark:text-red-200">The ledger could not be loaded</p>
       <p className="max-w-md text-sm text-pretty text-red-800 dark:text-red-300">{message}</p>
       <Button variant="outline" size="sm" className="h-11 md:h-9" onClick={onRetry}>
         Try again
@@ -726,14 +725,14 @@ export function SourceItem({
     <li className="space-y-1.5 rounded-lg border px-3 py-2.5">
       <div className="flex items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[13px] font-semibold">{reference}</span>
+          <span className="font-mono text-sm print:text-[13px] font-semibold">{reference}</span>
           <SourceBadge exclusion={exclusion} long />
         </div>
         <span className={cn('text-sm font-bold whitespace-nowrap tabular-nums', exclusion && 'text-muted-foreground line-through')}>
           {amount}
         </span>
       </div>
-      <p className="text-[12.5px] leading-relaxed text-pretty text-muted-foreground">{lines.filter(Boolean).join(' · ')}</p>
+      <p className="text-xs print:text-[12.5px] leading-relaxed text-pretty text-muted-foreground">{lines.filter(Boolean).join(' · ')}</p>
     </li>
   );
 }
@@ -765,7 +764,7 @@ export function LedgerSheet({
       >
         <SheetHeader className="gap-1 border-b pr-12">
           <p className="text-xs text-muted-foreground">{kicker}</p>
-          <SheetTitle className="text-[19px] font-bold">{title}</SheetTitle>
+          <SheetTitle className="text-xl print:text-[19px] font-bold">{title}</SheetTitle>
           <SheetDescription className="text-sm text-foreground/80">{sub}</SheetDescription>
         </SheetHeader>
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">{children}</div>
@@ -777,8 +776,8 @@ export function LedgerSheet({
 export function SheetTotal({ value, note }: { value: string; note: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <p className="text-[26px] font-bold tracking-tight tabular-nums">{value}</p>
-      <p className="text-right text-[13px] text-muted-foreground">{note}</p>
+      <p className="text-2xl print:text-[26px] font-bold tracking-tight tabular-nums">{value}</p>
+      <p className="text-right text-sm print:text-[13px] text-muted-foreground">{note}</p>
     </div>
   );
 }
@@ -800,7 +799,7 @@ export function SheetNote({ tone, children }: { tone: 'info' | 'warning' | 'dang
   return (
     <div
       className={cn(
-        'rounded-lg border px-3.5 py-3 text-[13.5px] text-pretty',
+        'rounded-lg border px-3.5 py-3 text-sm print:text-[13.5px] text-pretty',
         tone === 'info' && 'border-border bg-muted/60 text-foreground/90',
         tone === 'warning' && 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200',
         tone === 'danger' && 'border-red-200 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200',

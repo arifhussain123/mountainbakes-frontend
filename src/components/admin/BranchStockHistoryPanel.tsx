@@ -28,7 +28,7 @@ export function BranchStockHistoryPanel({ days, onDaysChange, branchId }: {
   return (
     <section className="rounded-lg border bg-card p-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-[15px] font-bold">Stock history</h2>
+        <h2 className="text-sm font-bold">Stock history</h2>
         <Select items={RANGES} value={String(days)} onValueChange={(v) => v && onDaysChange(Number(v))}>
           <SelectTrigger aria-label="Days shown" className="h-8 w-32"><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -59,7 +59,7 @@ export function BranchStockHistoryPanel({ days, onDaysChange, branchId }: {
           </div>
           <ul className="mt-3 max-h-[460px] divide-y overflow-y-auto border-t">
             {rows.map((r) => (
-              <li key={r.date} className="flex items-start justify-between gap-3 py-2.5 text-[13px]">
+              <li key={r.date} className="flex items-start justify-between gap-3 py-2.5 text-sm">
                 <div>
                   <p className="font-semibold">{formatDay(r.date)}</p>
                   <p className="text-xs tabular-nums text-muted-foreground">

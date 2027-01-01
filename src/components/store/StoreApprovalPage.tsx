@@ -119,7 +119,7 @@ export function StoreApprovalPage() {
                   <button type="button" aria-pressed={on} onClick={() => setChosen(x.id)}
                     className={cn('w-full rounded-2xl border px-4 py-3.5 text-left', on ? cn('border-transparent', heroBg) : 'border-border bg-card text-foreground hover:border-primary/50')}>
                     <span className="flex items-baseline justify-between gap-2 font-bold"><span>{x.demandNo}</span><span className="text-sm">{when(x, today)}</span></span>
-                    <span className={cn('block text-[15px]', on ? 'text-white/90' : 'text-muted-foreground')}>
+                    <span className={cn('block text-sm', on ? 'text-white/90' : 'text-muted-foreground')}>
                       {plural(x.lines.length, 'item')}, {x.status === 'pending_review' ? 'to approve' : x.status === 'ready_to_issue' ? 'ready to issue' : x.status === 'issued' ? 'sent, not confirmed' : x.status}
                     </span>
                   </button>
@@ -159,10 +159,10 @@ function Steps({ d }: { d: StoreDemand }) {
   const at = { pending_review: 1, ready_to_issue: 2, issued: 3, received: 4, rejected: -1, cancelled: -1 }[d.status];
   if (at < 0) return null;
   return (
-    <ol className="grid grid-cols-2 gap-2 text-[15px] font-bold sm:grid-cols-4">
+    <ol className="grid grid-cols-2 gap-2 text-sm font-bold sm:grid-cols-4">
       {['Asked', 'Approve', 'Issue', 'Production confirms'].map((s, i) => (
         <li key={s} aria-current={i === at ? 'step' : undefined}
-          className={cn('rounded-xl px-3.5 py-2.5', i < at ? 'bg-[#084744] text-white' : i === at ? 'bg-[#d8b26a] text-[#11211f]' : 'bg-[#e4f1ef] text-[#3b4d4b] dark:bg-white/10 dark:text-foreground')}>{s}</li>
+          className={cn('rounded-xl px-3.5 py-2.5', i < at ? 'bg-[#12284c] text-white' : i === at ? 'bg-[#f7b32b] text-[#14213a]' : 'bg-[#eef3fa] text-[#4e5a70] dark:bg-white/10 dark:text-foreground')}>{s}</li>
       ))}
     </ol>
   );
@@ -228,10 +228,10 @@ function DemandDetail({ d, session, onModal }: { d: StoreDemand; session: Return
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="text-xl font-bold">{d.demandNo}</h2>
-          <p className="text-[15px] text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {d.requestedByName ?? 'Production'}{d.productionCode ? `, ${d.productionCode}` : ''}. Asked {fd(d.demandDate)}, needed by {fd(d.requiredDate)}
           </p>
-          {d.remarks ? <p className="text-[15px]">“{d.remarks}”</p> : null}
+          {d.remarks ? <p className="text-sm">“{d.remarks}”</p> : null}
         </div>
         {d.status === 'pending_review'
           ? <Pill tone={short ? 'red' : 'green'}>{short ? 'Not enough stock' : 'Everything is in stock'}</Pill>
@@ -247,7 +247,7 @@ function DemandDetail({ d, session, onModal }: { d: StoreDemand; session: Return
         })}
       </ul>
       {useFirst.length > 0 && (
-        <p className="rounded-xl bg-[#f5e8c9] px-4 py-3 text-[15px] font-semibold text-[#4a2c00]">
+        <p className="rounded-xl bg-[#fff6e0] px-4 py-3 text-sm font-semibold text-[#744500]">
           {useFirst.map((b) => `${b.itemName}: ${b.daysLeft < 0 ? `check batch ${b.batchNo}, it expired ${fd(b.expiryDate)}` : `batch ${b.batchNo} expires ${fd(b.expiryDate)}, give it first`}`).join('. ')}.
         </p>
       )}
@@ -259,8 +259,8 @@ function DemandDetail({ d, session, onModal }: { d: StoreDemand; session: Return
       )}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[15px] text-muted-foreground">Value at today’s price</p>
-          <p className="text-[26px] font-extrabold leading-tight tabular-nums">{rs(value)}</p>
+          <p className="text-sm text-muted-foreground">Value at today’s price</p>
+          <p className="text-2xl font-extrabold leading-tight tabular-nums">{rs(value)}</p>
         </div>
         <div className="flex flex-wrap gap-2.5">
           {d.issues.length > 0 && (
@@ -299,7 +299,7 @@ function PendingLine({ l, free, max, text, n, err, disabled, onChange }: {
           className={cn(inputCls(!!err), 'max-w-24 px-1 text-center text-lg font-bold tabular-nums')} />
         <Button size="icon" variant="outline" className="size-11" aria-label={`More ${l.itemName}`} disabled={disabled || now >= max} onClick={() => step(1)}><Plus className="size-4" /></Button>
       </div>
-      <span className={cn('text-[15px] max-sm:col-span-2', (err || free < l.requestedQty) && 'font-semibold text-red-700 dark:text-red-400')}>
+      <span className={cn('text-sm max-sm:col-span-2', (err || free < l.requestedQty) && 'font-semibold text-red-700 dark:text-red-400')}>
         {err ?? (free <= 0 ? 'None free to give' : now === 0 ? 'Will be rejected' : `${qty(l.availableQty - now, l.unit)} left after`)}
       </span>
     </li>
@@ -365,14 +365,14 @@ function RejectDialog({ token, demand, onClose }: { token: string; demand: Store
           <DialogDescription>{lines.map((l) => `${l.itemName} ${qty(l.requestedQty, l.unit)}`).join(', ')}</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-semibold">Quick reasons</span>
+          <span className="text-sm font-semibold">Quick reasons</span>
           <div className="flex flex-wrap gap-1.5">
             {QUICK_REASONS.map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setReason(r)}
-                className={cn('h-[34px] rounded-full border px-3 text-[13px] transition-colors', reason === r ? 'border-primary bg-primary/10 font-semibold' : 'border-border bg-card hover:border-primary/50')}
+                className={cn('h-[34px] rounded-full border px-3 text-sm transition-colors', reason === r ? 'border-primary bg-accent font-semibold' : 'border-border bg-card hover:border-primary/50')}
               >
                 {r}
               </button>
@@ -448,12 +448,12 @@ function IssueDialog({ token, today, demand, onClose }: { token: string; today: 
           <DialogDescription>{plural(lines.length, 'line')} · {demand.productionCode ?? '—'} · {demand.requestedByName ?? '—'}</DialogDescription>
         </DialogHeader>
         <div className="flex min-h-0 flex-1 flex-col gap-3 md:max-h-[60vh] md:overflow-y-auto">
-          <div className="overflow-hidden rounded-xl border border-border">
+          <div className="overflow-hidden rounded-xl border border-border bg-card">
             {rows.map(({ l, rem, n, err }) => (
               <div key={l.id} className="flex flex-col gap-1 border-t border-border/60 px-3 py-2.5 first:border-t-0">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="text-[13.5px] font-bold">{l.itemName}</div>
+                    <div className="text-sm font-bold">{l.itemName}</div>
                     <div className="text-xs text-muted-foreground">
                       {rem < (l.approvedQty ?? 0) ? `${qty(rem, l.unit)} of ${qty(l.approvedQty, l.unit)} left to issue` : `${qty(rem, l.unit)} approved`}
                       {' · '}In store after issue: <span className="tabular-nums">{qty(l.availableQty - (Number.isNaN(n) ? 0 : n), l.unit)}</span>
@@ -465,7 +465,7 @@ function IssueDialog({ token, today, demand, onClose }: { token: string; today: 
                       value={qtys[l.id] ?? ''}
                       onChange={(e) => setQtys((x) => ({ ...x, [l.id]: e.target.value.replace(/[^\d.]/g, '') }))}
                       aria-label={`Issue quantity for ${l.itemName}`}
-                      className="h-10 min-w-0 flex-1 bg-transparent px-2.5 text-right text-[15px] font-semibold tabular-nums outline-none md:h-9"
+                      className="h-10 min-w-0 flex-1 bg-transparent px-2.5 text-right text-sm font-semibold tabular-nums outline-none md:h-9"
                     />
                     <span className="pr-2.5 pl-1 text-xs text-muted-foreground">{l.unit}</span>
                   </div>
@@ -484,7 +484,7 @@ function IssueDialog({ token, today, demand, onClose }: { token: string; today: 
               <input className={inputCls()} value={remarks} maxLength={300} onChange={(e) => setRemarks(e.target.value)} />
             </Field>
           </div>
-          {tried && noneErr ? <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[13px] font-semibold text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">{noneErr}</div> : null}
+          {tried && noneErr ? <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">{noneErr}</div> : null}
           <span className="text-xs text-muted-foreground">Rejected and pending lines are not issued. Issue ID is assigned on save.</span>
         </div>
         <DialogFooter>
@@ -527,15 +527,15 @@ function IssuesDialog({ token, demand, onClose }: { token: string; demand: Store
 
 function IssueRecord({ s }: { s: StoreIssue }) {
   return (
-    <section className="overflow-hidden rounded-xl border border-border">
+    <section className="overflow-hidden rounded-xl border border-border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/40 px-3 py-2">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-sm font-medium">{s.issueNo}</span>
           <Pill tone={ISSUE_TONE[s.status]}>{STORE_ISSUE_STATUS_LABELS[s.status]}</Pill>
         </div>
-        <span className="text-[13px] font-semibold tabular-nums">{rs(s.totalCost)}</span>
+        <span className="text-sm font-semibold tabular-nums">{rs(s.totalCost)}</span>
       </div>
-      <div className="px-3 py-2 text-[12.5px] text-muted-foreground">
+      <div className="px-3 py-2 text-xs text-muted-foreground">
         {fd(s.issueDate)} · issued by {s.issuedByName ?? '—'} · received by {s.receivedByName}
         {s.remarks ? <> · “{s.remarks}”</> : null}
       </div>
@@ -545,8 +545,8 @@ function IssueRecord({ s }: { s: StoreIssue }) {
           return (
             <li key={l.id} className="flex flex-col gap-1 border-t border-border/60 px-3 py-2">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <span className="text-[13.5px] font-semibold">{l.itemName}</span>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] tabular-nums">
+                <span className="text-sm font-semibold">{l.itemName}</span>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm tabular-nums">
                   <span>Issued <b>{qty(l.issuedQty, l.unit)}</b></span>
                   <span>Received <b>{l.receivedQty === null ? '—' : qty(l.receivedQty, l.unit)}</b></span>
                   {diff !== null && diff !== 0 ? <span className="font-semibold text-red-700 dark:text-red-400">Difference {diff > 0 ? '+' : '−'}{qty(Math.abs(diff), l.unit)}</span> : null}
@@ -567,7 +567,7 @@ function IssueRecord({ s }: { s: StoreIssue }) {
         })}
       </ul>
       {s.confirmedByName || s.confirmNote ? (
-        <div className={cn('border-t border-border px-3 py-2 text-[12.5px]', s.status === 'received_with_difference' ? 'text-red-800 dark:text-red-300' : 'text-muted-foreground')}>
+        <div className={cn('border-t border-border px-3 py-2 text-xs', s.status === 'received_with_difference' ? 'text-red-800 dark:text-red-300' : 'text-muted-foreground')}>
           Confirmed by {s.confirmedByName ?? '—'}{s.confirmNote ? `: ${s.confirmNote}` : ''}
         </div>
       ) : null}

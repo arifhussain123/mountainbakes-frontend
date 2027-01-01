@@ -487,13 +487,13 @@ export function AdminBranchStockPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr data-table-head className="text-left">
-                  <th className="px-3 py-2 text-xs uppercase tracking-wide text-muted-foreground">Product</th>
+                  <th className="px-3 py-2 text-xs text-muted-foreground">Product</th>
                   {COLUMNS.map((c) => (
-                    <th key={c.key} className="px-2 py-2 text-center text-xs uppercase tracking-wide text-muted-foreground">
+                    <th key={c.key} className="px-2 py-2 text-center text-xs text-muted-foreground">
                       {c.label}
                     </th>
                   ))}
-                  <th className="px-2 py-2 text-center text-xs uppercase tracking-wide text-muted-foreground">Actions</th>
+                  <th className="px-2 py-2 text-center text-xs text-muted-foreground">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -568,7 +568,7 @@ export function AdminBranchStockPage() {
                 <div
                   key={row.productId}
                   // Phone: rounded redesign card via utilities, so the dirty / error ring survives.
-                  className={cn('rounded-lg border bg-card p-3 max-md:p-4 max-md:rounded-[24px] max-md:not-dark:shadow-[0_2px_4px_rgba(11,60,58,0.04),0_14px_30px_rgba(11,60,58,0.08)]', dirty && 'ring-2 ring-primary/30', error && 'ring-destructive/50')}
+                  className={cn('rounded-lg border bg-card p-3 max-md:p-4 max-md:rounded-[24px] max-md:not-dark:shadow-[0_2px_4px_rgba(18,40,76,0.04),0_14px_30px_rgba(18,40,76,0.08)]', dirty && 'ring-2 ring-primary/30', error && 'ring-destructive/50')}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">

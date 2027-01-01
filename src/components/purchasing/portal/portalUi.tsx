@@ -19,7 +19,6 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh bg-muted/30 pb-[max(2rem,env(safe-area-inset-bottom))]">
       <header className="border-b bg-card">
-        <div className="h-1 w-full bg-gradient-to-r from-primary via-primary/70 to-primary/30" />
         <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
           <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary shadow">
             <Image

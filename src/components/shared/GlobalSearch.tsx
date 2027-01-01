@@ -88,7 +88,7 @@ export function GlobalSearch({ open, onOpenChange }: { open: boolean; onOpenChan
               >
                 <span className="truncate">{item.label}</span>
                 {item.status && (
-                  <Badge variant="outline" className="ml-2 text-[10px] capitalize">
+                  <Badge variant="outline" className="ml-2 text-xs capitalize">
                     {item.status}
                   </Badge>
                 )}

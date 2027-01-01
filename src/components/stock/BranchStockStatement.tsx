@@ -229,10 +229,10 @@ export function BranchStockStatement({ date, branchId }: { date: string; branchI
       <table className="w-full text-sm">
         <thead data-table-head>
           <tr>
-            <th className="whitespace-nowrap px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Date</th>
-            <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Detail</th>
-            <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">Qty</th>
-            <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">Amount</th>
+            <th className="whitespace-nowrap px-4 py-2.5 text-left text-xs font-semibold text-muted-foreground">Date</th>
+            <th className="px-4 py-2.5 text-left text-xs font-semibold text-muted-foreground">Detail</th>
+            <th className="px-4 py-2.5 text-right text-xs font-semibold text-muted-foreground">Qty</th>
+            <th className="px-4 py-2.5 text-right text-xs font-semibold text-muted-foreground">Amount</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">

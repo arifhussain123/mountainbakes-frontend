@@ -137,7 +137,7 @@ export function PackingUsageReport() {
           <p className="text-xs text-muted-foreground">Total Approved</p>
           <p className="text-lg font-bold tabular-nums">{totals.approved.toLocaleString()}</p>
         </div>
-        <div className="rounded-lg border border-primary/30 bg-primary/10 p-3">
+        <div className="rounded-lg border border-primary/30 bg-accent p-3">
           <p className="text-xs text-primary">Total Delivered</p>
           <p className="text-lg font-bold tabular-nums text-primary">{totals.delivered.toLocaleString()}</p>
         </div>

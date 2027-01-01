@@ -68,11 +68,11 @@ export function AiExpenseCard({
   const amount = Number(draft.amount);
 
   const statusBadge = saved ? (
-    <Badge className="bg-emerald-600 text-white">Saved · {draft.savedTxnNo}</Badge>
+    <Badge className="bg-success-bg text-success">Saved · {draft.savedTxnNo}</Badge>
   ) : draft.status === 'saving' ? (
     <Badge variant="secondary"><Loader2 className="size-3 animate-spin" /> Saving…</Badge>
   ) : draft.status === 'approved' ? (
-    <Badge className="bg-primary/90">Approved</Badge>
+    <Badge className="bg-primary text-primary-foreground">Approved</Badge>
   ) : draft.needsReview || missing.length > 0 ? (
     <Badge variant="destructive">Needs review</Badge>
   ) : (
@@ -95,7 +95,7 @@ export function AiExpenseCard({
               <img src={thumbs.get(draft.photoIds[0]!)} alt="" className="size-full object-cover" />
             )}
             {draft.photoIds.length > 1 && (
-              <span className="absolute bottom-0 right-0 rounded-tl bg-background/90 px-1 text-[10px] font-medium">+{draft.photoIds.length - 1}</span>
+              <span className="absolute bottom-0 right-0 rounded-tl bg-background/90 px-1 text-xs font-medium">+{draft.photoIds.length - 1}</span>
             )}
           </div>
         </button>
@@ -104,7 +104,7 @@ export function AiExpenseCard({
             <span className="text-xs font-medium text-muted-foreground">Expense {String(index + 1).padStart(2, '0')}</span>
             {statusBadge}
             {draft.confidence !== 'high' && !saved && (
-              <Badge variant="outline" className="text-[11px]">AI confidence: {draft.confidence}</Badge>
+              <Badge variant="outline" className="text-xs">AI confidence: {draft.confidence}</Badge>
             )}
           </div>
           <p className="mt-0.5 truncate font-medium" title={draft.description}>{draft.description || 'No description'}</p>
@@ -281,7 +281,7 @@ export function AiExpenseCard({
             </Button>
           )}
           {missing.length > 0 && draft.status !== 'saving' && (
-            <p className="w-full text-right text-[11px] text-muted-foreground">Still needed: {missing.join(', ')}</p>
+            <p className="w-full text-right text-xs text-muted-foreground">Still needed: {missing.join(', ')}</p>
           )}
         </footer>
       )}

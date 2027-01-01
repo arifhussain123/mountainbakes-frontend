@@ -48,7 +48,7 @@ const col = createColumnHelper<User>();
 // looking at this list, and what separates them is what they may DO in the
 // Finance Ledger, which no user-management screen shows.
 const ROLE_COLORS: Record<UserRole, string> = {
-  super_admin: 'bg-primary/10 text-primary',
+  super_admin: 'bg-accent text-primary',
   branch_manager: 'bg-secondary/10 text-secondary',
   production_user: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
   finance_admin: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200',

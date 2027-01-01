@@ -563,15 +563,15 @@ export function FinanceHelpDeskPage({
           return (
             <div className="flex flex-col items-start gap-0.5">
               <span className="font-mono text-xs">{t.queryNo}</span>
-              <span className="whitespace-nowrap text-[11px] text-muted-foreground">{formatQueryDate(t.createdAt, false)}</span>
+              <span className="whitespace-nowrap text-xs text-muted-foreground">{formatQueryDate(t.createdAt, false)}</span>
               {t.amendCount > 0 && (
-                <span className="text-[10px] text-teal-700 dark:text-teal-400">Amended {t.amendCount}× · v{t.version}</span>
+                <span className="text-xs text-teal-700 dark:text-teal-400">Amended {t.amendCount}× · v{t.version}</span>
               )}
               {t.reopenCount > 0 && (
-                <span className="text-[10px] text-fuchsia-700 dark:text-fuchsia-400">Reopened {t.reopenCount}×</span>
+                <span className="text-xs text-fuchsia-700 dark:text-fuchsia-400">Reopened {t.reopenCount}×</span>
               )}
-              {t.recreatedFromQueryNo && <span className="text-[10px] text-muted-foreground">From {t.recreatedFromQueryNo}</span>}
-              {t.recreatedAsQueryNo && <span className="text-[10px] text-muted-foreground">→ {t.recreatedAsQueryNo}</span>}
+              {t.recreatedFromQueryNo && <span className="text-xs text-muted-foreground">From {t.recreatedFromQueryNo}</span>}
+              {t.recreatedAsQueryNo && <span className="text-xs text-muted-foreground">→ {t.recreatedAsQueryNo}</span>}
             </div>
           );
         },
@@ -608,7 +608,7 @@ export function FinanceHelpDeskPage({
                 {sourceTag && (
                   <Badge
                     variant="secondary"
-                    className="text-[10px] uppercase tracking-wide bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-300"
+                    className="text-xs bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-300"
                   >
                     Finance
                   </Badge>
@@ -665,9 +665,9 @@ export function FinanceHelpDeskPage({
           return (
             <div className="flex flex-col items-center gap-0.5">
               {t.deletedAt ? <Badge variant="destructive" className="whitespace-nowrap">Deleted</Badge> : <QueryStatusBadge status={t.status} />}
-              <span className="whitespace-nowrap text-[10px] text-muted-foreground">{formatQueryDate(t.updatedAt, false)}</span>
+              <span className="whitespace-nowrap text-xs text-muted-foreground">{formatQueryDate(t.updatedAt, false)}</span>
               {(t.assignedToName ?? t.resolvedByName) && (
-                <span className="max-w-[8rem] truncate text-[10px] text-muted-foreground">{t.assignedToName ?? t.resolvedByName}</span>
+                <span className="max-w-[8rem] truncate text-xs text-muted-foreground">{t.assignedToName ?? t.resolvedByName}</span>
               )}
             </div>
           );
@@ -834,7 +834,7 @@ export function FinanceHelpDeskPage({
     <div className="flex rounded-md border p-0.5" role="tablist" aria-label="Which queries">
       <Button
         size="sm"
-        variant={view === 'queue' ? 'default' : 'ghost'}
+        variant={view === 'queue' ? 'secondary' : 'ghost'}
         className="h-8"
         onClick={() => switchView('queue')}
         role="tab"
@@ -845,7 +845,7 @@ export function FinanceHelpDeskPage({
       {abilities.report && (
         <Button
           size="sm"
-          variant={view === 'drafts' ? 'default' : 'ghost'}
+          variant={view === 'drafts' ? 'secondary' : 'ghost'}
           className="h-8"
           onClick={() => switchView('drafts')}
           role="tab"
@@ -857,7 +857,7 @@ export function FinanceHelpDeskPage({
       {abilities.admin && (
         <Button
           size="sm"
-          variant={view === 'deleted' ? 'default' : 'ghost'}
+          variant={view === 'deleted' ? 'secondary' : 'ghost'}
           className="h-8"
           onClick={() => switchView('deleted')}
           role="tab"

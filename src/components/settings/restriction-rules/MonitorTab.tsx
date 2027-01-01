@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import { formatDateTime } from '@/utils/date';
 import { MONITOR_STATUS_PILL } from './format';
 
-const TH = 'border-b px-4 py-3 text-left text-[11.5px] font-semibold text-muted-foreground';
+const TH = 'border-b px-4 py-3 text-left text-xs font-semibold text-muted-foreground';
 const TD = 'border-b px-4 py-3';
 
 /** Live restriction state per active branch, under the rules as currently saved. */
@@ -43,7 +43,7 @@ export function MonitorTab({ cashLimit }: { cashLimit: number }) {
                 <td className={cn(TD, 'text-center tabular-nums')}>{m.salesThisHour} / hr</td>
                 <td className={cn(TD, 'text-center tabular-nums')}>{m.depositsToday} / {cashLimit}</td>
                 <td className={TD}>
-                  <span className={cn('rounded-full px-[9px] py-[3px] text-[11px] font-bold', MONITOR_STATUS_PILL[m.demandStatus])}>
+                  <span className={cn('rounded-full px-[9px] py-[3px] text-xs font-bold', MONITOR_STATUS_PILL[m.demandStatus])}>
                     {m.demandStatus}
                   </span>
                 </td>

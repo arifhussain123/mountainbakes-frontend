@@ -225,7 +225,7 @@ function ValueBlock({ title, values }: { title: string; values: Record<string, u
   if (!values || Object.keys(values).length === 0) {
     return (
       <div className="rounded-lg border bg-card p-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</p>
+        <p className="text-xs font-semibold text-muted-foreground">{title}</p>
         <p className="mt-1 text-sm text-muted-foreground">—</p>
       </div>
     );
@@ -233,7 +233,7 @@ function ValueBlock({ title, values }: { title: string; values: Record<string, u
 
   return (
     <div className="rounded-lg border bg-card p-3">
-      <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</p>
+      <p className="mb-1.5 text-xs font-semibold text-muted-foreground">{title}</p>
       <dl className="space-y-1 text-sm">
         {Object.entries(values).map(([key, value]) => (
           <div key={key} className="flex items-baseline justify-between gap-3">

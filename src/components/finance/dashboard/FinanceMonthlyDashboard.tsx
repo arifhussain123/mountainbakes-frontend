@@ -166,7 +166,7 @@ export function FinanceMonthlyDashboard() {
 
   const selectCls =
     'h-10 rounded-md border border-fin-income bg-fin-ink-field px-2.5 text-base font-semibold text-fin-ink-foreground disabled:opacity-60 md:h-9 md:text-sm';
-  const labelCls = 'flex flex-col gap-1 text-[10px] font-bold tracking-[0.14em] text-fin-ink-muted';
+  const labelCls = 'flex flex-col gap-1 text-xs print:text-[10px] font-semibold text-fin-ink-muted';
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -176,7 +176,7 @@ export function FinanceMonthlyDashboard() {
       <div className="mb-ink mb-inset flex flex-wrap items-end justify-end gap-x-7 gap-y-4 rounded-2xl bg-fin-ink px-4 py-4 text-fin-ink-foreground sm:px-6">
         <div className="flex w-full flex-wrap items-end justify-end gap-3 print:hidden">
           <label className={labelCls}>
-            MONTH
+            Month
             <select
               className={cn(selectCls, 'min-w-[8.5rem]')}
               value={month.slice(5)}
@@ -193,7 +193,7 @@ export function FinanceMonthlyDashboard() {
             </select>
           </label>
           <label className={labelCls}>
-            YEAR
+            Year
             <select
               className={cn(selectCls, 'min-w-[5.5rem]')}
               value={year}
@@ -210,7 +210,7 @@ export function FinanceMonthlyDashboard() {
             </select>
           </label>
           <div className={labelCls}>
-            DATE RANGE
+            Date range
             <div className="flex items-center gap-1.5">
               <select
                 className={cn(selectCls, 'w-16')}
@@ -255,7 +255,7 @@ export function FinanceMonthlyDashboard() {
               the edge and the select was 22px wide. With a basis it wraps to a
               line of its own and then grows to fill it. */}
           <label className={cn(labelCls, 'min-w-0 flex-1 basis-48 sm:flex-none sm:basis-auto')}>
-            BRANCH NAME
+            Branch name
             <select
               className={cn(selectCls, 'w-full sm:min-w-[12rem]')}
               value={branchId}
@@ -483,7 +483,7 @@ export function FinanceDashboardBody({
           its figures as pastel tiles. Desktop keeps the coloured band. */}
       <section className="mb-card min-w-0 overflow-hidden rounded-xl border bg-card shadow-xs">
         <header className="mb-head flex flex-wrap items-center justify-between gap-2 bg-fin-income px-4 py-2.5 text-fin-ink-foreground">
-          <h2 className="mb-head-title text-[13px] font-extrabold tracking-[0.12em] uppercase">Income</h2>
+          <h2 className="mb-head-title text-sm print:text-[13px] font-extrabold">Income</h2>
           <span className="text-xs text-fin-ink-muted">{context}</span>
         </header>
         <div
@@ -540,7 +540,7 @@ export function FinanceDashboardBody({
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <Panel
           title="Company Share vs Received · daily"
-          aside={<span className="text-[11px] text-muted-foreground">Tap a day for its demand</span>}
+          aside={<span className="text-xs print:text-[11px] text-muted-foreground">Tap a day for its demand</span>}
         >
           <DailyShareReceivedChart
             data={daily}
@@ -568,7 +568,7 @@ export function FinanceDashboardBody({
         {!scoped && (
           <Panel
             title="Branch comparison · income"
-            aside={<span className="text-[11px] text-muted-foreground">Tap a branch for its demand</span>}
+            aside={<span className="text-xs print:text-[11px] text-muted-foreground">Tap a branch for its demand</span>}
           >
             <BranchIncomeChart
               rows={branches}
@@ -586,7 +586,7 @@ export function FinanceDashboardBody({
       {/* ---------------- Expense ---------------- */}
       <section className="mb-card min-w-0 overflow-hidden rounded-xl border bg-card shadow-xs">
         <header className="mb-head flex flex-wrap items-center justify-between gap-2 bg-fin-expense px-4 py-2.5 text-fin-ink-foreground">
-          <h2 className="mb-head-title text-[13px] font-extrabold tracking-[0.12em] uppercase">Expenses</h2>
+          <h2 className="mb-head-title text-sm print:text-[13px] font-extrabold">Expenses</h2>
           <span className="text-xs text-fin-ink-muted">{context}</span>
         </header>
         <div className="mb-clear grid grid-cols-1 gap-3.5 bg-fin-row-hover p-3.5 lg:grid-cols-2">
@@ -617,7 +617,7 @@ export function FinanceDashboardBody({
             />
           </div>
           <div className="mb-card min-w-0 rounded-lg border bg-card">
-            <p className="mb-head mb-head-title border-b bg-fin-soft px-3 py-2 text-[11px] font-extrabold tracking-[0.1em] uppercase">
+            <p className="mb-head mb-head-title border-b bg-fin-soft px-3 py-2 text-xs print:text-[11px] font-extrabold">
               Ledger head breakdown
             </p>
             <div className="max-h-72 overflow-y-auto p-3">
@@ -706,7 +706,7 @@ export function financeOverviewGroups(
   const isCurrentMonth = data.month === businessDateStr().slice(0, 7);
   return [
     {
-      title: 'INCOME',
+      title: 'Income',
       band: 'bg-fin-income',
       items: [
         {
@@ -741,7 +741,7 @@ export function financeOverviewGroups(
       ],
     },
     {
-      title: 'EXPENSE',
+      title: 'Expense',
       band: 'bg-fin-expense',
       items: [
         {
@@ -768,7 +768,7 @@ export function financeOverviewGroups(
       ],
     },
     {
-      title: 'OVERALL · FINANCE LEDGER',
+      title: 'Overall · Finance Ledger',
       band: 'bg-fin-ink',
       items: [
         {
@@ -818,7 +818,7 @@ export interface OverviewGroup {
 export function OverviewCard({ group, format, hero }: { group: OverviewGroup; format: Format; hero?: boolean }) {
   return (
     <section className={cn('flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card shadow-xs', hero ? 'mb-hero' : 'mb-card')}>
-      <h3 className={cn('mb-head px-3.5 py-2 text-xs font-extrabold tracking-[0.12em] text-fin-ink-foreground', group.band)}>
+      <h3 className={cn('mb-head px-3.5 py-2 text-sm font-semibold text-fin-ink-foreground', group.band)}>
         {group.title}
       </h3>
       {group.items.map((it) => {
@@ -826,8 +826,8 @@ export function OverviewCard({ group, format, hero }: { group: OverviewGroup; fo
         const body = (
           <>
             <span className="min-w-0">
-              <span className="block text-[12.5px] font-bold">{it.label}</span>
-              <span className="block text-[11px] text-muted-foreground">{it.sub}</span>
+              <span className="block text-xs print:text-[12.5px] font-bold">{it.label}</span>
+              <span className="block text-xs print:text-[11px] text-muted-foreground">{it.sub}</span>
             </span>
             <span
               className={cn(
@@ -858,7 +858,7 @@ export function OverviewCard({ group, format, hero }: { group: OverviewGroup; fo
         );
       })}
       {group.note && (
-        <p className="mb-clear mt-auto bg-fin-row-hover px-3.5 py-2.5 text-[11.5px] leading-snug text-muted-foreground">
+        <p className="mb-clear mt-auto bg-fin-row-hover px-3.5 py-2.5 text-xs print:text-[11.5px] leading-snug text-muted-foreground">
           {group.note}
         </p>
       )}
@@ -890,7 +890,7 @@ function StatCard({
     <>
       <span
         className={cn(
-          'flex items-center gap-2 text-[10.5px] font-bold tracking-[0.1em] uppercase',
+          'flex items-center gap-2 text-xs print:text-[10.5px] font-bold',
           inverse ? 'text-fin-ink-muted' : 'text-muted-foreground',
         )}
       >
@@ -906,7 +906,7 @@ function StatCard({
       >
         {value === null ? 'No records' : format(value)}
       </span>
-      <span className={cn('text-[11.5px]', inverse ? 'text-fin-ink-muted' : 'text-muted-foreground')}>{sub}</span>
+      <span className={cn('text-xs print:text-[11.5px]', inverse ? 'text-fin-ink-muted' : 'text-muted-foreground')}>{sub}</span>
     </>
   );
   // Phone (light): pastel tile, or the small violet hero for the inverse one.
@@ -945,7 +945,7 @@ function Reconciliation({ data, format }: { data: Dashboard; format: Format }) {
       >
         <div className="flex size-24 flex-col items-center justify-center rounded-full bg-card">
           <span className="text-xl font-extrabold tabular-nums">{rate === null ? '—' : `${rate.toFixed(0)}%`}</span>
-          <span className="text-[10px] font-semibold tracking-[0.06em] text-muted-foreground">RECEIVED</span>
+          <span className="text-xs print:text-[10px] font-semibold text-muted-foreground">Received</span>
         </div>
       </div>
       <div className="min-w-[15rem] flex-1">
@@ -969,7 +969,7 @@ function Reconciliation({ data, format }: { data: Dashboard; format: Format }) {
             {s.lastMonthBalance === null ? 'No records' : format(s.lastMonthBalance)}
           </strong>
         </div>
-        <p className="mt-2 text-[11.5px] text-muted-foreground">
+        <p className="mt-2 text-xs print:text-[11.5px] text-muted-foreground">
           Shown side by side, not added: the system defines no carry-forward rule for this balance.
         </p>
       </div>
@@ -999,7 +999,7 @@ export function CashStrip({
   if (!cash) return null;
   return (
     <div className="mb-card flex flex-wrap items-center gap-x-6 gap-y-1.5 rounded-lg border bg-card px-4 py-2.5 text-sm print:hidden">
-      <span className="text-[10.5px] font-bold tracking-[0.1em] text-muted-foreground uppercase">
+      <span className="text-xs print:text-[10.5px] font-bold text-muted-foreground">
         Today · company-wide
       </span>
       <span>

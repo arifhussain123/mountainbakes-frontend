@@ -195,7 +195,7 @@ export function Row({
 export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="avoid-break space-y-1">
-      <p className="border-b pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <p className="border-b pb-1 text-xs font-semibold text-muted-foreground">
         {title}
       </p>
       {children}

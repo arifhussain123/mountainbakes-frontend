@@ -720,7 +720,7 @@ function ItemNameField({
         className="h-10 pr-20"
         aria-invalid={invalid}
       />
-      <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[10px] font-medium uppercase text-muted-foreground">
+      <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-xs font-medium uppercase text-muted-foreground">
         {itemId ? 'Catalog' : value.trim() ? 'Free text' : ''}
       </span>
       {suggestions.length > 0 && (

@@ -3,45 +3,38 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
+/* Figma "Buttons": 12px corners, semibold, honey for the one main action, a slate
+   outline for the rest, red outline for a destructive one. Heights: 44px by
+   default, 52px for `lg`, 36px for `sm` (table rows and the pager). */
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-semibold whitespace-nowrap transition-colors outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
-      // `max-md:` = the phone redesign. Filled buttons become pills; the primary
-      // one paints the accent gradient and its glow (--mb-primary-grad /
-      // --mb-primary-glow, light mode only — dark keeps the flat fill). Outline
-      // turns white by re-pointing --background at --card rather than by a
-      // bg-* class, so a call site's own background (bg-transparent on a dark
-      // band) still replaces it through tailwind-merge.
       variant: {
         default:
-          "bg-primary text-primary-foreground hover:bg-primary/80 max-md:rounded-full max-md:bg-[image:var(--mb-primary-grad)] max-md:font-semibold max-md:shadow-(--mb-primary-glow)",
+          "bg-action text-action-foreground hover:bg-action-hover active:bg-action-hover disabled:border-transparent disabled:bg-[var(--disabled)] disabled:text-muted-foreground disabled:opacity-100",
         outline:
-          "max-md:rounded-full max-md:not-dark:[--background:var(--card)] max-md:not-dark:shadow-[0_4px_12px_rgba(23,26,53,0.06)] border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+          "border-input bg-card text-foreground hover:border-foreground hover:bg-accent aria-expanded:border-primary aria-expanded:bg-accent",
         secondary:
-          "max-md:rounded-full bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),white_12%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+          "hover:bg-accent hover:text-accent-foreground aria-expanded:bg-accent aria-expanded:text-accent-foreground",
         destructive:
-          "max-md:rounded-full bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+          "border-destructive bg-card text-destructive hover:bg-destructive-bg focus-visible:ring-destructive",
         link: "text-primary underline-offset-4 hover:underline",
       },
-      // Phone sizes (`max-md:`). The desktop heights — 24 to 36px — are sized for a
-      // mouse pointer; under a fingertip they are the buttons people miss. Below
-      // the `md` breakpoint each size gets a taller minimum (32 to 44px). It is a
-      // MINIMUM, so a call site that already asks for more (`h-11`) keeps it.
+      // On a phone (`max-md:`) the small sizes get a taller minimum, for a fingertip.
       size: {
         default:
-          "h-8 gap-1.5 px-2.5 max-md:min-h-10 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "h-6 gap-1 max-md:min-h-8 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 max-md:min-h-9 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-2.5 max-md:min-h-11 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        icon: "size-8 max-md:size-10",
+          "h-11 gap-2 max-md:min-h-11 px-4 has-data-[icon=inline-end]:pr-3.5 has-data-[icon=inline-start]:pl-3.5",
+        xs: "h-7 gap-1 max-md:min-h-8 rounded-md px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-9 gap-1.5 max-md:min-h-10 rounded-[10px] px-3 [&_svg:not([class*='size-'])]:size-3.5",
+        lg: "h-[52px] gap-2 max-md:min-h-12 px-5 text-base",
+        icon: "size-10 max-md:size-11",
         "icon-xs":
-          "size-6 max-md:size-8 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm":
-          "size-7 max-md:size-9 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
-        "icon-lg": "size-9 max-md:size-11",
+          "size-7 max-md:size-8 rounded-md [&_svg:not([class*='size-'])]:size-3",
+        "icon-sm": "size-9 max-md:size-10 rounded-[10px]",
+        "icon-lg": "size-11",
       },
     },
     defaultVariants: {

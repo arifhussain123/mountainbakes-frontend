@@ -210,7 +210,7 @@ export function ProductionReturnSummaryPage() {
       header: 'Branch Name',
       meta: { mobile: 'subtitle' },
       cell: (i) => shortBranch(i.getValue()),
-      footer: () => <span className="text-xs font-semibold uppercase tracking-wide">Total{filtering ? ' (filtered)' : ''}</span>,
+      footer: () => <span className="text-xs font-semibold">Total{filtering ? ' (filtered)' : ''}</span>,
     }),
     col.accessor('productName', { header: 'Item Name', meta: { mobile: 'title' }, cell: (i) => <span className="font-medium">{i.getValue()}</span> }),
     col.accessor('qty', {

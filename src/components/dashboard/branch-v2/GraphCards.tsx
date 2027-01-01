@@ -49,8 +49,8 @@ export function SalesAndExpenses({
       note="Last 7 days"
       aside={
         <ul className="flex gap-4 pt-1 text-xs text-muted-foreground">
-          <li className="flex items-center gap-1.5"><Swatch className="bg-[#3a9a92]" />Sales</li>
-          <li className="flex items-center gap-1.5"><Swatch className="bg-[#b98a2f]" />Expenses</li>
+          <li className="flex items-center gap-1.5"><Swatch className="bg-[#4a8bc9]" />Sales</li>
+          <li className="flex items-center gap-1.5"><Swatch className="bg-[#c47a00]" />Expenses</li>
         </ul>
       }
     >
@@ -73,40 +73,40 @@ export function SalesAndExpenses({
                 onClick={() => setPicked(r.date)}
                 className={cn(
                   'flex min-w-0 flex-col rounded-lg pt-5 pb-1 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring',
-                  r.date === today && 'bg-[#e4f1ef] dark:bg-[#17322f]',
+                  r.date === today && 'bg-[#eef3fa] dark:bg-[#1a2c4a]',
                 )}
               >
                 <span className="relative min-h-0 w-full flex-1">
                   {/* The line both stand on, at the same height in every column. */}
-                  <span aria-hidden className="absolute inset-x-0 h-px bg-[#8fa09e]" style={{ top: `calc(18px + (100% - 36px) * ${up / all})` }} />
+                  <span aria-hidden className="absolute inset-x-0 h-px bg-[#767f92]" style={{ top: `calc(18px + (100% - 36px) * ${up / all})` }} />
                   <span
                     aria-hidden
-                    className={cn('absolute left-1/2 w-6 max-w-[70%] -translate-x-1/2 rounded-t-md', r.date === today ? 'bg-linear-to-b from-[#12807a] to-[#084f4c] dark:from-[#a3d3cd] dark:to-[#5db9b0]' : 'bg-[#3a9a92]')}
+                    className={cn('absolute left-1/2 w-6 max-w-[70%] -translate-x-1/2 rounded-t-md', r.date === today ? 'bg-linear-to-b from-[#1f56a3] to-[#123a73] dark:from-[#b9cdea] dark:to-[#6e93c9]' : 'bg-[#4a8bc9]')}
                     style={{ bottom: `calc(18px + (100% - 36px) * ${down / all})`, height: `calc((100% - 36px) * ${r.sales / all})`, minHeight: r.sales > 0 ? 2 : 0 }}
                   />
                   <span
                     aria-hidden
-                    className="absolute left-1/2 w-6 max-w-[70%] -translate-x-1/2 rounded-b-md bg-[#b98a2f]"
+                    className="absolute left-1/2 w-6 max-w-[70%] -translate-x-1/2 rounded-b-md bg-[#c47a00]"
                     style={{ top: `calc(20px + (100% - 36px) * ${up / all})`, height: `calc((100% - 36px) * ${r.expenses / all})`, minHeight: r.expenses > 0 ? 2 : 0 }}
                   />
                   {r.sales > 0 && (
-                    <span aria-hidden className="absolute inset-x-0 text-center text-[11px] leading-4 font-semibold tabular-nums" style={{ bottom: `calc(20px + (100% - 36px) * ${(down + r.sales) / all})` }}>
+                    <span aria-hidden className="absolute inset-x-0 text-center text-xs leading-4 font-semibold tabular-nums" style={{ bottom: `calc(20px + (100% - 36px) * ${(down + r.sales) / all})` }}>
                       {compactShort(r.sales)}
                     </span>
                   )}
                   {r.expenses > 0 && (
-                    <span aria-hidden className="absolute inset-x-0 text-center text-[11px] leading-4 text-muted-foreground tabular-nums" style={{ top: `calc(22px + (100% - 36px) * ${(up + r.expenses) / all})` }}>
+                    <span aria-hidden className="absolute inset-x-0 text-center text-xs leading-4 text-muted-foreground tabular-nums" style={{ top: `calc(22px + (100% - 36px) * ${(up + r.expenses) / all})` }}>
                       {compactShort(r.expenses)}
                     </span>
                   )}
                 </span>
-                <span aria-hidden className={cn('mt-1 text-center text-[11px]', r.date === today ? 'font-semibold' : 'text-muted-foreground')}>
+                <span aria-hidden className={cn('mt-1 text-center text-xs', r.date === today ? 'font-semibold' : 'text-muted-foreground')}>
                   {r.date === today ? 'Today' : r.label}
                 </span>
               </button>
             ))}
           </div>
-          <p aria-live="polite" className="mt-2 min-h-5 text-[13px] text-muted-foreground tabular-nums">
+          <p aria-live="polite" className="mt-2 min-h-5 text-sm text-muted-foreground tabular-nums">
             {shown ? <span className="font-medium text-foreground">{shown.title}</span> : 'All 7 days'} · sales {money(shown?.sales ?? sales)} · expenses {money(shown?.expenses ?? spent)}
           </p>
         </>
@@ -117,10 +117,10 @@ export function SalesAndExpenses({
 
 /** A method keeps its colour whatever its place in the list. */
 const PAY_COLOR: Record<string, string> = {
-  cash: 'bg-[#0b5d5a] dark:bg-[#4fada5]',
-  easypaisa: 'bg-[#3a9a92] dark:bg-[#cfe9e6]',
-  bank_account: 'bg-[#a3d3cd] dark:bg-[#257a73]',
-  foodpanda: 'bg-[#d8b26a]',
+  cash: 'bg-[#1f56a3] dark:bg-[#6e93c9]',
+  easypaisa: 'bg-[#4a8bc9] dark:bg-[#d3e1f4]',
+  bank_account: 'bg-[#b9cdea] dark:bg-[#29508a]',
+  foodpanda: 'bg-[#f7b32b]',
 };
 const payColor = (method: string) => PAY_COLOR[method] ?? 'bg-chart-5';
 
@@ -145,7 +145,7 @@ export function PaymentSquares({ methods, note, money, loading }: { methods: Sal
           </div>
           <ul className="mt-3 divide-y">
             {taken.map((m) => (
-              <li key={m.method} className="flex items-center gap-2.5 py-2 text-[13px] last:pb-0">
+              <li key={m.method} className="flex items-center gap-2.5 py-2 text-sm last:pb-0">
                 <span aria-hidden className={cn('size-2.5 shrink-0 rounded-[3px]', payColor(m.method))} />
                 <span className="min-w-0 flex-1 truncate font-medium">{name(m.method)}</span>
                 <span className="text-muted-foreground tabular-nums">{pctText((m.total / total) * 100)}</span>
@@ -193,8 +193,8 @@ export function ExpenseHalfRing({
         <>
           <div className="relative mx-auto w-[190px]">
             <svg viewBox="0 0 168 92" role="img" aria-label={pct === null ? `Expenses ${money(total)}, no sales to compare with` : `Expenses are ${pctText(pct)} of sales`} className="w-full">
-              <path d={arc} fill="none" strokeWidth="14" strokeLinecap="round" pathLength="100" className="stroke-[#e4f1ef] dark:stroke-[#17322f]" />
-              {pct !== null && <path d={arc} fill="none" stroke="#b98a2f" strokeWidth="14" strokeLinecap="round" pathLength="100" strokeDasharray={`${Math.min(100, pct)} 200`} />}
+              <path d={arc} fill="none" strokeWidth="14" strokeLinecap="round" pathLength="100" className="stroke-[#eef3fa] dark:stroke-[#1a2c4a]" />
+              {pct !== null && <path d={arc} fill="none" stroke="#c47a00" strokeWidth="14" strokeLinecap="round" pathLength="100" strokeDasharray={`${Math.min(100, pct)} 200`} />}
             </svg>
             <div className="absolute inset-x-0 bottom-0 text-center">
               <p className="text-2xl leading-7 font-semibold tracking-[-0.02em] tabular-nums">{pct === null ? '—' : pctText(pct)}</p>
@@ -202,9 +202,9 @@ export function ExpenseHalfRing({
             </div>
           </div>
           <ul className="mt-3 divide-y">
-            <li className="flex justify-between gap-3 py-2 text-[13px] font-semibold tabular-nums"><span>All expenses</span><span>{money(total)}</span></li>
+            <li className="flex justify-between gap-3 py-2 text-sm font-semibold tabular-nums"><span>All expenses</span><span>{money(total)}</span></li>
             {groups.map((g) => (
-              <li key={g.name} className="flex justify-between gap-3 py-2 text-[13px] last:pb-0">
+              <li key={g.name} className="flex justify-between gap-3 py-2 text-sm last:pb-0">
                 <span className="min-w-0 truncate">{g.name}</span>
                 <span className="font-medium tabular-nums">{money(g.amount)}</span>
               </li>
@@ -229,7 +229,7 @@ export function BestSellers({ products, note, money, loading, className }: { pro
         <ul className="space-y-3">
           {products.map((p, i) => (
             <li key={p.productId || p.productName}>
-              <div className="flex items-baseline justify-between gap-3 text-[13px]">
+              <div className="flex items-baseline justify-between gap-3 text-sm">
                 <span className="min-w-0 truncate font-medium" title={p.productName}>{p.productName}</span>
                 <span className="shrink-0 font-semibold tabular-nums">{money(p.sales)}</span>
               </div>

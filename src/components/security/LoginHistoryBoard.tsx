@@ -243,7 +243,7 @@ export function LoginHistoryBoard({
             {QUICK_RANGES.map(([label, days]) => (
               <Button
                 key={label}
-                variant={isQuickRange(days) ? 'default' : 'outline'}
+                variant={isQuickRange(days) ? 'secondary' : 'outline'}
                 size="sm"
                 className="h-11 md:h-9"
                 onClick={() => applyQuickRange(days)}
@@ -252,7 +252,7 @@ export function LoginHistoryBoard({
               </Button>
             ))}
             <Button
-              variant={stateFilter === 'active' ? 'default' : 'outline'}
+              variant={stateFilter === 'active' ? 'secondary' : 'outline'}
               size="sm"
               className="h-11 md:h-9"
               onClick={() => (stateFilter === 'active' ? list.clearFilter('state') : list.setFilter('state', 'eq', 'active'))}

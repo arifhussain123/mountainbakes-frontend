@@ -37,7 +37,7 @@ export interface SortableHeaderCellProps {
 export function SortableHeaderCell({ canSort, sorted, onToggle, align, className, children }: SortableHeaderCellProps) {
   return (
     <TableHead
-      className={cn('font-semibold text-xs uppercase tracking-wide', alignClass(align), className)}
+      className={cn(alignClass(align), className)}
       aria-sort={canSort ? (sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none') : undefined}
     >
       {canSort ? (

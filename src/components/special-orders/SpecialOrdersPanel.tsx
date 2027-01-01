@@ -71,7 +71,7 @@ const preparedOf = (item: SpecialOrderItem) => item.preparedQty ?? item.qty;
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</dt>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="truncate text-sm font-medium">{children}</dd>
     </div>
   );
@@ -187,7 +187,7 @@ function SpecialOrderCard({ order, mode, token }: { order: SpecialOrder; mode: '
     <div className="space-y-3 rounded-lg border bg-background p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded bg-primary px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary-foreground">
+          <span className="inline-flex items-center gap-1 rounded bg-primary px-1.5 py-0.5 text-xs font-bold text-primary-foreground">
             <Sparkles className="h-3 w-3" /> Special Order
           </span>
           <span className="font-semibold tabular-nums">{order.orderNumber}</span>
@@ -210,7 +210,7 @@ function SpecialOrderCard({ order, mode, token }: { order: SpecialOrder; mode: '
             <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
               <div className="min-w-0">
                 <p className="font-medium leading-tight">{item.itemName}</p>
-                <p className="font-mono text-[11px] text-muted-foreground">{item.productCode}</p>
+                <p className="font-mono text-xs text-muted-foreground">{item.productCode}</p>
               </div>
               {/* Requested, prepared and received are three figures, each shown
                   once it exists — never folded into one. */}

@@ -168,8 +168,8 @@ export function PreviewTab({ state }: { state: RestrictionRulesState }) {
               s.key === scenario.key ? 'bg-accent' : 'hover:bg-muted/60',
             )}
           >
-            <span className="text-[10.5px] font-semibold text-muted-foreground">{s.popup}</span>
-            <span className="text-[12.5px] font-semibold">{s.label}</span>
+            <span className="text-xs font-semibold text-muted-foreground">{s.popup}</span>
+            <span className="text-xs font-semibold">{s.label}</span>
           </button>
         ))}
       </div>
@@ -178,15 +178,15 @@ export function PreviewTab({ state }: { state: RestrictionRulesState }) {
         <div className="flex justify-center rounded-[14px] bg-muted px-5 py-8">
           <div className="w-full max-w-[440px] overflow-hidden rounded-[14px] bg-card shadow-xl">
             <div className="flex items-center justify-between border-b px-[18px] py-3.5">
-              <span className="text-[15px] font-bold">{scenario.popup}</span>
+              <span className="text-sm font-bold">{scenario.popup}</span>
               <span aria-hidden className="text-lg leading-none text-muted-foreground">×</span>
             </div>
             <div className="flex flex-col gap-3.5 px-[18px] py-4">
               <div className="grid grid-cols-2 gap-2.5">
                 {scenario.fields(today).map(([k, v]) => (
                   <div key={k} className="flex flex-col gap-1">
-                    <span className="text-[11px] font-semibold text-foreground/80">{k}</span>
-                    <div className="flex min-h-8 items-center rounded-md border bg-muted/40 px-2.5 py-1 text-[12.5px]">{v}</div>
+                    <span className="text-xs font-semibold text-foreground/80">{k}</span>
+                    <div className="flex min-h-8 items-center rounded-md border bg-muted/40 px-2.5 py-1 text-xs">{v}</div>
                   </div>
                 ))}
               </div>
@@ -221,11 +221,11 @@ export function PreviewTab({ state }: { state: RestrictionRulesState }) {
         </p>
 
         <div className="flex flex-col gap-2 rounded-xl bg-secondary px-4 py-3.5">
-          <span className="text-[11px] font-semibold text-secondary-foreground/70">
+          <span className="text-xs font-semibold text-secondary-foreground/70">
             Server response · {scenario.endpoint}
             {!offline && !check.allowed ? ' · 409, in details' : ''}
           </span>
-          <pre className="font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap text-secondary-foreground [overflow-wrap:anywhere]">{json}</pre>
+          <pre className="font-mono text-xs leading-relaxed whitespace-pre-wrap text-secondary-foreground [overflow-wrap:anywhere]">{json}</pre>
         </div>
       </div>
     </div>

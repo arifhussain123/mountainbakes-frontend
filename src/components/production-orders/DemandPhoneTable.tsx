@@ -39,7 +39,7 @@ export function DemandPhoneTable({ order, status, actions, onView }: DemandPhone
       header={
         <>
           <div className="min-w-0">
-            <p className="font-mono text-[15px] leading-5 font-semibold">{order.demandNumber}</p>
+            <p className="font-mono text-sm leading-5 font-semibold">{order.demandNumber}</p>
             <p className={PHONE_SMALL}>{[order.date, order.time].filter(Boolean).join(' · ')}</p>
             <p className={PHONE_SMALL}>Required {order.requiredDate ?? '—'}</p>
           </div>
@@ -62,7 +62,7 @@ export function DemandPhoneTable({ order, status, actions, onView }: DemandPhone
             <td className={cn(PHONE_CELL, pad)}>
               {item?.productName ?? '—'}
               {i === last && all.length > MAX_ITEMS && (
-                <button type="button" onClick={() => setOpen((v) => !v)} className="block min-h-9 text-left text-[12px] font-semibold text-primary">
+                <button type="button" onClick={() => setOpen((v) => !v)} className="block min-h-9 text-left text-xs font-semibold text-primary">
                   {open ? 'Show less' : `+${all.length - MAX_ITEMS} more`}
                 </button>
               )}

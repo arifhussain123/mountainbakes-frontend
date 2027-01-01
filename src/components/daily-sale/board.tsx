@@ -49,7 +49,7 @@ export function DailySaleSummaryCards({
   symbol: string;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-8">
+    <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
       <StatCard title="Total Sale" value={isLoading ? '…' : money(summary?.totalSale ?? 0, symbol)} icon={ShoppingCart} color="green" loading={isLoading} />
       <StatCard title="Cash" value={isLoading ? '…' : money(summary?.cash ?? 0, symbol)} icon={Banknote} color="brown" loading={isLoading} />
       <StatCard title="Easypaisa" value={isLoading ? '…' : money(summary?.easypaisa ?? 0, symbol)} icon={Smartphone} color="blue" loading={isLoading} />

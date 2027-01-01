@@ -82,7 +82,7 @@ function FieldGrid({ items }: { items: [string, string][] }) {
     <dl className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2">
       {items.map(([k, v]) => (
         <div key={k} className="flex min-w-0 flex-col gap-0.5">
-          <dt className="text-[11px] text-muted-foreground">{k}</dt>
+          <dt className="text-xs text-muted-foreground">{k}</dt>
           <dd className="font-semibold [overflow-wrap:anywhere]">{v}</dd>
         </div>
       ))}
@@ -92,7 +92,7 @@ function FieldGrid({ items }: { items: [string, string][] }) {
 
 function StatusPill({ r, className }: { r: RestrictionRequest; className?: string }) {
   return (
-    <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap', REQUEST_STATUS_PILL[r.status], className)}>
+    <span className={cn('rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap', REQUEST_STATUS_PILL[r.status], className)}>
       {RESTRICTION_REQUEST_STATUS_LABELS[r.status]}
     </span>
   );
@@ -171,7 +171,7 @@ export function ApprovalsTab() {
                 </span>
                 <span className="font-bold">{RESTRICTION_REQUEST_TYPE_LABELS[r.type]} · {r.branchName ?? 'Company-wide'}</span>
                 <span className="text-xs text-muted-foreground">{summary(r)}</span>
-                <span className="text-[11.5px] text-muted-foreground/80">{r.requestedByName} · {formatDateTime(r.requestedAt)}</span>
+                <span className="text-xs text-muted-foreground/80">{r.requestedByName} · {formatDateTime(r.requestedAt)}</span>
               </button>
             );
           })}
@@ -187,7 +187,7 @@ export function ApprovalsTab() {
                 <span className="font-mono text-xs text-muted-foreground">{selected.requestNo}</span>
                 <h3 className="text-base font-bold">{RESTRICTION_REQUEST_TYPE_LABELS[selected.type]}</h3>
               </div>
-              <StatusPill r={selected} className="px-2.5 py-[3px] text-[11.5px]" />
+              <StatusPill r={selected} className="px-2.5 py-[3px] text-xs" />
             </div>
 
             <div className="px-5 pb-4">
@@ -195,12 +195,12 @@ export function ApprovalsTab() {
             </div>
 
             <div className="mx-5 mb-4 flex flex-col gap-0.5 rounded-lg bg-muted/60 px-3 py-2.5">
-              <span className="text-[11px] text-muted-foreground">{selected.branchId ? 'Branch reason' : 'Reason given'}</span>
+              <span className="text-xs text-muted-foreground">{selected.branchId ? 'Branch reason' : 'Reason given'}</span>
               <span className="leading-normal [overflow-wrap:anywhere]">{selected.reason}</span>
             </div>
 
             <div className="mx-5 mb-4 flex flex-wrap items-center gap-1.5 text-xs text-foreground/80">
-              <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10.5px] text-muted-foreground">{selected.type}</span>
+              <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">{selected.type}</span>
               <span>{context(selected)}</span>
             </div>
 
@@ -229,7 +229,7 @@ export function ApprovalsTab() {
                     {decide.isPending ? 'Saving…' : 'Approve'}
                   </Button>
                 </div>
-                <p className="text-[11.5px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Approval is one-time and tied to this request. It cannot be reused for another transaction.
                 </p>
               </div>

@@ -208,7 +208,7 @@ function PaymentRing({ rows, loading }: { rows: ReportSummary['paymentMethodBrea
           </Ring>
           <ul className="w-full divide-y">
             {parts.map((p) => (
-              <li key={p.key} className="flex items-center gap-2.5 py-2 text-[13px]">
+              <li key={p.key} className="flex items-center gap-2.5 py-2 text-sm print:text-[13px]">
                 <span aria-hidden className="size-2 shrink-0 rounded-full" style={{ background: p.color }} />
                 <span className="min-w-0 flex-1 truncate font-medium">{p.name}</span>
                 <span className="text-xs text-muted-foreground tabular-nums">{p.count.toLocaleString()} · {pctText(p.pct)}</span>

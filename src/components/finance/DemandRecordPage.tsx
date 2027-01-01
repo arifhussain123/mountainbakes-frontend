@@ -71,7 +71,7 @@ function BalanceCell({ value, strong, align = 'end', noSymbol }: { value: number
     <span className={cn('inline-flex flex-col leading-tight', align === 'end' ? 'items-end' : 'items-start', strong && 'font-semibold')}>
       <Money value={standing === 'credit' ? -value : value} noSymbol={noSymbol} className={cn(standing === 'credit' && 'text-emerald-700 dark:text-emerald-400')} />
       {standing !== 'owed' && (
-        <span className="text-[11px] font-normal text-muted-foreground">{standing === 'credit' ? 'credit' : 'settled'}</span>
+        <span className="text-xs font-normal text-muted-foreground">{standing === 'credit' ? 'credit' : 'settled'}</span>
       )}
     </span>
   );
@@ -206,7 +206,7 @@ function DemandRecordView({ scope, abilities }: { scope: DemandRecordScope; abil
           {/* The share % is Finance's to read; a branch sees the amount only. */}
           {!isBranch && (
             <span
-              className="text-[11px] text-muted-foreground"
+              className="text-xs text-muted-foreground"
               title={row.original.pctFrozen ? 'Frozen when delivered' : "Today's % — nothing was frozen for this row"}
             >
               at {row.original.sharePct}%{!row.original.pctFrozen && <span className="text-amber-600">*</span>}
@@ -241,7 +241,7 @@ function DemandRecordView({ scope, abilities }: { scope: DemandRecordScope; abil
         <span className="inline-flex flex-col items-end gap-0.5">
           <BalanceCell value={row.original.closingBalance} strong noSymbol />
           {row.original.open && (
-            <Badge variant="secondary" className="h-4 bg-amber-100 px-1.5 text-[10px] text-amber-800 dark:bg-amber-950 dark:text-amber-300" title="No later demand yet: returns and deposits can still land here">
+            <Badge variant="secondary" className="h-4 bg-amber-100 px-1.5 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-300" title="No later demand yet: returns and deposits can still land here">
               Open
             </Badge>
           )}
@@ -496,7 +496,7 @@ function Figure({
       ) : (
         <div className={cn('mt-0.5 tabular-nums', small ? 'text-sm font-medium' : 'text-lg font-semibold')}>{value}</div>
       )}
-      {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
 }

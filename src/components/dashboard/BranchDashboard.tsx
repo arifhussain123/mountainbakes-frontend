@@ -268,7 +268,7 @@ function OrdersPanel({
       aside={
         <Link
           href={ROUTES.BRANCH_ORDERS}
-          className="rounded text-[13px] font-semibold text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-md:py-2"
+          className="rounded text-sm font-semibold text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none max-md:py-2"
         >
           All orders
         </Link>
@@ -289,17 +289,17 @@ function OrdersPanel({
           </Ring>
           <dl className="min-w-[180px] flex-1 divide-y">
             {parts.map((p) => (
-              <div key={p.key} className="flex items-center gap-2 py-2 text-[13px]">
+              <div key={p.key} className="flex items-center gap-2 py-2 text-sm">
                 <span aria-hidden className="size-2 rounded-full" style={{ background: p.color }} />
                 <dt>{p.key}</dt>
                 <dd className="ml-auto font-semibold tabular-nums">{loading ? '…' : p.n.toLocaleString()}</dd>
               </div>
             ))}
-            <div className="flex justify-between py-2 text-[13px]">
+            <div className="flex justify-between py-2 text-sm">
               <dt className="font-medium">All orders</dt>
               <dd className="font-semibold tabular-nums">{loading ? '…' : (s?.totalOrders ?? 0).toLocaleString()}</dd>
             </div>
-            <div className="flex justify-between py-2 text-[13px]">
+            <div className="flex justify-between py-2 text-sm">
               <dt className="text-muted-foreground">Average order</dt>
               <dd className="font-semibold tabular-nums">{loading ? '…' : money(s?.averageOrderValue ?? 0)}</dd>
             </div>

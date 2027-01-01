@@ -8,41 +8,46 @@
    element, e.g. `md:block kb-open:hidden`. */
 @custom-variant kb-open (html[data-kb] &);
 
-/* Fluid type scale.
-   Every `text-*` utility interpolates with the viewport instead of sitting at one
-   fixed size, so a phone, a tablet and a desktop each get typography sized for the
-   room they have — without sprinkling `sm:text-* md:text-*` across 460 call sites.
-
-   Each value is clamp(mobile, calc(intercept + slope), desktop) tuned so the size
-   hits its floor at a 360px viewport and its ceiling at 1440px, growing linearly in
-   between. Two rules the numbers respect:
-     - `text-xs` never drops below 12px — the readability floor on a phone.
-     - `text-base` never drops below 16px, because inputs are `text-base md:text-sm`
-       and iOS Safari force-zooms any focused field under 16px.
-   Display sizes (xl and up) have the widest range: they are what actually needs to
-   shrink so headings stop wrapping on a narrow screen.
-
-   Line heights are inherited from Tailwind's defaults on purpose — they are unitless
-   ratios, so they follow the fluid font size automatically. */
+/* Type scale: Figma "Mountain Bake Redesign", page "10 – Design System Components".
+   Urbanist. Caption 15/22, body 16/24, small heading 20/28, section 26/34,
+   page 34/42, display 46/52. Each size is fluid between a 360px phone and a
+   1440px desktop, where it reaches the design's value. `text-xs` is ours: the
+   design has no step under 15px, but the widest tables need one.
+   `text-base` never drops under 16px: iOS Safari zooms into a smaller field. */
 /* `store:` — only while a Dry Items Store page is open (components/layout/StoreTheme). */
 @custom-variant store (&:is([data-ui='store'] *));
 /* `nav-store:` — only for the Store keeper's own login. */
 @custom-variant nav-store (&:is([data-ui-nav='store'] *));
 
 @theme {
-  --text-xs: clamp(0.75rem, calc(0.7292rem + 0.0926vw), 0.8125rem);
+  --text-xs: clamp(0.8125rem, calc(0.7917rem + 0.0926vw), 0.875rem);
   --text-sm: clamp(0.875rem, calc(0.8542rem + 0.0926vw), 0.9375rem);
-  --text-base: clamp(1rem, calc(0.9792rem + 0.0926vw), 1.0625rem);
-  --text-lg: clamp(1.0625rem, calc(1.0208rem + 0.1852vw), 1.1875rem);
-  --text-xl: clamp(1.125rem, calc(1.0417rem + 0.3704vw), 1.375rem);
-  --text-2xl: clamp(1.25rem, calc(1.125rem + 0.5556vw), 1.625rem);
-  --text-3xl: clamp(1.5rem, calc(1.3333rem + 0.7407vw), 2rem);
-  --text-4xl: clamp(1.75rem, calc(1.5rem + 1.1111vw), 2.5rem);
-  --text-5xl: clamp(2rem, calc(1.5833rem + 1.8519vw), 3.25rem);
-  --text-6xl: clamp(2.25rem, calc(1.6667rem + 2.5926vw), 4rem);
+  --text-base: 1rem;
+  --text-lg: clamp(1.0625rem, calc(1.0417rem + 0.0926vw), 1.125rem);
+  --text-xl: clamp(1.125rem, calc(1.0833rem + 0.1852vw), 1.25rem);
+  --text-2xl: clamp(1.375rem, calc(1.2917rem + 0.3704vw), 1.625rem);
+  --text-3xl: clamp(1.625rem, calc(1.4583rem + 0.7407vw), 2.125rem);
+  --text-4xl: clamp(2rem, calc(1.7083rem + 1.2963vw), 2.875rem);
+  --text-5xl: clamp(2.25rem, calc(1.875rem + 1.6667vw), 3.375rem);
+  --text-6xl: clamp(2.5rem, calc(2rem + 2.2222vw), 4rem);
 }
 
 @theme inline {
+  --color-background: var(--background);
+  --color-canvas: var(--canvas);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-action-foreground: var(--action-foreground);
+  --color-selected: var(--selected);
+  --color-selected-foreground: var(--selected-foreground);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-destructive-bg: var(--destructive-bg);
+  --color-gold: var(--gold);
   --color-background: var(--background);
   --color-fin-ink: var(--fin-ink);
   --color-fin-ink-foreground: var(--fin-ink-foreground);
@@ -63,7 +68,7 @@
   --color-fin-balance: var(--fin-balance);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: var(--font-code);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -94,699 +99,581 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  /* Figma corners: small 8, controls 12, cards 16, extra large 24. */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+  --radius-4xl: 9999px;
 }
 
 @theme {
   --breakpoint-wide: 87.5rem;
 }
 
-/* One family of colour (2026-12-26). Pages still name Tailwind's blues and violets
-   for "in progress" or "other" badges; here those names mean a quiet teal-blue
-   and a grey-green, so no second hue appears. Green, amber and red keep their
-   own scales: they say good, waiting and bad. */
+/* One meaning per colour. Pages name Tailwind's scales for their badges and
+   notes; here those names carry the design's four status pairs, so a green
+   badge is the same green on every page. Only the light-mode steps are set: the
+   200 to 400 and 950 steps, used in dark mode, keep Tailwind's values. */
 @theme {
-  --color-blue-50: #eef6f8;
-  --color-blue-100: #e0eef2;
-  --color-blue-200: #c3dde4;
-  --color-blue-300: #9bc6d1;
-  --color-blue-400: #5fa3b2;
-  --color-blue-500: #3a8494;
-  --color-blue-600: #286f7e;
-  --color-blue-700: #1f6470;
-  --color-blue-800: #1a525c;
-  --color-blue-900: #16424b;
-  --color-blue-950: #10313a;
-  --color-sky-50: #eef6f8;
-  --color-sky-100: #e0eef2;
-  --color-sky-200: #c3dde4;
-  --color-sky-300: #9bc6d1;
-  --color-sky-400: #5fa3b2;
-  --color-sky-500: #3a8494;
-  --color-sky-600: #286f7e;
-  --color-sky-700: #1f6470;
-  --color-sky-800: #1a525c;
-  --color-sky-900: #16424b;
-  --color-sky-950: #10313a;
-  --color-cyan-50: #eef6f8;
-  --color-cyan-100: #e0eef2;
-  --color-cyan-200: #c3dde4;
-  --color-cyan-300: #9bc6d1;
-  --color-cyan-400: #5fa3b2;
-  --color-cyan-500: #3a8494;
-  --color-cyan-600: #286f7e;
-  --color-cyan-700: #1f6470;
-  --color-cyan-800: #1a525c;
-  --color-cyan-900: #16424b;
-  --color-cyan-950: #10313a;
-  --color-violet-50: #f3f7f6;
-  --color-violet-100: #e6eeed;
-  --color-violet-200: #d0dddb;
-  --color-violet-300: #afc2c0;
-  --color-violet-400: #849c99;
-  --color-violet-500: #647e7b;
-  --color-violet-600: #506865;
-  --color-violet-700: #425755;
-  --color-violet-800: #374846;
-  --color-violet-900: #2c3a39;
-  --color-violet-950: #1b2827;
-  --color-purple-50: #f3f7f6;
-  --color-purple-100: #e6eeed;
-  --color-purple-200: #d0dddb;
-  --color-purple-300: #afc2c0;
-  --color-purple-400: #849c99;
-  --color-purple-500: #647e7b;
-  --color-purple-600: #506865;
-  --color-purple-700: #425755;
-  --color-purple-800: #374846;
-  --color-purple-900: #2c3a39;
-  --color-purple-950: #1b2827;
-  --color-indigo-50: #f3f7f6;
-  --color-indigo-100: #e6eeed;
-  --color-indigo-200: #d0dddb;
-  --color-indigo-300: #afc2c0;
-  --color-indigo-400: #849c99;
-  --color-indigo-500: #647e7b;
-  --color-indigo-600: #506865;
-  --color-indigo-700: #425755;
-  --color-indigo-800: #374846;
-  --color-indigo-900: #2c3a39;
-  --color-indigo-950: #1b2827;
-  --color-fuchsia-50: #f3f7f6;
-  --color-fuchsia-100: #e6eeed;
-  --color-fuchsia-200: #d0dddb;
-  --color-fuchsia-300: #afc2c0;
-  --color-fuchsia-400: #849c99;
-  --color-fuchsia-500: #647e7b;
-  --color-fuchsia-600: #506865;
-  --color-fuchsia-700: #425755;
-  --color-fuchsia-800: #374846;
-  --color-fuchsia-900: #2c3a39;
-  --color-fuchsia-950: #1b2827;
-  --color-pink-50: #f3f7f6;
-  --color-pink-100: #e6eeed;
-  --color-pink-200: #d0dddb;
-  --color-pink-300: #afc2c0;
-  --color-pink-400: #849c99;
-  --color-pink-500: #647e7b;
-  --color-pink-600: #506865;
-  --color-pink-700: #425755;
-  --color-pink-800: #374846;
-  --color-pink-900: #2c3a39;
-  --color-pink-950: #1b2827;
+  --color-blue-50: #eef5fb;
+  --color-blue-100: #e4ecf8;
+  --color-blue-200: #d3e1f4;
+  --color-blue-300: #a9c6f0;
+  --color-blue-400: #7aa9ee;
+  --color-blue-500: #4a8bc9;
+  --color-blue-600: #1f56a3;
+  --color-blue-700: #1d5687;
+  --color-blue-800: #123a73;
+  --color-blue-900: #12284c;
+  --color-blue-950: #16304f;
+  --color-sky-50: #eef5fb;
+  --color-sky-100: #e4ecf8;
+  --color-sky-200: #d3e1f4;
+  --color-sky-300: #a9c6f0;
+  --color-sky-400: #7aa9ee;
+  --color-sky-500: #4a8bc9;
+  --color-sky-600: #1f56a3;
+  --color-sky-700: #1d5687;
+  --color-sky-800: #123a73;
+  --color-sky-900: #12284c;
+  --color-sky-950: #16304f;
+  --color-cyan-50: #eef5fb;
+  --color-cyan-100: #e4ecf8;
+  --color-cyan-200: #d3e1f4;
+  --color-cyan-300: #a9c6f0;
+  --color-cyan-400: #7aa9ee;
+  --color-cyan-500: #4a8bc9;
+  --color-cyan-600: #1f56a3;
+  --color-cyan-700: #1d5687;
+  --color-cyan-800: #123a73;
+  --color-cyan-900: #12284c;
+  --color-cyan-950: #16304f;
+  --color-teal-50: #eef5fb;
+  --color-teal-100: #e4ecf8;
+  --color-teal-200: #d3e1f4;
+  --color-teal-300: #a9c6f0;
+  --color-teal-400: #7aa9ee;
+  --color-teal-500: #4a8bc9;
+  --color-teal-600: #1f56a3;
+  --color-teal-700: #1d5687;
+  --color-teal-800: #123a73;
+  --color-teal-900: #12284c;
+  --color-teal-950: #16304f;
+  --color-violet-50: #faf5ec;
+  --color-violet-100: #f5f0e6;
+  --color-violet-200: #e5ded0;
+  --color-violet-300: #c3cee0;
+  --color-violet-400: #a9b5ca;
+  --color-violet-500: #767f92;
+  --color-violet-600: #5d687d;
+  --color-violet-700: #4e5a70;
+  --color-violet-800: #33405a;
+  --color-violet-900: #14213a;
+  --color-violet-950: #1a2a47;
+  --color-purple-50: #faf5ec;
+  --color-purple-100: #f5f0e6;
+  --color-purple-200: #e5ded0;
+  --color-purple-300: #c3cee0;
+  --color-purple-400: #a9b5ca;
+  --color-purple-500: #767f92;
+  --color-purple-600: #5d687d;
+  --color-purple-700: #4e5a70;
+  --color-purple-800: #33405a;
+  --color-purple-900: #14213a;
+  --color-purple-950: #1a2a47;
+  --color-indigo-50: #faf5ec;
+  --color-indigo-100: #f5f0e6;
+  --color-indigo-200: #e5ded0;
+  --color-indigo-300: #c3cee0;
+  --color-indigo-400: #a9b5ca;
+  --color-indigo-500: #767f92;
+  --color-indigo-600: #5d687d;
+  --color-indigo-700: #4e5a70;
+  --color-indigo-800: #33405a;
+  --color-indigo-900: #14213a;
+  --color-indigo-950: #1a2a47;
+  --color-fuchsia-50: #faf5ec;
+  --color-fuchsia-100: #f5f0e6;
+  --color-fuchsia-200: #e5ded0;
+  --color-fuchsia-300: #c3cee0;
+  --color-fuchsia-400: #a9b5ca;
+  --color-fuchsia-500: #767f92;
+  --color-fuchsia-600: #5d687d;
+  --color-fuchsia-700: #4e5a70;
+  --color-fuchsia-800: #33405a;
+  --color-fuchsia-900: #14213a;
+  --color-fuchsia-950: #1a2a47;
+  --color-pink-50: #faf5ec;
+  --color-pink-100: #f5f0e6;
+  --color-pink-200: #e5ded0;
+  --color-pink-300: #c3cee0;
+  --color-pink-400: #a9b5ca;
+  --color-pink-500: #767f92;
+  --color-pink-600: #5d687d;
+  --color-pink-700: #4e5a70;
+  --color-pink-800: #33405a;
+  --color-pink-900: #14213a;
+  --color-pink-950: #1a2a47;
+  --color-emerald-50: #edf7f0;
+  --color-emerald-100: #dcefe2;
+  --color-emerald-500: #2f8f5b;
+  --color-emerald-600: #1b6e3c;
+  --color-emerald-700: #1b6e3c;
+  --color-emerald-800: #14532d;
+  --color-emerald-900: #0f3f23;
+  --color-green-50: #edf7f0;
+  --color-green-100: #dcefe2;
+  --color-green-500: #2f8f5b;
+  --color-green-600: #1b6e3c;
+  --color-green-700: #1b6e3c;
+  --color-green-800: #14532d;
+  --color-green-900: #0f3f23;
+  --color-lime-50: #edf7f0;
+  --color-lime-100: #dcefe2;
+  --color-lime-500: #2f8f5b;
+  --color-lime-600: #1b6e3c;
+  --color-lime-700: #1b6e3c;
+  --color-lime-800: #14532d;
+  --color-lime-900: #0f3f23;
+  --color-amber-50: #fff6e0;
+  --color-amber-100: #ffedc2;
+  --color-amber-500: #c47a00;
+  --color-amber-600: #9a5c00;
+  --color-amber-700: #8a5200;
+  --color-amber-800: #744500;
+  --color-amber-900: #5c3700;
+  --color-orange-50: #fff6e0;
+  --color-orange-100: #ffedc2;
+  --color-orange-500: #c47a00;
+  --color-orange-600: #9a5c00;
+  --color-orange-700: #8a5200;
+  --color-orange-800: #744500;
+  --color-orange-900: #5c3700;
+  --color-yellow-50: #fff6e0;
+  --color-yellow-100: #ffedc2;
+  --color-yellow-500: #c47a00;
+  --color-yellow-600: #9a5c00;
+  --color-yellow-700: #8a5200;
+  --color-yellow-800: #744500;
+  --color-yellow-900: #5c3700;
+  --color-red-50: #fff1ed;
+  --color-red-100: #fde0d8;
+  --color-red-500: #cf3a1f;
+  --color-red-600: #b3260e;
+  --color-red-700: #b3260e;
+  --color-red-800: #8f1e0b;
+  --color-red-900: #701808;
+  --color-rose-50: #fff1ed;
+  --color-rose-100: #fde0d8;
+  --color-rose-500: #cf3a1f;
+  --color-rose-600: #b3260e;
+  --color-rose-700: #b3260e;
+  --color-rose-800: #8f1e0b;
+  --color-rose-900: #701808;
 }
 
-/* Teal (2026-12-26, the ERP Figma file 5cjCYJZul139DiQeFqXtgN, pages "Branch …"):
-   one deep teal #0B5D5A in light and dark shades, a small champagne #D8B26A
-   accent, white menu and cards on a pale grey-green canvas. Urbanist everywhere. */
+/* Midnight and honey: the Figma colour mode. Variable names follow the design,
+   with one split. The design's `--primary` is the honey fill of a main button and
+   its links are `--link` blue. This app writes links, active items and focus
+   rings as `primary`, so here `--primary` is that blue and the main button is
+   `--action`. Gold is never a text colour on white (1.8 to 1). */
 :root {
-  /* Deep teal — buttons, links, the active menu item */
-  --primary: #0b5d5a;
+  --action: #f7b32b;
+  --action-hover: #e99f10;
+  --action-foreground: #14213a;
+  --gold: #ffc64d;
+
+  --primary: #1f56a3;
   --primary-foreground: #ffffff;
+  --selected: #e4ecf8;
+  --selected-foreground: #123a73;
 
-  /* Canvas */
-  --background: #f5f8f8;
-  --foreground: #11211f;
-
-  /* White cards */
+  --background: #fffcf7;
+  --canvas: #faf5ec;
+  --foreground: #14213a;
   --card: #ffffff;
-  --card-foreground: #11211f;
+  --card-foreground: #14213a;
   --popover: #ffffff;
-  --popover-foreground: #11211f;
-
-  /* Secondary */
-  --secondary: #0b5d5a;
+  --popover-foreground: #14213a;
+  --secondary: #12284c;
   --secondary-foreground: #ffffff;
+  --muted: #f5f0e6;
+  --muted-foreground: #4e5a70;
+  --accent: #eef3fa;
+  --accent-foreground: #123a73;
+  --disabled: #e7e1d5;
 
-  --muted: #eff5f4;
-  --muted-foreground: #556664;
-  --accent: #e4f1ef;
-  --accent-foreground: #084744;
-  --destructive: #b42332;
-  --border: #e1e9e8;
-  --input: #cfdcda;
-  --ring: #0b5d5a;
-  --radius: 0.625rem;
+  --destructive: #b3260e;
+  --destructive-bg: #fff1ed;
+  --success: #1b6e3c;
+  --success-bg: #edf7f0;
+  --warning: #8a5200;
+  --warning-bg: #fff6e0;
+  --info: #1d5687;
+  --info-bg: #eef5fb;
 
-  /* Charts: teal shades and champagne */
-  --chart-1: #0e6b66;
-  --chart-2: #d8b26a;
-  --chart-3: #3a9a92;
-  --chart-4: #84c4bd;
-  --chart-5: #7b8c8a;
+  --border: #e5ded0;
+  --input: #767f92;
+  --ring: #1f56a3;
+  --field-glow: #d3e1f4;
+  --radius: 0.75rem;
+  --shadow-card: 0 1px 2px rgba(18, 40, 76, 0.04);
+  --shadow-pop: 0 8px 24px rgba(18, 40, 76, 0.14);
 
-  /* Closing Stock histogram — one colour per stock head, fixed to the head
-     (Opening is always blue) so the bars keep their identity when the graph is
-     switched to a single head. NOT the --chart-N brand set above: those are five
-     steps of one brown/orange hue, which is fine for one or two series but
-     indistinguishable under colour-blindness at five side by side. This set
-     passes the colour-vision separation checks in both modes; the dark values
-     are re-stepped for the dark card, not a flip of the light ones. */
-  --stock-opening: #7b8f9c;
-  --stock-received: #0b5d5a;
-  --stock-sold: #3a9a92;
-  --stock-returned: #d8b26a;
-  --stock-balance: #a3d3cd;
+  /* Charts: blue and amber, the design's pair, then lighter helpers. The pair and
+     the blue, amber, light blue trio pass the colour-vision checks on white. */
+  --chart-1: #1f56a3;
+  --chart-2: #c47a00;
+  --chart-3: #4a8bc9;
+  --chart-4: #f7b32b;
+  --chart-5: #767f92;
 
-  /* Production Dashboard — one colour per meaning, used by every chart on the
-     page through chartColors (components/production/dashboard/chartColors.ts).
-     Fixed, not --chart-1: an accent switch must not turn Demand green beside
-     Repaired. Each group a chart draws together passes the dataviz colour checks
-     (lightness band, chroma, CVD and normal-vision separation); the dark values
-     are re-stepped for the dark card, not a flip of these. */
-  --dash-demand: #0b5d5a;
-  --dash-produced: #3a9a92;
-  --dash-delivered: #d8b26a;
-  --dash-returned: #8f5a2b;
-  --dash-repaired: #84c4bd;
-  --dash-prod-stock: #3a9a92;
-  --dash-branch-stock: #d8b26a;
-  --dash-low: #c98a1b;
-  --dash-out: #b42332;
-  --dash-waiting: #7b8f9c;
-  --dash-verified: #1f6470;
-  --dash-other: #1f6470;
-  --dash-none: #c9d5d3;
+  /* Closing Stock histogram: one colour per stock head, fixed to the head. */
+  --stock-opening: #767f92;
+  --stock-received: #1f56a3;
+  --stock-sold: #c47a00;
+  --stock-returned: #a33b20;
+  --stock-balance: #4a8bc9;
 
-  /* Finance Dashboard — the accounting palette. Series colours are
-     fixed to the figure they draw (Company Share is always teal, Received
-     always orange) and were run through the dataviz palette validator per chart
-     set, light and dark each against its own card surface. Demand and Balance
-     are drawn in neutral ink (grey / dashed) rather than a third hue. */
-  --fin-ink: #0b5d5a;
+  /* Production Dashboard: one colour per meaning (components/production/dashboard/chartColors.ts). */
+  --dash-demand: #1f56a3;
+  --dash-produced: #c47a00;
+  --dash-delivered: #2f8f5b;
+  --dash-returned: #a33b20;
+  --dash-repaired: #4a8bc9;
+  --dash-prod-stock: #1f56a3;
+  --dash-branch-stock: #c47a00;
+  --dash-low: #c47a00;
+  --dash-out: #b3260e;
+  --dash-waiting: #767f92;
+  --dash-verified: #4a8bc9;
+  --dash-other: #4a8bc9;
+  --dash-none: #d5cebf;
+
+  /* Finance and Admin dashboards: bands and series. */
+  --fin-ink: #12284c;
   --fin-ink-foreground: #ffffff;
-  --fin-ink-muted: #cfe6e3;
-  --fin-ink-field: #084744;
-  --fin-income: #0b5d5a;
-  --fin-expense: #1f6470;
-  --fin-soft: #f7fafa;
-  --fin-peach: #fbf0d6;
-  --fin-peach-foreground: #6f4c00;
-  --fin-row-hover: #f7fafa;
-  --fin-share: #0b5d5a;
-  --fin-received: #d8b26a;
-  --fin-ledger: #3a9a92;
-  --fin-return: #84c4bd;
-  --fin-discount: #7b8f9c;
-  --fin-neutral: #93a19f;
-  --fin-balance: #11211f;
+  --fin-ink-muted: #d3e1f4;
+  --fin-ink-field: #0b1b36;
+  --fin-income: #12284c;
+  --fin-expense: #123a73;
+  --fin-soft: #f5f0e6;
+  --fin-peach: #fff6e0;
+  --fin-peach-foreground: #8a5200;
+  --fin-row-hover: #faf5ec;
+  --fin-share: #1f56a3;
+  --fin-received: #c47a00;
+  --fin-ledger: #4a8bc9;
+  --fin-return: #2f8f5b;
+  --fin-discount: #767f92;
+  --fin-neutral: #767f92;
+  --fin-balance: #14213a;
 
-  /* Sidebar — white, teal active item */
   --sidebar: #ffffff;
-  --sidebar-foreground: #11211f;
-  --sidebar-accent: #e4f1ef;
-  --sidebar-accent-foreground: #084744;
-  --sidebar-border: #e1e9e8;
-  --sidebar-primary: #0b5d5a;
+  --sidebar-foreground: #4e5a70;
+  --sidebar-accent: #e4ecf8;
+  --sidebar-accent-foreground: #123a73;
+  --sidebar-border: #e5ded0;
+  --sidebar-primary: #1f56a3;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-ring: #0b5d5a;
+  --sidebar-ring: #1f56a3;
 }
 
+/* Dark mode is ours: the design has light screens only. Same roles on midnight. */
 .dark {
-  --background: oklch(0.14 0.022 190);
-  --foreground: oklch(0.95 0.01 190);
-  --card: oklch(0.2 0.022 190);
-  --card-foreground: oklch(0.95 0.01 190);
-  --popover: oklch(0.2 0.022 190);
-  --popover-foreground: oklch(0.95 0.01 190);
-  --primary: #1c8c84;
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.28 0.022 190);
-  --secondary-foreground: oklch(0.95 0.01 190);
-  --muted: oklch(0.25 0.022 190);
-  --muted-foreground: oklch(0.65 0.01 190);
-  --accent: oklch(0.28 0.022 190);
-  --accent-foreground: oklch(0.95 0.01 190);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 12%);
-  --ring: #1c8c84;
-  --chart-1: #3aa89e;
-  --chart-2: #d8b26a;
-  --chart-3: #84c4bd;
-  --chart-4: #1c8c84;
-  --chart-5: #8fa3a0;
-  --stock-opening: #8ea3b0;
-  --stock-received: #1c8c84;
-  --stock-sold: #5cc0b6;
-  --stock-returned: #d8b26a;
-  --stock-balance: #a3d3cd;
-  --dash-demand: #1c8c84;
-  --dash-produced: #5cc0b6;
-  --dash-delivered: #d8b26a;
-  --dash-returned: #c08a55;
-  --dash-repaired: #a3d3cd;
-  --dash-prod-stock: #5cc0b6;
-  --dash-branch-stock: #d8b26a;
+  /* The dark status inks above are for light paper; on midnight the same names
+     mean the lighter step, for text that gives no dark colour of its own. */
+  --color-emerald-600: #4cb883;
+  --color-emerald-700: #5cc492;
+  --color-green-600: #4cb883;
+  --color-amber-600: #e0a23c;
+  --color-amber-700: #e9b050;
+  --color-red-600: #f0806c;
+  --color-red-700: #f38f7d;
+  --color-blue-600: #7aa9ee;
+  --color-blue-700: #8fb7f0;
+  --color-sky-700: #8fb7f0;
+
+  --action: #f7b32b;
+  --action-hover: #ffc64d;
+  --action-foreground: #14213a;
+
+  --primary: #7aa9ee;
+  --primary-foreground: #0b1424;
+  --selected: #1c3358;
+  --selected-foreground: #cfe0fa;
+
+  --background: #0e1a30;
+  --canvas: #0b1424;
+  --foreground: #eef3fb;
+  --card: #13203a;
+  --card-foreground: #eef3fb;
+  --popover: #16253f;
+  --popover-foreground: #eef3fb;
+  --secondary: #1d355f;
+  --secondary-foreground: #eef3fb;
+  --muted: #1a2a47;
+  --muted-foreground: #a9b5ca;
+  --accent: #1c3358;
+  --accent-foreground: #cfe0fa;
+  --disabled: #26385a;
+
+  --destructive: #ff8f7a;
+  --destructive-bg: #3d1a17;
+  --success: #7fd3a0;
+  --success-bg: #12352a;
+  --warning: #ffc64d;
+  --warning-bg: #3a2c10;
+  --info: #a9c6f0;
+  --info-bg: #16304f;
+
+  --border: #26385a;
+  --input: #4a5a7a;
+  --ring: #7aa9ee;
+  --field-glow: #1c3358;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-pop: 0 10px 28px rgba(0, 0, 0, 0.45);
+
+  --chart-1: #5b91e0;
+  --chart-2: #d08a1e;
+  --chart-3: #7fb4ea;
+  --chart-4: #ffc64d;
+  --chart-5: #8fa0bb;
+  --stock-opening: #8fa0bb;
+  --stock-received: #5b91e0;
+  --stock-sold: #d08a1e;
+  --stock-returned: #d9674a;
+  --stock-balance: #7fb4ea;
+  --dash-demand: #5b91e0;
+  --dash-produced: #d08a1e;
+  --dash-delivered: #3fa36f;
+  --dash-returned: #d9674a;
+  --dash-repaired: #7fb4ea;
+  --dash-prod-stock: #5b91e0;
+  --dash-branch-stock: #d08a1e;
   --dash-low: #ed990e;
-  --dash-out: #f14d4c;
-  --dash-waiting: #8ea3b0;
-  --dash-verified: #4b95a3;
-  --dash-other: #4b95a3;
-  --dash-none: oklch(0.45 0.015 190);
-  --fin-ink: #0f2f2d;
-  --fin-ink-foreground: #eef7f6;
-  --fin-ink-muted: #a9c9c6;
-  --fin-ink-field: #184341;
-  --fin-income: #0f5552;
-  --fin-expense: #1c4650;
-  --fin-soft: #16302e;
-  --fin-peach: #3a2f19;
-  --fin-peach-foreground: #f5e3bd;
-  --fin-row-hover: #142a28;
-  --fin-share: #3aa89e;
-  --fin-received: #d8b26a;
-  --fin-ledger: #84c4bd;
-  --fin-return: #a3d3cd;
-  --fin-discount: #8ea3b0;
-  --fin-neutral: #8fa09e;
-  --fin-balance: #e3efed;
-  --sidebar: oklch(0.12 0.022 190);
-  --sidebar-foreground: oklch(0.92 0.01 190);
-  --sidebar-primary: #1c8c84;
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.22 0.022 190);
-  --sidebar-accent-foreground: oklch(0.92 0.01 190);
-  --sidebar-border: oklch(1 0 0 / 8%);
-  --sidebar-ring: #1c8c84;
+  --dash-out: #f16a55;
+  --dash-waiting: #8fa0bb;
+  --dash-verified: #7fb4ea;
+  --dash-other: #7fb4ea;
+  --dash-none: #4a5a7a;
+
+  --fin-ink: #1d355f;
+  --fin-ink-foreground: #eef3fb;
+  --fin-ink-muted: #a9b5ca;
+  --fin-ink-field: #12284c;
+  --fin-income: #1d355f;
+  --fin-expense: #1d3f77;
+  --fin-soft: #1a2a47;
+  --fin-peach: #3a2c10;
+  --fin-peach-foreground: #ffe09a;
+  --fin-row-hover: #16253f;
+  --fin-share: #5b91e0;
+  --fin-received: #d08a1e;
+  --fin-ledger: #7fb4ea;
+  --fin-return: #3fa36f;
+  --fin-discount: #8fa0bb;
+  --fin-neutral: #8fa0bb;
+  --fin-balance: #eef3fb;
+
+  --sidebar: #0e1a30;
+  --sidebar-foreground: #c3cee0;
+  --sidebar-primary: #7aa9ee;
+  --sidebar-primary-foreground: #0b1424;
+  --sidebar-accent: #1c3358;
+  --sidebar-accent-foreground: #cfe0fa;
+  --sidebar-border: #26385a;
+  --sidebar-ring: #7aa9ee;
 }
 
-/* Admin Dashboard — the Finance Dashboard's components in the brand's brown and
-   orange. The page reuses the finance tables, cards and drawer, which paint
-   with --fin-*; this re-points those tokens inside `.admin-dash-theme` only.
-   The three series a chart draws together (Company Share / Received / Ledger
-   Expense) were run through the dataviz validator against each mode's card;
-   dark is re-stepped, not flipped. Return and Discount keep the finance
-   green and blue so those figures read the same on every screen. */
-.admin-dash-theme {
-  --fin-ink: #0b5d5a;
-  --fin-ink-foreground: #ffffff;
-  --fin-ink-muted: #cfe6e3;
-  --fin-ink-field: #084744;
-  --fin-income: #0b5d5a;
-  --fin-expense: #1f6470;
-  --fin-soft: #f7fafa;
-  --fin-row-hover: #f7fafa;
-  --fin-share: #0b5d5a;
-  --fin-received: #d8b26a;
-  --fin-ledger: #3a9a92;
-  --fin-balance: #11211f;
-}
-.dark .admin-dash-theme {
-  --fin-ink: #0f2f2d;
-  --fin-ink-foreground: #eef7f6;
-  --fin-ink-muted: #a9c9c6;
-  --fin-ink-field: #184341;
-  --fin-income: #0f5552;
-  --fin-expense: #1c4650;
-  --fin-soft: #16302e;
-  --fin-row-hover: #142a28;
-  --fin-share: #3aa89e;
-  --fin-received: #d8b26a;
-  --fin-ledger: #84c4bd;
-  --fin-balance: #e3efed;
+/* White text on a solid status colour keeps the deep step behind it. */
+.dark .text-white:is([class*='bg-red-'], [class*='bg-emerald-']) {
+  --color-emerald-600: #1b6e3c;
+  --color-red-600: #b3260e;
+  --color-red-700: #b3260e;
 }
 
-/* Accent color themes.
-   Each block overrides only the brand-accent tokens (primary + everything derived
-   from it), so the color a user picks recolors buttons, active nav, focus rings,
-   badges and chart-1 in BOTH light and dark mode while the chrome stays
-   put. The base :root above IS the default "orange" accent, so data-accent="orange"
-   needs no block — it simply falls through to :root. Keep each --primary in sync with
-   the matching `swatch` in ThemeProvider's ACCENTS list. */
+/* Accent colours. The default ('orange' in storage, so saved choices keep working)
+   is the Mountain palette above and needs no block. Any other accent recolours
+   links, selection and the main button, in both modes. Keep each --primary in sync
+   with the `swatch` in ThemeProvider's ACCENTS list. */
 [data-accent='blue'] {
-  --primary: oklch(0.62 0.16 250);
-  --ring: oklch(0.62 0.16 250);
-  --chart-1: oklch(0.62 0.16 250);
-  --sidebar-primary: oklch(0.62 0.16 250);
-  --sidebar-ring: oklch(0.62 0.16 250);
+  --primary: oklch(0.52 0.16 250);
+  --ring: oklch(0.52 0.16 250);
+  --action: oklch(0.52 0.16 250);
+  --chart-1: oklch(0.52 0.16 250);
+  --sidebar-primary: oklch(0.52 0.16 250);
+  --sidebar-ring: oklch(0.52 0.16 250);
+  --action-hover: color-mix(in oklab, oklch(0.52 0.16 250) 85%, black);
+  --primary-foreground: #ffffff;
+  --action-foreground: #ffffff;
+  --sidebar-primary-foreground: #ffffff;
+}
+.dark[data-accent='blue'] {
+  --primary: color-mix(in oklab, oklch(0.52 0.16 250) 65%, white);
+  --ring: color-mix(in oklab, oklch(0.52 0.16 250) 65%, white);
+  --primary-foreground: #0b1424;
 }
 [data-accent='green'] {
-  --primary: oklch(0.66 0.16 150);
-  --ring: oklch(0.66 0.16 150);
-  --chart-1: oklch(0.66 0.16 150);
-  --sidebar-primary: oklch(0.66 0.16 150);
-  --sidebar-ring: oklch(0.66 0.16 150);
+  --primary: oklch(0.5 0.13 150);
+  --ring: oklch(0.5 0.13 150);
+  --action: oklch(0.5 0.13 150);
+  --chart-1: oklch(0.5 0.13 150);
+  --sidebar-primary: oklch(0.5 0.13 150);
+  --sidebar-ring: oklch(0.5 0.13 150);
+  --action-hover: color-mix(in oklab, oklch(0.5 0.13 150) 85%, black);
+  --primary-foreground: #ffffff;
+  --action-foreground: #ffffff;
+  --sidebar-primary-foreground: #ffffff;
+}
+.dark[data-accent='green'] {
+  --primary: color-mix(in oklab, oklch(0.5 0.13 150) 65%, white);
+  --ring: color-mix(in oklab, oklch(0.5 0.13 150) 65%, white);
+  --primary-foreground: #0b1424;
 }
 [data-accent='purple'] {
-  --primary: oklch(0.58 0.19 300);
-  --ring: oklch(0.58 0.19 300);
-  --chart-1: oklch(0.58 0.19 300);
-  --sidebar-primary: oklch(0.58 0.19 300);
-  --sidebar-ring: oklch(0.58 0.19 300);
+  --primary: oklch(0.5 0.19 300);
+  --ring: oklch(0.5 0.19 300);
+  --action: oklch(0.5 0.19 300);
+  --chart-1: oklch(0.5 0.19 300);
+  --sidebar-primary: oklch(0.5 0.19 300);
+  --sidebar-ring: oklch(0.5 0.19 300);
+  --action-hover: color-mix(in oklab, oklch(0.5 0.19 300) 85%, black);
+  --primary-foreground: #ffffff;
+  --action-foreground: #ffffff;
+  --sidebar-primary-foreground: #ffffff;
+}
+.dark[data-accent='purple'] {
+  --primary: color-mix(in oklab, oklch(0.5 0.19 300) 65%, white);
+  --ring: color-mix(in oklab, oklch(0.5 0.19 300) 65%, white);
+  --primary-foreground: #0b1424;
 }
 [data-accent='rose'] {
-  --primary: oklch(0.64 0.21 15);
-  --ring: oklch(0.64 0.21 15);
-  --chart-1: oklch(0.64 0.21 15);
-  --sidebar-primary: oklch(0.64 0.21 15);
-  --sidebar-ring: oklch(0.64 0.21 15);
+  --primary: oklch(0.54 0.2 15);
+  --ring: oklch(0.54 0.2 15);
+  --action: oklch(0.54 0.2 15);
+  --chart-1: oklch(0.54 0.2 15);
+  --sidebar-primary: oklch(0.54 0.2 15);
+  --sidebar-ring: oklch(0.54 0.2 15);
+  --action-hover: color-mix(in oklab, oklch(0.54 0.2 15) 85%, black);
+  --primary-foreground: #ffffff;
+  --action-foreground: #ffffff;
+  --sidebar-primary-foreground: #ffffff;
+}
+.dark[data-accent='rose'] {
+  --primary: color-mix(in oklab, oklch(0.54 0.2 15) 65%, white);
+  --ring: color-mix(in oklab, oklch(0.54 0.2 15) 65%, white);
+  --primary-foreground: #0b1424;
 }
 
-/* ── Phone redesign 2026 (pale canvas, teal hero, white tiles) ─────────
-   Source of truth: mobile/design UIandUX/redesign-2026 (common.py, the v4 type /
-   v5 colour / v6 navigation blocks). PHONE WIDTH ONLY: everything below sits in
-   `max-width: 767px`, the same edge as Tailwind's `md`, so desktop and tablet
-   render exactly as before.
-
-   Light and dark. Light rules are `:root:not(.dark)`, dark ones `:root.dark`
-   (the dark build of the same mockups: `MB_THEME=dark python3 branch.py`), and
-   the shape-only ones (hero, inset, head title) are plain `:root`. Desktop and
-   tablet dark mode keep the brown palette above. The orange-only tokens (--primary and what
-   derives from it) are matched on `data-accent='orange'` as well, so a user who
-   picked another accent keeps it.
-
-   The `mb-*` classes are opt-in surfaces that shared components put on
-   themselves. They are deliberately UNLAYERED: an unlayered rule outranks the
-   layered utilities on the same element (bg-card, rounded-md, …), which is how
-   one class can turn a card into the teal hero on a phone only. */
+/* ── Phone ───────────────────────────────────────────────────────────────────
+   Figma "09 – Mobile Navigation" and "07 – Tablet and Mobile": the desktop look on a
+   narrow screen. The `mb-*` classes are opt-in surfaces that shared components
+   put on themselves. They are UNLAYERED, so one class outranks the utilities on
+   the same element. Phone width only (the same edge as Tailwind's `md`). */
+:root {
+  --mb-text-3: var(--muted-foreground);
+  --mb-violet: var(--primary);
+  --mb-card-shadow: var(--shadow-card);
+}
 @media (max-width: 767px) {
-  /* Urbanist. Outranks next/font's `--font-sans` class on <html> (0,1,0). */
-  :root:root {
-    --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
-    /* Lighter overall: nothing heavier than 700. */
-    --font-weight-extrabold: 700;
-    --font-weight-black: 700;
-    /* No card shadow unless the light block below sets one. */
-    --mb-card-shadow: 0 0 #0000;
-    --mb-primary-glow: 0 0 #0000;
+  .mb-card:not(.mb-hero) {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-card);
   }
-  /* A page that sets its own --font-sans with next/font (Production Dashboard:
-     Plus Jakarta) — that class is unlayered (0,1,0); this outranks it. */
-  :root .mb-font {
-    --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
-  }
-
-  :root:not(.dark) {
-    --background: #f5f8f8;
-    --foreground: #11211f;
-    --card: #ffffff;
-    --card-foreground: #11211f;
-    --popover: #ffffff;
-    --popover-foreground: #11211f;
-    --secondary: #0b5d5a;
-    --secondary-foreground: #ffffff;
-    --muted: #eff5f4;
-    --muted-foreground: #556664;
-    --accent: #e4f1ef;
-    --accent-foreground: #084744;
-    --border: #e1e9e8;
-    --input: #cfdcda;
-    --fin-income: #0b5d5a;
-    --fin-soft: #f7fafa;
-    --fin-ink: #0b5d5a;
-    --fin-ink-field: #084744;
-    --fin-row-hover: #f7fafa;
-    /* The phone drawer (More): white, like the desktop menu. */
-    --sidebar: #ffffff;
-    --sidebar-foreground: #11211f;
-    --sidebar-accent: #e4f1ef;
-    --sidebar-accent-foreground: #084744;
-    --sidebar-border: #e1e9e8;
-
-    /* Design-only values the components read. */
-    --mb-text-3: #7b8c8a;
-    /* Inputs read this (ui/input.tsx) — white on the pale canvas. Unset
-       elsewhere, where it falls back to the input's transparent. The 3D block
-       paints it as an inset grey well. */
-    --mb-input-bg: #ffffff;
-    --mb-violet: #0b5d5a;
-    --mb-card-shadow: 0 1px 2px rgba(11, 60, 58, 0.05), 0 6px 16px -6px rgba(11, 60, 58, 0.1);
-    --mb-primary-grad: linear-gradient(145deg, #12807a 0%, #0d6965 50%, #084f4c 100%);
-    --mb-primary-glow: 0 4px 10px -3px rgba(11, 93, 90, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  }
-  /* The default accent: the raised teal button. */
-  :root:not(.dark):not([data-accent]),
-  :root:not(.dark)[data-accent='orange'] {
-    --primary: #0b5d5a;
-    --ring: #0b5d5a;
-    --sidebar-primary: #0b5d5a;
-    --sidebar-ring: #0b5d5a;
-    --mb-primary-grad: linear-gradient(145deg, #12807a 0%, #0d6965 50%, #084f4c 100%);
-    --mb-primary-glow: 0 4px 10px -3px rgba(11, 93, 90, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-  }
-
-  /* Screen canvas. */
-  :root:not(.dark) .mb-canvas {
-    background: linear-gradient(160deg, #f9fbfb 0%, #f5f8f8 50%, #eff5f4 100%);
-  }
-
-  /* A white card: hairline and a soft shadow. */
-  :root:not(.dark) .mb-card {
-    background: #ffffff;
-    border: 1px solid #e1e9e8;
-    border-radius: 24px;
-    box-shadow: var(--mb-card-shadow);
-  }
-
-  /* The hero / total card: the deep teal gradient with white type. Text tokens
-     are re-pointed inside it, so every `text-muted-foreground` or `text-primary`
-     descendant turns white without touching the call site. */
-  :root:is(.dark, :not(.dark)) .mb-hero {
+  /* The lead card: midnight with white type. Text tokens are re-pointed inside
+     it, so `text-muted-foreground` or `text-primary` children turn light without
+     touching the call site. */
+  .mb-hero {
     --foreground: #ffffff;
     --card-foreground: #ffffff;
-    --muted-foreground: rgba(255, 255, 255, 0.82);
+    --muted-foreground: #d3e1f4;
     --primary: #ffffff;
     --border: rgba(255, 255, 255, 0.22);
-    --muted: rgba(255, 255, 255, 0.18);
-    --fin-ink-muted: rgba(255, 255, 255, 0.8);
+    --muted: rgba(255, 255, 255, 0.16);
+    --accent: rgba(255, 255, 255, 0.16);
+    --fin-ink-muted: #d3e1f4;
     position: relative;
     isolation: isolate;
     overflow: hidden;
     color: #ffffff;
     border: none;
-    border-radius: 20px;
-    background: linear-gradient(145deg, #12807a 0%, #0d6965 50%, #084f4c 100%);
-    box-shadow: 0 8px 20px -8px rgba(11, 60, 58, 0.45);
+    border-radius: 16px;
+    background: #12284c;
   }
-  /* The dark variant of a banner: deep teal. */
-  :root:not(.dark) .mb-ink {
+  .mb-ink {
     border: none;
-    border-radius: 24px;
+    border-radius: 16px;
     color: #ffffff;
-    background: linear-gradient(145deg, #084744 0%, #063b39 100%);
-    box-shadow: 0 10px 24px rgba(6, 59, 57, 0.28);
+    background: #12284c;
   }
-
-  /* Stat tiles: plain white cards. */
-  :root:not(.dark) .mb-tile {
-    --muted-foreground: #556664;
-    --foreground: #11211f;
-    color: #11211f;
-    border: 1px solid #e1e9e8;
-    border-radius: 24px;
+  .mb-tile {
+    border: 1px solid var(--border);
+    border-radius: 16px;
   }
-
-
-  /* A coloured title strip (fin-income / fin-expense / fin-ink band, a tinted
-     panel header) becomes a plain heading sitting on its white card. The
-     fin-ink text tokens are re-pointed so `text-fin-ink-foreground` /
-     `text-fin-ink-muted` children turn to the ink and grey of the card. Pair
-     with `mb-head-title` on the heading text. */
-  :root:not(.dark) .mb-head {
-    --fin-ink-foreground: #11211f;
-    --fin-ink-muted: #556664;
-    --fin-ink-field: #eff5f4; /* dark search / toggle wells → pale teal */
+  /* A coloured title strip becomes a plain heading on its card. Pair with
+     `mb-head-title` on the heading text. */
+  .mb-head {
+    --fin-ink-foreground: var(--card-foreground);
+    --fin-ink-muted: var(--muted-foreground);
+    --fin-ink-field: var(--muted);
     background: transparent;
-    color: #11211f;
+    color: var(--card-foreground);
     border-bottom-color: transparent;
     padding-top: 16px;
   }
-  :root:is(.dark, :not(.dark)) .mb-head-title {
-    color: inherit; /* the heading's ink (or white on the hero), not a muted grey */
-    font-size: 17px;
-    line-height: 22px;
+  .mb-head-title {
+    color: inherit;
+    font-size: 18px;
+    line-height: 26px;
     font-weight: 600;
-    letter-spacing: -0.2px;
+    letter-spacing: 0;
     text-transform: none;
   }
-  /* …except on the teal hero, where the heading stays white. */
-  :root:is(.dark, :not(.dark)) .mb-hero .mb-head {
+  .mb-hero .mb-head {
     --fin-ink-foreground: #ffffff;
-    --fin-ink-muted: rgba(255, 255, 255, 0.8);
+    --fin-ink-muted: #d3e1f4;
     color: #ffffff;
   }
-  /* A full-bleed band (negative margins) becomes a rounded panel inside the
-     page gutter. */
-  :root:is(.dark, :not(.dark)) .mb-inset {
+  /* A full-bleed band (negative margins) becomes a panel inside the page gutter. */
+  .mb-inset {
     margin-left: 0;
     margin-right: 0;
     margin-top: 0;
-    border-radius: 24px;
+    border-radius: 16px;
   }
-  /* A tinted well inside a card (bg-fin-row-hover, bg-muted/30): let the card's
-     own white show through. */
-  :root:is(.dark, :not(.dark)) .mb-clear {
+  /* A tinted well inside a card: let the card's own white show through. */
+  .mb-clear {
     background: transparent;
-  }
-
-  /* ── Dark (phone): the same teal on a near-black green canvas. ── */
-  :root.dark {
-    --background: #0b1615;
-    --foreground: #eef6f5;
-    --card: #132523;
-    --card-foreground: #eef6f5;
-    --popover: #132523;
-    --popover-foreground: #eef6f5;
-    --secondary: #1c4a47;
-    --secondary-foreground: #eef6f5;
-    --muted: #1a322f;
-    --muted-foreground: #a9bfbc;
-    --accent: #173d3a;
-    --accent-foreground: #9ad6cf;
-    --border: #21403c;
-    --input: #274844;
-    --fin-income: #0f5552;
-    --fin-soft: #1a322f;
-    --fin-ink: #0f2f2d;
-    --fin-ink-field: #184341;
-    --fin-row-hover: #142a28;
-    --sidebar: #0f1e1c;
-    --sidebar-foreground: #eef6f5;
-    --sidebar-accent: #173d3a;
-    --sidebar-accent-foreground: #9ad6cf;
-    --sidebar-border: #21403c;
-
-    --mb-text-3: #7f9693;
-    --mb-input-bg: #0f1e1c;
-    --mb-violet: #3aa89e;
-    --mb-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 2px 4px rgba(0, 0, 0, 0.25), 0 14px 30px rgba(0, 0, 0, 0.35);
-    --mb-primary-grad: linear-gradient(135deg, color-mix(in oklab, var(--primary), #ffd29a 30%) 0%, var(--primary) 100%);
-    --mb-primary-glow: 0 10px 22px color-mix(in oklab, var(--primary) 35%, transparent),
-      inset 0 1px 0 rgba(255, 255, 255, 0.3);
-  }
-  :root.dark:not([data-accent]),
-  :root.dark[data-accent='orange'] {
-    --primary: #1c8c84;
-    --ring: #1c8c84;
-    --sidebar-primary: #1c8c84;
-    --sidebar-ring: #1c8c84;
-    --mb-primary-grad: linear-gradient(145deg, #1c8c84 0%, #0d6965 100%);
-    --mb-primary-glow: 0 10px 22px rgba(28, 140, 132, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  }
-  :root.dark .mb-canvas {
-    background:
-      radial-gradient(70% 28% at 100% 0%, rgba(28, 140, 132, 0.22) 0%, rgba(28, 140, 132, 0) 100%),
-      radial-gradient(60% 22% at 0% 6%, rgba(216, 178, 106, 0.1) 0%, rgba(216, 178, 106, 0) 100%),
-      var(--background);
-  }
-  :root.dark .mb-card:not(.mb-hero) {
-    background: linear-gradient(180deg, #152826 0%, #112220 100%);
-    border: 1px solid #21403c;
-    border-radius: 24px;
-    box-shadow: var(--mb-card-shadow);
-  }
-  :root.dark .mb-hero {
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), inset 0 -10px 24px rgba(4, 40, 38, 0.3),
-      0 18px 36px rgba(0, 0, 0, 0.45);
-  }
-  :root.dark .mb-ink {
-    border: none;
-    border-radius: 24px;
-    color: #ffffff;
-    background: linear-gradient(145deg, #10504d 0%, #0a3331 100%);
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-  }
-  :root.dark .mb-tile {
-    --muted-foreground: rgba(255, 255, 255, 0.62);
-    --card: transparent;
-    --foreground: #ffffff;
-    color: #ffffff;
-    border: none;
-    border-radius: 24px;
-    background: #152826;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 24px rgba(0, 0, 0, 0.35);
-  }
-  :root.dark .mb-tile .mb-tile-icon {
-    border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.12);
-    color: #ffffff;
-  }
-  :root.dark .mb-head {
-    --fin-ink-foreground: #eef6f5;
-    --fin-ink-muted: #a9bfbc;
-    --fin-ink-field: #1a322f;
-    background: transparent;
-    color: #eef6f5;
-    border-bottom-color: transparent;
-    padding-top: 16px;
-  }
-  :root.dark .mb-hero .mb-head {
-    --fin-ink-foreground: #ffffff;
-    --fin-ink-muted: rgba(255, 255, 255, 0.8);
-    color: #ffffff;
-  }
-
-  /* Round logo spot: the real badge inside a white ring. */
-  .mb-logo {
-    border-radius: 50%;
-    box-shadow: 0 0 0 2px #ffffff, 0 8px 18px rgba(11, 60, 58, 0.18);
-  }
-  :root.dark .mb-logo {
-    box-shadow: 0 0 0 2px #2a2b4d, 0 8px 18px rgba(0, 0, 0, 0.4);
   }
 }
 
-/* Headings on a phone: SemiBold with tight tracking (H1 32/38 −1px, H2 21/27
-   −0.4px in the design). Layered, so any heading that names its own size or
-   weight keeps it. */
+/* Headings follow the design's weights: bold for a page, semibold below it. */
 @layer base {
-  @media (max-width: 767px) {
-    h1, h2, h3 {
-      font-weight: 600;
-      letter-spacing: -0.02em;
-    }
-  }
+  h1 { font-weight: 700; }
+  h2, h3 { font-weight: 600; }
 }
 
 /* ── Table heading rows ──────────────────────────────────────────────────────
-   Every on-screen table's first row carries the selected brand accent as a soft
-   tint, so the heading follows whichever accent the user picked.
-
-   DELIBERATELY UNLAYERED. Tailwind's `utilities` layer beats every earlier layer
-   regardless of specificity, so the same rule inside `@layer components` would
-   lose to the `text-muted-foreground` that most heading cells in this app carry.
-   An unlayered rule outranks all of them — which is what lets two dozen call
-   sites keep the classes they already have and opt in with one attribute.
-
-   A 10% tint, NOT a solid fill. Heading text is 12px uppercase, and white on the
-   default orange (--primary sits at L 0.702) lands near 2.9:1, well under AA. The
-   text is mixed toward --foreground for the same reason: pure --primary on its
-   own tint is about 3.3:1, so it is pulled darker in light mode and lighter in
-   dark mode, keeping the hue while clearing the threshold in both.
-
-   Wrapped in @supports because the build injects a naive fallback for browsers
-   without color-mix — and its fallback for BOTH declarations is plain
-   `var(--primary)`, i.e. accent text on an accent fill, which is invisible. The
-   guard means such a browser gets no rule at all and the heading renders plain
-   and perfectly readable, which is the right way to lose this.
-
-   Print views opt out by simply not carrying the attribute — a filled heading is
-   ink a delivery slip does not need, and browsers drop backgrounds when printing
-   anyway, which would leave the text colour alone on white.
-
-   `data-table-foot` is the same band on a totals row, so a table that opens with a
-   tinted heading closes with one. Same treatment deliberately: a totals row is a
-   heading for the column beneath it, read the same way and worth the same weight. */
-@supports (background-color: color-mix(in oklab, red 10%, transparent)) {
-  [data-table-head],
-  [data-table-foot] {
-    background-color: color-mix(in oklab, var(--primary) 6%, transparent);
-  }
-  [data-table-head] th,
-  [data-table-head] td,
-  [data-table-foot] th,
-  [data-table-foot] td {
-    color: color-mix(in oklab, var(--primary) 65%, var(--foreground));
-  }
+   Every on-screen table opens and closes with the design's subtle cream band.
+   `data-table-head` / `data-table-foot` mark rows that are not in a <thead> or
+   <tfoot>. Unlayered, so it outranks the small grey utilities most heading cells
+   carry. Print views opt out by not carrying the attribute. */
+[data-table-head],
+[data-table-foot] {
+  background-color: var(--muted);
 }
-
+[data-table-head] :is(th, td) {
+  color: var(--muted-foreground);
+}
+[data-table-foot] :is(th, td) {
+  color: var(--foreground);
+}
 
 /* ── Tints on a browser without color-mix() — iOS 15.4 to 16.1 ────────────────
    A utility like `bg-destructive/10` compiles to `color-mix(...)`, with the SOLID
@@ -834,10 +721,16 @@
   }
 }
 
-/* Urbanist everywhere. layout.tsx defines --font-urbanist; a page
-   with its own next/font face (Production Dashboard) still overrides it. */
+/* Urbanist everywhere; layout.tsx defines --font-urbanist. Codes and amounts marked
+   `font-mono` use it too, with equal-width figures so columns still line up.
+   Receipts keep the printer's monospace. */
 :root {
   --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
+  --font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media screen {
+  :root { --font-code: var(--font-sans); }
+  .font-mono { font-variant-numeric: tabular-nums; }
 }
 
 @layer base {
@@ -869,6 +762,7 @@
   margin: 12mm;
 }
 @media print {
+
   /* Paper has a fixed width, so the fluid scale has nothing meaningful to respond to
      — and `vw` resolves against the page box, which would make a receipt print at a
      different size than it previews. Pin the scale back to fixed values on paper. */
@@ -960,184 +854,150 @@
 /* Hidden on screen; revealed inside the @media print block above. */
 .print-only { display: none; }
 
-/* ── Teal surfaces (2026-12-26) ────────────────────────────────────────────
-   The Figma file's "Branch …" pages (5cjCYJZul139DiQeFqXtgN): flat white cards
-   with a hairline, quiet table headings, one deep teal button per area. Light
-   mode and screen only: dark mode keeps its own look, and printouts stay flat.
+/* ── Page banners ────────────────────────────────────────────────────────────
+   The photo banners are not part of the redesign: they keep the surface and ink
+   they had before it. Only the buttons on them follow the new button design. */
+.page-banner {
+  --accent: #e4f1ef;
+  --foreground: #11211f;
+  --muted-foreground: #556664;
+  --border: #e1e9e8;
+  color: var(--foreground);
+  border-radius: 18px;
+}
+.dark .page-banner {
+  --accent: oklch(0.28 0.022 190);
+  --foreground: oklch(0.95 0.01 190);
+  --muted-foreground: oklch(0.65 0.01 190);
+  --border: oklch(1 0 0 / 10%);
+}
+:root:not([data-accent='blue'], [data-accent='green'], [data-accent='purple'], [data-accent='rose']) .page-banner {
+  --primary: #0b5d5a;
+}
+:root.dark:not([data-accent='blue'], [data-accent='green'], [data-accent='purple'], [data-accent='rose']) .page-banner {
+  --primary: #1c8c84;
+}
 
-   Unlayered on purpose, so these outrank Tailwind's utilities. Where a page
-   gives one element its own colour (a green Approve button, a tinted row),
-   the selector below skips it rather than repaint it. The `rg-*` class names
-   are older than this look and only mark the menu and the top bar. */
+/* ── Surfaces and controls ───────────────────────────────────────────────────
+   Figma "Mountain Bake Redesign": flat white cards with a hairline on a cream
+   canvas, cream table bands, slate-outlined 12px controls. Screen only, so
+   printouts stay plain. Unlayered on purpose: these outrank Tailwind's utilities,
+   and each selector skips an element that names its own colour. */
 @media screen {
-  :root:not(.dark) {
-    --teal-grad: linear-gradient(145deg, #12807a 0%, #0d6965 50%, #084f4c 100%);
-    --teal-lift: 0 1px 2px rgba(11, 60, 58, 0.2), 0 4px 10px -3px rgba(11, 93, 90, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-    --control-shadow: 0 1px 2px rgba(11, 60, 58, 0.05);
-    --surface-shadow: 0 1px 2px rgba(11, 60, 58, 0.04), 0 4px 12px -6px rgba(11, 60, 58, 0.08);
+  body {
+    background: var(--canvas);
   }
 
-  :root:not(.dark) body {
-    background: linear-gradient(160deg, #f9fbfb 0%, #f5f8f8 50%, #eff5f4 100%) fixed;
+  :is([data-slot='card'], .bg-card.border:is(.rounded-lg, .rounded-xl, .rounded-2xl):not(button, input, select, textarea, [data-slot='button'], [data-slot='input-group'], [data-slot='select-trigger'])):not(.mb-hero, .mb-ink) {
+    border-color: var(--border);
+    box-shadow: var(--shadow-card);
+  }
+  .mb-tile-icon {
+    background-color: var(--accent);
+    color: var(--primary);
   }
 
-  :root:not(.dark) :is([data-slot='card'], .bg-card.border:is(.rounded-lg, .rounded-xl, .rounded-2xl)):not(.mb-hero, .mb-ink, .mb-tile) {
-    background-color: #ffffff;
-    border-color: #e1e9e8;
-    box-shadow: var(--surface-shadow);
+  /* Tables. Sentence-case headings on the cream band; the same hairline everywhere. */
+  :is(thead, [data-slot='table-header']) :is(th, [data-slot='table-head']) {
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+    border-color: var(--border);
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
   }
-  :root:not(.dark) .mb-tile:not(.mb-ink, .bg-fin-ink) {
-    background-color: #ffffff;
-    border-color: #e1e9e8;
-    box-shadow: var(--surface-shadow);
+  tfoot :is(td, th) {
+    background-color: var(--muted);
   }
-  :root:not(.dark) .mb-tile-icon {
-    background-color: #e4f1ef;
-    color: #0b5d5a;
-  }
-
-  :root:not(.dark) .rg-sidebar {
-    border-right: 1px solid #e1e9e8;
-  }
-  :root:not(.dark) .rg-nav-active {
-    background-image: var(--teal-grad);
+  /* A heading strip painted midnight keeps its own ink. */
+  :is(.bg-fin-ink, .bg-fin-income, .bg-fin-expense, .bg-secondary):is(thead, tr) :is(th, td) {
+    background-color: transparent;
     color: #ffffff;
-    font-weight: 600;
-    box-shadow: var(--teal-lift);
   }
-  :root:not(.dark) .rg-topbar {
-    background-color: rgba(255, 255, 255, 0.92);
-    border-bottom-color: #e1e9e8;
-  }
-
-  /* Table headers: a quiet band, grey type. */
-  :root:not(.dark) :is(thead, [data-slot='table-header']) :is(th, [data-slot='table-head']) {
-    background-color: #f7fafa;
-    color: #556664;
-    border-color: #e1e9e8;
-  }
-  :root:not(.dark) tfoot :is(td, th) {
-    background-color: #f7fafa;
+  @media (min-width: 768px) {
+    :is(main, [data-slot='dialog-content'], [data-slot='sheet-content']) thead th {
+      font-size: var(--text-sm);
+      line-height: 1.25rem;
+    }
+    /* Edge columns line up with the card's own padding. */
+    [data-slot='table'] tr > :is(td, th):first-child { padding-left: 1rem; }
+    [data-slot='table'] tr > :is(td, th):last-child { padding-right: 1rem; }
   }
 
-  :root:not(.dark) [data-slot='button'][data-variant='default'].bg-primary {
-    background-image: var(--teal-grad);
-    border-color: transparent;
-    box-shadow: var(--teal-lift);
-  }
-  :root:not(.dark) [data-slot='button'][data-variant='default'].bg-primary:hover {
-    background-image: linear-gradient(145deg, #0d6965 0%, #084744 100%);
-  }
-  :root:not(.dark) [data-slot='button'][data-variant='outline'].bg-background {
-    background-color: #ffffff;
-    border-color: #cfdcda;
-    box-shadow: var(--control-shadow);
-  }
-  :root:not(.dark) [data-slot='button'][data-variant='outline'].bg-background:hover {
-    background-color: #eef6f5;
+  /* One height for fields and buttons outside a table: 44px, whatever the call
+     site asked for. Inside a table, and in the pager, the compact sizes stay. */
+  :is(main, [data-slot='dialog-content'], [data-slot='sheet-content'])
+    :is(
+      [data-slot='button']:is(.h-8, .h-9, .h-10):not([class*='size-'], .w-8, .w-9, .w-10),
+      [data-slot='input']:is(.h-8, .h-9, .h-10),
+      [data-slot='select-trigger']:is(.h-8, .h-9, .h-10),
+      select:is(.h-8, .h-9, .h-10)
+    ):not(table *, nav *, .page-banner *) {
+    height: 2.75rem;
   }
 
-  :root:not(.dark) :is([data-slot='input'], [data-slot='textarea']) {
-    background-color: #ffffff;
-    border-color: #cfdcda;
+  /* Plain <select>, <input> and <textarea> match the components. */
+  select:not([class*='border-0'], [class*='border-none']) {
+    border-color: var(--input);
+    border-radius: 12px;
   }
-  :root:not(.dark) :is(select, [data-slot='select-trigger']) {
-    border-color: #cfdcda;
-    box-shadow: var(--control-shadow);
+  :is(select, select option, select optgroup) {
+    background-color: var(--card);
+    color: var(--foreground);
+  }
+  :is(input[type='checkbox'], input[type='radio']) {
+    accent-color: var(--primary);
   }
 
-  /* A white control always carries black text. Dropdowns and outline buttons are
-     white wherever they sit, so one placed on a teal band or hero must not keep
-     that band's white ink. The tokens are re-pointed too, for children that name
-     their own (`text-foreground`, …). */
+  /* A white control always carries dark text. One placed on a midnight band must
+     not keep that band's white ink, so the tokens are re-pointed for its children. */
   :root:not(.dark)
     :is(
       select,
+      [data-slot='input'],
+      [data-slot='textarea'],
+      svg:has(+ [data-slot='input']),
       [data-slot='select-trigger'],
-      [data-slot='button'][data-variant='outline'].bg-background,
+      [data-slot='button'][data-variant='outline'].bg-card,
       :is(button, a):is(.bg-card, .bg-background, .bg-white):not(.mb-hero, .mb-ink, .mb-tile)
     ) {
-    --foreground: #000000;
-    --fin-ink-foreground: #000000;
-    --muted-foreground: #556664;
-    --fin-ink-muted: #556664;
-  }
-  :root:not(.dark) :is(select, [data-slot='select-trigger']:not([data-placeholder])) {
-    color: #000000;
-  }
-  /* The browser's own option list takes its colours from the select. */
-  :root:not(.dark) :is(select, select option, select optgroup) {
-    background-color: #ffffff;
-    color: #000000;
-  }
-  /* The same for a search box on a band, with its icon. */
-  :root:not(.dark) :is([data-slot='input'], [data-slot='textarea'], svg:has(+ [data-slot='input'])) {
-    --fin-ink-foreground: #000000;
-    --fin-ink-muted: #556664;
+    --foreground: #14213a;
+    --fin-ink-foreground: #14213a;
+    --muted-foreground: #4e5a70;
+    --fin-ink-muted: #4e5a70;
   }
 
-  /* Tabs: a soft track with a teal active tab. */
-  :root:not(.dark) [data-slot='tabs-list']:not([data-variant='line']) {
-    background-color: #e4f1ef;
-  }
-  :root:not(.dark) [data-slot='tabs-list']:not([data-variant='line']) [data-slot='tabs-trigger'][data-active] {
-    background-image: var(--teal-grad);
-    color: #ffffff;
-    box-shadow: var(--teal-lift);
-  }
-}
-
-/* Black is the default ink of a white button, not a forced one: this sits in a
-   layer, so a button that names its own colour (a red Delete) keeps it. */
-@layer components {
-  @media screen {
-    :root:not(.dark)
-      :is(
-        [data-slot='button'][data-variant='outline'].bg-background,
-        :is(button, a):is(.bg-card, .bg-background, .bg-white):not(.mb-hero, .mb-ink, .mb-tile)
-      ) {
-      color: #000000;
-    }
-  }
-}
-
-/* ── Dry Items Store (2026-12-26) ──────────────────────────────────────────
-   Figma 5cjCYJZul139DiQeFqXtgN, page "Store – Complete New Design": the app's own
-   colours, with larger controls and plain headings. <html data-ui="store"> is
-   set by StoreTheme on /store-* pages, so no other part of the app changes.
-   data-ui-nav is the Store keeper's own login. Sizes only: every colour comes
-   from the rules above. */
-@media screen {
+  /* Dry Items Store: the page carries its own, larger heading. */
   :root[data-ui='store'] .mb-head .mb-head-title {
     font-size: 20px;
-    line-height: 26px;
-    font-weight: 700;
+    line-height: 28px;
+    font-weight: 600;
   }
-  /* The page carries its own, larger heading. */
-  :root[data-ui='store']:has(main .store-title) .rg-topbar h1 {
-    display: none;
+  @media (max-width: 1023px) {
+    :root[data-ui='store']:has(main .store-title) .rg-topbar h1 {
+      display: none;
+    }
   }
   /* A page with its own bar at the bottom of a phone takes the menu bar's place. */
   :root[data-ui='store']:has(.store-action-bar) .mb-bottom-nav {
     display: none;
   }
-  :root :is(thead, [data-slot='table-header']) :is(th, [data-slot='table-head']) {
-    text-transform: none;
-    letter-spacing: 0;
-    font-weight: 600;
-  }
-  /* One comfortable button size in the page and its dialogs. */
-  :root[data-ui='store'] :is(main, [data-slot='dialog-content'], [data-slot='sheet-content']) [data-slot='button']:is(.h-8, .h-9) {
-    height: 2.75rem;
-    padding-inline: 1rem;
-    border-radius: 12px;
-    font-weight: 600;
-  }
-  :root[data-ui='store'] :is(main, [data-slot='dialog-content'], [data-slot='sheet-content']) [data-slot='button'].h-7 {
-    height: 2.25rem;
-    padding-inline: 0.75rem;
-    border-radius: 10px;
-    font-size: 0.875rem;
-    font-weight: 600;
+}
+
+/* Dark ink is the default of a white button, not a forced one: this sits in a
+   layer, so a button that names its own colour (a red Delete) keeps it. */
+@layer components {
+  @media screen {
+    /* A plain field gets the same slate outline; an error colour still wins. */
+    :is(main, [role='dialog']) :is(input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']), textarea) {
+      border-color: var(--input);
+    }
+    :root:not(.dark)
+      :is(
+        [data-slot='button'][data-variant='outline'].bg-card,
+        :is(button, a):is(.bg-card, .bg-background, .bg-white):not(.mb-hero, .mb-ink, .mb-tile)
+      ) {
+      color: #14213a;
+    }
   }
 }

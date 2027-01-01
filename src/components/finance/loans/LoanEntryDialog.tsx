@@ -104,9 +104,9 @@ export function LoanEntryDialog({
                 key={t}
                 type="button"
                 onClick={() => setType(t)}
-                className="flex items-start gap-3 rounded-lg border p-3 text-left transition-colors hover:border-primary hover:bg-primary/5"
+                className="flex items-start gap-3 rounded-lg border p-3 text-left transition-colors hover:border-primary hover:bg-accent"
               >
-                <span className="rounded-lg bg-primary/10 p-2 text-primary">
+                <span className="rounded-lg bg-accent p-2 text-primary">
                   <Icon className="h-4 w-4" />
                 </span>
                 <span className="min-w-0">
@@ -259,7 +259,7 @@ function LoanEntryForm({
                   onClick={() => changeSettles(s, s)}
                   className={cn(
                     'min-h-11 rounded-lg border px-3 py-2 text-left text-sm transition-colors hover:border-primary',
-                    settles === s && 'border-primary bg-primary/5 font-medium',
+                    settles === s && 'border-primary bg-accent font-medium',
                   )}
                 >
                   {LOAN_ENTRY_TYPE_LABELS[s]}

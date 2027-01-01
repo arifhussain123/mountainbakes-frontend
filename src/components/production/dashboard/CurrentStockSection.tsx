@@ -69,10 +69,10 @@ export function CurrentStockSection({ token, period, branchId, scope }: Omit<Sec
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search products"
                   aria-label="Search products"
-                  className="h-8 pl-8 text-[12.5px]"
+                  className="h-8 pl-8 text-xs"
                 />
               </div>
-              <label className="flex cursor-pointer items-center gap-2 text-[12.5px] font-semibold" title={`Products under ${threshold} units, out of stock included`}>
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold" title={`Products under ${threshold} units, out of stock included`}>
                 <Switch checked={lowOnly} onCheckedChange={setLowOnly} aria-label="Low stock only" />
                 Low stock only
               </label>

@@ -48,7 +48,7 @@ export function ResponsiveMatrix({
     <div className={className}>
       {/* Desktop table. `print-table-wrap` forces it onto paper — these reports
           are printed, and whether `md:` applies depends on the print page box. */}
-      <div className="hidden overflow-x-auto rounded-lg border md:block print-table-wrap">
+      <div className="hidden overflow-x-auto rounded-lg border md:block print-table-wrap bg-card">
         <table className="w-full text-sm">
           <thead>
             <tr data-table-head className="text-left">
@@ -59,7 +59,7 @@ export function ResponsiveMatrix({
                     key={h}
                     aria-sort={onSortToggle ? (sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none') : undefined}
                     className={cn(
-                      'px-3 py-2 text-xs uppercase tracking-wide text-muted-foreground',
+                      'px-3 py-2 text-xs text-muted-foreground',
                       numeric && i > 0 && 'text-right'
                     )}
                   >
@@ -119,7 +119,7 @@ export function ResponsiveMatrix({
             <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
               {row.slice(1).map((cell, j) => (
                 <div key={j} className="flex items-baseline justify-between gap-2">
-                  <dt className="shrink-0 text-muted-foreground">{headers[j + 1]}</dt>
+                  <dt className="max-w-[60%] text-muted-foreground">{headers[j + 1]}</dt>
                   <dd className="min-w-0 text-right font-medium tabular-nums">{cell}</dd>
                 </div>
               ))}

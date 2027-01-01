@@ -184,7 +184,7 @@ function FinanceGrid<T extends { id: string }>({
     // heading and its dark controls turn lavender (mb-head, globals.css).
     <section className="mb-card min-w-0 overflow-hidden rounded-xl border bg-card shadow-xs">
       <header className={cn('mb-head flex flex-wrap items-center justify-between gap-2 px-4 py-2', band)}>
-        <h2 className="mb-head-title text-[13px] font-extrabold tracking-[0.12em] text-fin-ink-foreground uppercase">{title}</h2>
+        <h2 className="mb-head-title text-sm print:text-[13px] font-extrabold text-fin-ink-foreground">{title}</h2>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">{controls}</div>
       </header>
 
@@ -194,7 +194,7 @@ function FinanceGrid<T extends { id: string }>({
         <>
           {/* md+: a real table */}
           <div className="hidden overflow-x-auto md:block">
-            <div role="table" className="min-w-[56rem] text-[13px]">
+            <div role="table" className="min-w-[56rem] text-sm print:text-[13px]">
               <div
                 role="row"
                 className="grid bg-fin-peach text-xs font-bold text-fin-peach-foreground"
@@ -254,7 +254,7 @@ function FinanceGrid<T extends { id: string }>({
                     </span>
                     <span className="flex items-center gap-2">
                       <span className="text-right">
-                        <span className="block text-[10.5px] font-bold tracking-[0.06em] text-muted-foreground uppercase">
+                        <span className="block text-xs print:text-[10.5px] font-bold text-muted-foreground">
                           {lead.label}
                         </span>
                         <span className="block text-sm font-bold tabular-nums">{money(r[lead.key])}</span>

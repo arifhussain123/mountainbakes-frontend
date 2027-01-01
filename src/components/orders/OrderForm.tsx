@@ -89,7 +89,7 @@ export function OrderForm({ onSuccess }: { onSuccess?: () => void }) {
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
       {/* Customer */}
       <div className="space-y-3">
-        <h3 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">Customer</h3>
+        <h3 className="font-semibold text-sm text-muted-foreground">Customer</h3>
         <div className="space-y-1">
           <Label>Select Customer</Label>
           <Select
@@ -119,7 +119,7 @@ export function OrderForm({ onSuccess }: { onSuccess?: () => void }) {
       {/* Items */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">Items</h3>
+          <h3 className="font-semibold text-sm text-muted-foreground">Items</h3>
           <Button
             type="button"
             variant="outline"

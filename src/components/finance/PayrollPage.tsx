@@ -449,7 +449,7 @@ function SalaryDetail({
       {recovered.length > 0 && (
         <div className="space-y-1.5 rounded-lg border p-3">
           <div className="flex items-baseline justify-between gap-3">
-            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Advances recovered</p>
+            <p className="text-xs font-medium text-muted-foreground">Advances recovered</p>
             <Money value={recoveredTotal} className="text-sm font-semibold" />
           </div>
           {/* What the Deduction above is made of — the question an auditor asks
@@ -1098,7 +1098,7 @@ function EmployeeDetail({ employee }: { employee: FinanceEmployee }) {
 
       {employee.pendingRevision && (
         <div className="space-y-0.5 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950/40">
-          <p className="text-xs font-medium uppercase tracking-wide text-amber-800 dark:text-amber-300">
+          <p className="text-xs font-medium text-amber-800 dark:text-amber-300">
             Scheduled change
           </p>
           <p>

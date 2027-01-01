@@ -8,18 +8,18 @@ import { cn } from '@/lib/utils';
 
 /**
  * Branch pages — the shapes the design repeats (Figma "Branch …" pages,
- * 2026-12-26): one joined row of key figures whose first cell is teal, white
+ * 2026-12-26): one joined row of key figures whose first cell is midnight, white
  * cards with a plain heading, dots for colour keys. Colours are theme tokens.
  */
 
-/** The deep teal fill: the first key figure, the marked bar. Same in both modes. */
-export const TEAL_FILL = 'bg-linear-145 from-[#12807a] via-[#0d6965] to-[#084f4c]';
+/** The midnight fill: the first key figure, the marked bar, the chosen segment. */
+export const TEAL_FILL = 'bg-[#12284c] dark:bg-[#1d355f]';
 
 export interface KeyFigure {
   label: string;
   value: React.ReactNode;
   note?: React.ReactNode;
-  /** Colour of the figure itself, e.g. a loss. Ignored on the teal cell. */
+  /** Colour of the figure itself, e.g. a loss. Ignored on the midnight cell. */
   valueClassName?: string;
 }
 
@@ -41,7 +41,7 @@ export function KeyFigures({
 }: {
   items: KeyFigure[];
   loading?: boolean;
-  /** No teal cell: the second row of a page. */
+  /** No midnight cell: the second row of a page. */
   plain?: boolean;
   className?: string;
   label?: string;
@@ -51,7 +51,7 @@ export function KeyFigures({
       aria-label={label}
       aria-busy={loading}
       className={cn(
-        'grid gap-px overflow-hidden rounded-xl border bg-border shadow-[0_1px_2px_rgba(11,60,58,0.04)]',
+        'grid gap-px overflow-hidden rounded-2xl border bg-border shadow-[0_1px_2px_rgba(18,40,76,0.04)]',
         FIGURE_COLUMNS[items.length] ?? FIGURE_COLUMNS[4],
         className,
       )}
@@ -60,7 +60,7 @@ export function KeyFigures({
         const lead = i === 0 && !plain;
         return (
           <div key={f.label} className={cn('min-w-0 px-4 py-3.5', lead ? cn(TEAL_FILL, 'text-white') : 'bg-card')}>
-            <dt className={cn('text-[13px] font-medium', lead ? 'text-white/85' : 'text-muted-foreground')}>{f.label}</dt>
+            <dt className={cn('text-sm font-medium', lead ? 'text-white/85' : 'text-muted-foreground')}>{f.label}</dt>
             {loading ? (
               <dd>
                 <Skeleton className={cn('mt-2 h-6 w-24', lead && 'bg-white/20')} />
@@ -70,7 +70,7 @@ export function KeyFigures({
               <dd>
                 <div
                   className={cn(
-                    'mt-1 text-[22px] leading-7 font-semibold tracking-[-0.02em] break-words tabular-nums',
+                    'mt-1 text-2xl leading-8 font-bold break-words tabular-nums',
                     !lead && f.valueClassName,
                   )}
                 >
@@ -108,8 +108,8 @@ export function Panel({
     <section className={cn('mb-card min-w-0 overflow-hidden rounded-xl border bg-card', className)}>
       <header className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 px-4 pt-4">
         <div className="min-w-0">
-          <h3 className="text-base leading-6 font-semibold tracking-[-0.01em]">{title}</h3>
-          {note && <p className="text-[13px] text-muted-foreground">{note}</p>}
+          <h3 className="text-lg leading-7 font-semibold">{title}</h3>
+          {note && <p className="text-sm text-muted-foreground">{note}</p>}
         </div>
         {aside}
       </header>
@@ -129,7 +129,7 @@ export interface SegmentOption<T extends string> {
   count?: number | null;
 }
 
-/** One choice of a few, on a pale track; the chosen one is teal. */
+/** One choice of a few, on a pale track; the chosen one is midnight. */
 export function Segmented<T extends string>({
   options,
   value,
@@ -158,7 +158,7 @@ export function Segmented<T extends string>({
             aria-pressed={on}
             onClick={() => onChange(o.value)}
             className={cn(
-              'flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap transition-colors max-md:min-h-10 max-md:flex-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset',
+              'flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold whitespace-nowrap transition-colors max-md:min-h-10 max-md:flex-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset',
               on ? cn(TEAL_FILL, 'text-white') : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
             )}
           >

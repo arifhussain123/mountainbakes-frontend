@@ -122,7 +122,7 @@ export function LedgerClosingTab({
 
       {/* Recent closings */}
       <div className="space-y-3">
-        <h3 className="text-sm font-semibold max-md:text-[21px] max-md:leading-[27px] max-md:tracking-[-0.4px]">Recent closings</h3>
+        <h3 className="text-sm font-semibold max-md:text-xl max-md:leading-[27px] max-md:tracking-[-0.4px]">Recent closings</h3>
 
         {historyLoading ? (
           <Skeleton className="h-48 w-full rounded-lg" />
@@ -142,7 +142,7 @@ export function LedgerClosingTab({
                       <TableHead
                         key={h}
                         className={cn(
-                          'text-xs font-semibold uppercase tracking-wide text-muted-foreground',
+                          'text-xs font-semibold text-muted-foreground',
                           !['Date', 'Closed By'].includes(h) && 'text-right',
                         )}
                       >

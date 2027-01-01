@@ -89,7 +89,7 @@ export function StoreReorderPage() {
               <EmptyState icon={PackageCheck} title="Every item has enough stock" description="You can still add an item below." className="bg-card" />
             ) : (
               <Card className="overflow-hidden">
-                <table className="w-full border-collapse text-[15px] max-md:block">
+                <table className="w-full border-collapse text-sm max-md:block">
                   <thead className="max-md:hidden">
                     <tr>{['Order', 'Item', 'Amount', 'Supplier', 'Cost'].map((h) => <th key={h} className={`px-4 py-3 ${h === 'Cost' ? 'text-right' : 'text-left'}`}>{h}</th>)}</tr>
                   </thead>
@@ -100,7 +100,7 @@ export function StoreReorderPage() {
                       return (
                         <tr key={p.itemId} className="border-t border-border max-md:grid max-md:grid-cols-[auto_minmax(0,1fr)_auto] max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:p-4">
                           <td className="md:px-4 md:py-3">
-                            <input type="checkbox" aria-label={`Order ${p.name}`} className="block size-6 accent-[#0b5d5a]" checked={on(p)}
+                            <input type="checkbox" aria-label={`Order ${p.name}`} className="block size-6 accent-[#1f56a3]" checked={on(p)}
                               onChange={(e) => { const v = e.target.checked; setTicked((t) => ({ ...t, [p.itemId]: v })); }} />
                           </td>
                           <td className="md:px-4 md:py-3">
@@ -138,16 +138,16 @@ export function StoreReorderPage() {
 
           <Card className="p-5 min-[1100px]:sticky min-[1100px]:top-4">
             <h2 className="text-xl font-bold">Your order</h2>
-            <p className="mt-1 text-[34px] font-extrabold leading-tight tabular-nums text-[#084f4c] dark:text-red-300">{rs(total)}</p>
-            <p className="text-[15px] text-muted-foreground">{plural(lines.length, 'item')}</p>
+            <p className="mt-1 text-3xl font-extrabold leading-tight tabular-nums text-[#123a73] dark:text-red-300">{rs(total)}</p>
+            <p className="text-sm text-muted-foreground">{plural(lines.length, 'item')}</p>
             {groups.map((g) => (
-              <div key={g.supplier} className="mt-3 border-t border-border pt-3 text-[15px]">
+              <div key={g.supplier} className="mt-3 border-t border-border pt-3 text-sm">
                 <p className="flex justify-between gap-3 font-bold"><span>{g.supplier}</span><span className="whitespace-nowrap tabular-nums">{rs(g.amount)}</span></p>
                 {g.lines.map((l) => <p key={l.itemId}>{titleCase(l.name)}, {packs(l.packages, l.packageName, l.packageQty, l.baseUnit)}</p>)}
               </div>
             ))}
             {noPrice.length > 0 && (
-              <p className="mt-3 rounded-xl bg-[#f5e8c9] px-4 py-3 text-sm font-semibold text-[#4a2c00]">
+              <p className="mt-3 rounded-xl bg-[#fff6e0] px-4 py-3 text-sm font-semibold text-[#744500]">
                 No price is known for {noPrice.map((l) => titleCase(l.name)).join(', ')}, so the total is lower than the real cost.
               </p>
             )}

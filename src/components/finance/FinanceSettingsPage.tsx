@@ -124,7 +124,7 @@ function SettingsForm({ settings, canConfigure }: { settings: FinanceSettings; c
                to everyone — and a finance user changing it needs to know which
                branches will not move. */
             <div className="rounded-lg border bg-muted/40 p-3 text-sm">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-medium text-muted-foreground">
                 {overrides.length} branch{overrides.length === 1 ? '' : 'es'} on its own rate — not affected by the
                 figure above
               </p>
@@ -191,7 +191,7 @@ function SettingsForm({ settings, canConfigure }: { settings: FinanceSettings; c
                   onClick={() => setShareBasis(o.value)}
                   className={cn(
                     'rounded-lg border px-3 py-2 text-sm font-medium transition-colors disabled:opacity-50',
-                    shareBasis === o.value ? 'border-primary bg-primary/10 text-primary' : 'border-input hover:bg-accent',
+                    shareBasis === o.value ? 'border-primary bg-accent text-primary' : 'border-input hover:bg-accent',
                   )}
                 >
                   {o.label}
@@ -204,7 +204,7 @@ function SettingsForm({ settings, canConfigure }: { settings: FinanceSettings; c
               are most likely to get wrong, and 10,000 makes the effect obvious. */}
           {companyValid && (
             <div className="rounded-lg border bg-muted/40 p-3 text-sm">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-medium text-muted-foreground">
                 On a {shareBasis === 'gross' ? 'gross collection' : 'net figure'} of Rs. 10,000
               </p>
               <div className="mt-1.5 flex gap-6">

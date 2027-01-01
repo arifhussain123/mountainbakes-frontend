@@ -38,7 +38,7 @@ export function BranchReturnStockPanel({ date, isToday, hideTotal = false }: {
         </div>
         {!hideTotal && (
           <div className="rounded-lg border bg-card px-3 py-2 text-right">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">Return Stock</p>
+            <p className="text-xs text-muted-foreground">Return Stock</p>
             <p className="text-xl font-semibold tabular-nums">{total}</p>
           </div>
         )}
@@ -57,7 +57,7 @@ export function BranchReturnStockPanel({ date, isToday, hideTotal = false }: {
           {isToday ? 'No return stock on hand.' : `No return stock on ${formatDate(date)}.`}
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border">
+        <div className="overflow-x-auto rounded-lg border bg-card">
           <table className="w-full min-w-[560px] text-sm">
             <thead className="bg-muted text-left text-xs">
               <tr>

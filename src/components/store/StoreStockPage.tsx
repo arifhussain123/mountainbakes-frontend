@@ -148,7 +148,7 @@ export function StoreStockPage() {
       meta: { mobile: 'title' },
       cell: (c) => (
         <span className={cn('block', c.row.original.status !== 'active' && 'opacity-60')}>
-          <button type="button" onClick={() => setOpenId(c.row.original.id)} className="text-left text-[15px] font-bold hover:underline max-md:min-h-8">
+          <button type="button" onClick={() => setOpenId(c.row.original.id)} className="text-left text-sm font-bold hover:underline max-md:min-h-8">
             {titleCase(c.getValue())}
           </button>
           <span className="block text-sm text-muted-foreground max-md:hidden">{c.row.original.itemCode}</span>
@@ -162,7 +162,7 @@ export function StoreStockPage() {
         const p = planById.get(c.row.original.id);
         return (
           <span className="block md:w-32">
-            <b className="whitespace-nowrap text-[15px] tabular-nums">{qty(c.getValue(), c.row.original.baseUnit)}</b>
+            <b className="whitespace-nowrap text-sm tabular-nums">{qty(c.getValue(), c.row.original.baseUnit)}</b>
             {p && <Meter share={c.getValue() / (fullStock(p) || 1)} className="mt-1 max-md:hidden" />}
           </span>
         );
@@ -340,7 +340,7 @@ export function StoreStockPage() {
           />
           {!stockQ.isLoading && (
             <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl bg-muted/60 px-4 py-2.5 text-sm">
-              <span className="text-[12px] font-bold text-muted-foreground">{plural(rows.length, 'item')} · stock value at cost</span>
+              <span className="text-xs font-bold text-muted-foreground">{plural(rows.length, 'item')} · stock value at cost</span>
               <span className="font-extrabold tabular-nums">{rs(value)}</span>
             </div>
           )}
@@ -520,7 +520,7 @@ function AdjustDialog({ token, today, initialItemId, left, canOpening, onSaved, 
                     title={off ? `${reason} always adds stock` : undefined}
                     onClick={() => setDir(k)}
                     className={cn(
-                      'h-9 rounded-md text-[13px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40',
+                      'h-9 rounded-md text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40',
                       on ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
                     )}
                   >
@@ -557,7 +557,7 @@ function AdjustDialog({ token, today, initialItemId, left, canOpening, onSaved, 
             </Field>
 
             {warn && (
-              <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-[13px] text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+              <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
                 This leaves {qty(after, unit)}, less than the {qty(committed, unit)} already approved for Production. Store will need to undo an approval.
               </div>
             )}

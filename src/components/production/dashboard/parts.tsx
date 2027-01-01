@@ -12,13 +12,13 @@ export const TONE = {
   good: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
   warn: 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
   bad: 'bg-red-500/10 text-red-600 dark:text-red-400',
-  accent: 'bg-primary/10 text-primary',
+  accent: 'bg-accent text-primary',
   muted: 'bg-muted text-muted-foreground',
 } as const;
 
 export function Badge({ tone, children }: { tone: keyof typeof TONE; children: ReactNode }) {
   return (
-    <span className={cn('inline-block whitespace-nowrap rounded-full px-[9px] py-[3px] text-[11.5px] font-bold', TONE[tone])}>
+    <span className={cn('inline-block whitespace-nowrap rounded-full px-[9px] py-[3px] text-xs font-bold', TONE[tone])}>
       {children}
     </span>
   );
@@ -34,7 +34,7 @@ export function Delta({ delta, versus, invert }: { delta: DashboardDelta | null 
   const flat = delta.value === 0;
   return (
     <span
-      className={cn('whitespace-nowrap rounded-full px-[7px] py-0.5 text-[11px] font-bold tabular-nums', flat ? TONE.muted : (invert ? !up : up) ? TONE.good : TONE.bad)}
+      className={cn('whitespace-nowrap rounded-full px-[7px] py-0.5 text-xs font-bold tabular-nums', flat ? TONE.muted : (invert ? !up : up) ? TONE.good : TONE.bad)}
       title={`Against ${versus}`}
     >
       {up && !flat ? '+' : ''}{delta.value.toFixed(1)}{delta.unit === 'pts' ? ' pts' : '%'}
@@ -70,7 +70,7 @@ export function Kpi({
       {/* Wraps rather than truncates: on a phone the delta drops under the name
           instead of cutting "Fulfilment rate" down to "Fulfilm…". */}
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-        <p className={cn('flex min-w-0 items-center gap-1 font-semibold leading-tight text-muted-foreground', size === 'lg' ? 'text-[12.5px]' : 'text-[11.5px]')}>
+        <p className={cn('flex min-w-0 items-center gap-1 font-semibold leading-tight text-muted-foreground', size === 'lg' ? 'text-xs' : 'text-xs')}>
           <span>{name}</span>
           {definition && <Definition text={definition} />}
         </p>
@@ -79,11 +79,11 @@ export function Kpi({
       {loading
         ? <Skeleton className={size === 'lg' ? 'h-7 w-20' : 'h-6 w-16'} />
         : (
-          <p className={cn('truncate font-extrabold leading-none tabular-nums', size === 'lg' ? 'text-[28px] tracking-[-0.5px]' : 'text-[21px] tracking-[-0.3px]')} title={value}>
+          <p className={cn('truncate font-extrabold leading-none tabular-nums', size === 'lg' ? 'text-2xl tracking-[-0.5px]' : 'text-xl tracking-[-0.3px]')} title={value}>
             {value}
           </p>
         )}
-      {note && <p className="truncate text-[11.5px] text-muted-foreground">{note}</p>}
+      {note && <p className="truncate text-xs text-muted-foreground">{note}</p>}
     </div>
   );
 }
@@ -253,7 +253,7 @@ export function HeatGrid({
           <tr>
             <th className="w-[130px]" />
             {products.map((p) => (
-              <th key={p.productId ?? p.productName} scope="col" className="px-0.5 pb-1 text-center align-bottom text-[10.5px] font-bold leading-tight text-muted-foreground [text-wrap:balance]" title={p.productName}>
+              <th key={p.productId ?? p.productName} scope="col" className="px-0.5 pb-1 text-center align-bottom text-xs font-bold leading-tight text-muted-foreground [text-wrap:balance]" title={p.productName}>
                 {p.productName}
               </th>
             ))}
@@ -270,7 +270,7 @@ export function HeatGrid({
                 return (
                   <td
                     key={i}
-                    className={cn('h-8 rounded-md text-center text-[11.5px] font-bold tabular-nums', v === 0 && 'bg-muted/50 text-muted-foreground', t > 0.55 && 'text-white')}
+                    className={cn('h-8 rounded-md text-center text-xs font-bold tabular-nums', v === 0 && 'bg-muted/50 text-muted-foreground', t > 0.55 && 'text-white')}
                     style={v > 0 ? { backgroundColor: `color-mix(in oklab, ${color} ${Math.round(a * 100)}%, transparent)` } : undefined}
                   >
                     {v > 0 ? fmt(v) : '–'}

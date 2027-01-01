@@ -81,26 +81,26 @@ export function GeofenceStatusCard() {
 
       <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-xs sm:grid-cols-4">
         <div>
-          <dt className="uppercase tracking-wide text-muted-foreground">Distance</dt>
+          <dt className="text-muted-foreground">Distance</dt>
           <dd className={cn('mt-0.5 font-semibold tabular-nums', tone.text)}>
             {verdict?.distanceKm != null ? formatDistanceKm(verdict.distanceKm) : '—'}
           </dd>
         </div>
         <div>
-          <dt className="uppercase tracking-wide text-muted-foreground">Last verified</dt>
+          <dt className="text-muted-foreground">Last verified</dt>
           <dd className="mt-0.5 font-semibold tabular-nums">{formatTime(lastVerifiedAt)}</dd>
         </div>
         <div className="col-span-2 sm:col-span-1">
-          <dt className="flex items-center gap-1 uppercase tracking-wide text-muted-foreground">
+          <dt className="flex items-center gap-1 text-muted-foreground">
             <MapPin className="h-3 w-3" /> Your position
           </dt>
-          <dd className="mt-0.5 truncate font-mono text-[11px]">{coords(position)}</dd>
+          <dd className="mt-0.5 truncate font-mono text-xs">{coords(position)}</dd>
         </div>
         <div className="col-span-2 sm:col-span-1">
-          <dt className="flex items-center gap-1 uppercase tracking-wide text-muted-foreground">
+          <dt className="flex items-center gap-1 text-muted-foreground">
             <MapPin className="h-3 w-3" /> Branch
           </dt>
-          <dd className="mt-0.5 truncate font-mono text-[11px]">{coords(branchCentre)}</dd>
+          <dd className="mt-0.5 truncate font-mono text-xs">{coords(branchCentre)}</dd>
         </div>
       </dl>
     </div>

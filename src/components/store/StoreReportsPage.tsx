@@ -142,7 +142,7 @@ export function StoreReportsPage() {
         {CARDS.map((x) => (
           <Card key={x.type} className="p-4">
             <div className="flex items-center gap-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#f5e8c9] text-[#084744]"><x.icon aria-hidden className="size-5" /></span>
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#fff6e0] text-[#12284c]"><x.icon aria-hidden className="size-5" /></span>
               <div className="min-w-0"><b className="block text-base">{x.title}</b><span className="text-sm text-muted-foreground">{x.sub}</span></div>
             </div>
             <div className="mt-4 flex gap-2.5">
@@ -181,9 +181,9 @@ export function StoreReportsPage() {
       ) : (
         <>
           {totals.length > 0 && rows.length > 0 && (
-            <div className="flex flex-wrap gap-x-5 gap-y-1.5 rounded-2xl border border-border bg-card px-4 py-3 text-[13.5px] text-muted-foreground">
+            <div className="flex flex-wrap gap-x-5 gap-y-1.5 rounded-2xl border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
               {totals.map((t) => (
-                <span key={t.key}>{t.header} <b className="ml-1 text-[15px] tabular-nums text-foreground">{rs(t.sum)}</b></span>
+                <span key={t.key}>{t.header} <b className="ml-1 text-sm tabular-nums text-foreground">{rs(t.sum)}</b></span>
               ))}
             </div>
           )}
@@ -216,36 +216,36 @@ function Summary({ token, from, to, today }: { token: string; from: string; to: 
     return [...m].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
   }, [stock]);
   const top = [...(used ?? [])].sort((a, b) => b.value - a.value).slice(0, 5);
-  const bars = ['bg-[#0b5d5a]', 'bg-[#d8b26a]', 'bg-[#084744]'];
+  const bars = ['bg-chart-1', 'bg-chart-2', 'bg-chart-3'];
   return (
     <div className="grid items-start gap-5 min-[900px]:grid-cols-2">
       <Card className="p-5">
         <h2 className="text-xl font-bold">Stock value by category</h2>
-        <p className="text-[15px] text-muted-foreground">Now, total {rs(cats.reduce((a, [, v]) => a + v, 0))}</p>
+        <p className="text-sm text-muted-foreground">Now, total {rs(cats.reduce((a, [, v]) => a + v, 0))}</p>
         <ul className="mt-4 flex flex-col gap-3.5">
           {cats.map(([k, v], i) => (
-            <li key={k} className="grid grid-cols-[90px_minmax(0,1fr)_110px] items-center gap-3 text-[15px] font-bold">
+            <li key={k} className="grid grid-cols-[90px_minmax(0,1fr)_110px] items-center gap-3 text-sm font-bold">
               <span className="truncate">{k}</span>
-              <span aria-hidden className="h-4 overflow-hidden rounded-md bg-[#e4f1ef] dark:bg-white/10"><i className={cn('block h-full rounded-md', bars[i % 3])} style={{ width: `${(v / cats[0]![1]) * 100}%` }} /></span>
+              <span aria-hidden className="h-4 overflow-hidden rounded-md bg-[#eef3fa] dark:bg-white/10"><i className={cn('block h-full rounded-md', bars[i % 3])} style={{ width: `${(v / cats[0]![1]) * 100}%` }} /></span>
               <span className="text-right tabular-nums">{rs(v)}</span>
             </li>
           ))}
         </ul>
-        {stock && !cats.length && <p className="text-[15px] text-muted-foreground">Nothing is in store.</p>}
+        {stock && !cats.length && <p className="text-sm text-muted-foreground">Nothing is in store.</p>}
       </Card>
       <Card className="p-5">
         <h2 className="text-xl font-bold">Most used</h2>
-        <p className="text-[15px] text-muted-foreground">Value issued to Production in these dates</p>
+        <p className="text-sm text-muted-foreground">Value issued to Production in these dates</p>
         <ol className="mt-3 divide-y divide-border border-t border-border">
           {top.map((x, i) => (
-            <li key={x.id} className="flex items-center gap-3 py-2.5 text-[15px] font-bold">
-              <span className="flex size-7 items-center justify-center rounded-lg bg-[#f5e8c9] text-sm text-[#084744]">{i + 1}</span>
+            <li key={x.id} className="flex items-center gap-3 py-2.5 text-sm font-bold">
+              <span className="flex size-7 items-center justify-center rounded-lg bg-[#fff6e0] text-sm text-[#12284c]">{i + 1}</span>
               <span className="min-w-0 flex-1 truncate">{titleCase(x.name)}</span>
               <span className="tabular-nums">{rs(x.value)}</span>
             </li>
           ))}
         </ol>
-        {used && !top.length && <p className="pt-3 text-[15px] text-muted-foreground">Nothing was issued in these dates.</p>}
+        {used && !top.length && <p className="pt-3 text-sm text-muted-foreground">Nothing was issued in these dates.</p>}
       </Card>
     </div>
   );

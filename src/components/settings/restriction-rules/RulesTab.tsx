@@ -45,8 +45,8 @@ function Ladder({ steps, className }: { steps: { range: string; text: string; to
     <div className={cn('flex overflow-hidden rounded-md border', className)}>
       {steps.map((s) => (
         <div key={`${s.range}-${s.text}`} className={cn('flex min-w-[72px] flex-col gap-px px-3 py-1.5', LADDER_TONE[s.tone])}>
-          <span className="font-mono text-[11px]">{s.range}</span>
-          <span className="text-[11.5px] font-semibold">{s.text}</span>
+          <span className="font-mono text-xs">{s.range}</span>
+          <span className="text-xs font-semibold">{s.text}</span>
         </div>
       ))}
     </div>
@@ -54,7 +54,7 @@ function Ladder({ steps, className }: { steps: { range: string; text: string; to
 }
 
 function CodeTag({ code }: { code: string }) {
-  return <span className="self-start rounded bg-muted px-1.5 py-0.5 font-mono text-[10.5px] text-muted-foreground">{code}</span>;
+  return <span className="self-start rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">{code}</span>;
 }
 
 function EnabledSwitch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
@@ -70,7 +70,7 @@ function OptionSwitch({ checked, onChange, children }: { checked: boolean; onCha
   return (
     <label className="flex items-center gap-2.5">
       <Switch checked={checked} onCheckedChange={onChange} />
-      <span className="text-[12.5px] font-semibold">{children}</span>
+      <span className="text-xs font-semibold">{children}</span>
     </label>
   );
 }
@@ -145,7 +145,7 @@ function Section({
     <section className={cn('flex flex-col overflow-hidden rounded-xl border bg-card', className)}>
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
         <div className="flex flex-col gap-0.5">
-          <h2 className="text-[15px] font-bold">{title}</h2>
+          <h2 className="text-sm font-bold">{title}</h2>
           <span className="text-xs text-muted-foreground">Shown in: {shownIn}</span>
         </div>
         <span className={cn('text-xs font-medium', dirty ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground')}>{status}</span>
@@ -177,10 +177,10 @@ function WideRule({
       <div className="flex min-w-0 flex-col gap-3">
         <div className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[13.5px] font-bold">{name}</span>
+            <span className="text-sm font-bold">{name}</span>
             <CodeTag code={code} />
           </div>
-          <p className="text-[13px] leading-normal text-pretty text-muted-foreground">{description}</p>
+          <p className="text-sm leading-normal text-pretty text-muted-foreground">{description}</p>
         </div>
         {children}
       </div>
@@ -211,12 +211,12 @@ function CardRule({
     <div className="flex flex-1 flex-col gap-3 border-t px-5 py-[18px]">
       <div className="flex justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <span className="text-[13.5px] font-bold">{name}</span>
+          <span className="text-sm font-bold">{name}</span>
           <CodeTag code={code} />
         </div>
         <EnabledSwitch checked={enabled} onChange={onEnabled} label={name} />
       </div>
-      <p className="text-[13px] leading-normal text-pretty text-muted-foreground">{description}</p>
+      <p className="text-sm leading-normal text-pretty text-muted-foreground">{description}</p>
       <div className={cn('flex flex-col gap-3', !enabled && 'opacity-45')}>{children}</div>
       <div className="mt-auto">
         <Summary>{summary}</Summary>
@@ -344,7 +344,7 @@ export function RulesTab({ state }: { state: RestrictionRulesState }) {
               <span className="text-xs font-semibold">Closing time</span>
               <div className="flex h-8 items-center gap-2 rounded-md border border-dashed bg-muted/50 px-2.5">
                 <span className="font-semibold">{closes}</span>
-                <span className="text-[11.5px] text-muted-foreground">from Business Hours</span>
+                <span className="text-xs text-muted-foreground">from Business Hours</span>
               </div>
             </div>
             <NumberField label="Minimum sold percentage" unit="%" min={1} max={100} value={cs.minSoldPercent} onChange={(v) => patch('demand', 'lowSales', { minSoldPercent: v })} />
@@ -475,8 +475,8 @@ export function RulesTab({ state }: { state: RestrictionRulesState }) {
             summary={co.enabled ? (co.allowApproval ? 'Direct entry blocked · Admin approval required' : 'Direct entry always blocked') : OFF}
           >
             <div className="flex items-center justify-between gap-2.5 rounded-lg bg-muted/60 px-3 py-2.5">
-              <span className="text-[12.5px] font-semibold">Direct income entry</span>
-              <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11.5px] font-bold text-red-700 dark:bg-red-950/40 dark:text-red-300">Blocked</span>
+              <span className="text-xs font-semibold">Direct income entry</span>
+              <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-bold text-red-700 dark:bg-red-950/40 dark:text-red-300">Blocked</span>
             </div>
             <OptionSwitch checked={co.allowApproval} onChange={(v) => patch('company', 'shareIncome', { allowApproval: v })}>
               Allow via Admin approval
@@ -485,7 +485,7 @@ export function RulesTab({ state }: { state: RestrictionRulesState }) {
         </Section>
       </div>
 
-      <section className="grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-4 rounded-xl border bg-muted/40 px-5 py-4 text-[13px]">
+      <section className="grid grid-cols-[repeat(auto-fit,minmax(min(220px,100%),1fr))] gap-4 rounded-xl border bg-muted/40 px-5 py-4 text-sm">
         <div className="flex flex-col gap-1">
           <span className="font-bold">Server enforced</span>
           <span className="leading-normal text-muted-foreground">Every rule is re-evaluated by the API. Client-sent branch, user, date or approval values are ignored.</span>

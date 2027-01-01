@@ -35,7 +35,7 @@ export function SalePhoneTable({ order, currency, showAmount, onView }: SalePhon
       header={
         <>
           <div className="min-w-0">
-            <p className="text-[15px] leading-5 font-semibold [overflow-wrap:anywhere]">{customer}</p>
+            <p className="text-sm leading-5 font-semibold [overflow-wrap:anywhere]">{customer}</p>
             <p className={PHONE_SMALL}>
               {[order.orderNumber, order.createdAt && karachiTimeStr(new Date(order.createdAt)), order.customerPhone].filter(Boolean).join(' · ')}
             </p>
@@ -44,7 +44,7 @@ export function SalePhoneTable({ order, currency, showAmount, onView }: SalePhon
             type="button"
             onClick={onView}
             aria-label={`View sale ${order.orderNumber}`}
-            className="-my-1 flex min-h-11 shrink-0 items-center gap-1 rounded px-1.5 text-[13px] font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="-my-1 flex min-h-11 shrink-0 items-center gap-1 rounded px-1.5 text-sm font-semibold text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <Eye className="size-4" aria-hidden /> View
           </button>
@@ -64,7 +64,7 @@ export function SalePhoneTable({ order, currency, showAmount, onView }: SalePhon
           <td className={cn(PHONE_CELL, i > 0 && 'pt-0', i < last && 'pb-1.5')}>
             {item?.productName ?? '—'}
             {i === last && order.items.length > MAX_ITEMS && (
-              <button type="button" onClick={() => setOpen((v) => !v)} className="block min-h-9 text-left text-[12px] font-semibold text-primary">
+              <button type="button" onClick={() => setOpen((v) => !v)} className="block min-h-9 text-left text-xs font-semibold text-primary">
                 {open ? 'Show less' : `+${order.items.length - MAX_ITEMS} more`}
               </button>
             )}

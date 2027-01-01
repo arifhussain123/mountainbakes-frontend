@@ -71,10 +71,9 @@ export default function ChangePasswordPage() {
     <div className="min-h-dvh flex items-center justify-center bg-background px-4 py-10">
       <div className="w-full max-w-[420px]">
         <div className="bg-card rounded-2xl shadow-xl border border-border/60 overflow-hidden">
-          <div className="h-1 w-full bg-gradient-to-r from-primary via-primary/70 to-primary/30" />
           <div className="px-8 pt-8 pb-9">
             <div className="mb-6 flex flex-col items-center gap-2 text-center">
-              <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center">
+              <div className="h-12 w-12 rounded-2xl bg-accent flex items-center justify-center">
                 <ShieldAlert className="h-6 w-6 text-primary" />
               </div>
               <h2 className="text-xl font-bold tracking-tight">Set a new password</h2>

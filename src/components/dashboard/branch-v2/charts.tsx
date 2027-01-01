@@ -27,14 +27,14 @@ export function BarList({ rows, max: given, loading }: { rows: BarRow[]; max?: n
       {rows.map((r) => (
         <li key={r.key}>
           <div className="flex items-baseline justify-between gap-3">
-            <span className="min-w-0 truncate text-[13px] font-medium" title={r.label}>{r.label}</span>
-            <span className="shrink-0 text-[13px] font-semibold tabular-nums">{loading ? '…' : r.text}</span>
+            <span className="min-w-0 truncate text-sm font-medium" title={r.label}>{r.label}</span>
+            <span className="shrink-0 text-sm font-semibold tabular-nums">{loading ? '…' : r.text}</span>
           </div>
           <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
             <div
               className={cn(
                 'h-full rounded-full',
-                r.soft ? 'bg-linear-to-r from-[#e2c382] to-[#d8b26a]' : 'bg-linear-to-r from-[#0e6b66] to-[#4aa9a1]',
+                r.soft ? 'bg-linear-to-r from-[#ffc64d] to-[#f7b32b]' : 'bg-linear-to-r from-[#1f56a3] to-[#4a8bc9]',
               )}
               style={{ width: loading ? 0 : `${barPct(r.value, max)}%`, minWidth: !loading && r.value > 0 ? 6 : 0 }}
             />

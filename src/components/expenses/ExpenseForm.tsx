@@ -89,7 +89,7 @@ export function ExpenseForm({ onSuccess }: { onSuccess?: () => void }) {
               onClick={() => form.setValue('paymentMethod', m.value)}
               className={cn(
                 'rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
-                paymentMethod === m.value ? 'border-primary bg-primary/10 text-primary' : 'border-input hover:bg-accent',
+                paymentMethod === m.value ? 'border-primary bg-accent text-primary' : 'border-input hover:bg-accent',
               )}
             >
               {m.label}

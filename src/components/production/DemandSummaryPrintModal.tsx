@@ -163,7 +163,7 @@ export function DemandSummaryPrintModal({ open, onOpenChange, orders, stockByPro
                 key={f.value}
                 type="button"
                 size="sm"
-                variant={format === f.value ? 'default' : 'outline'}
+                variant={format === f.value ? 'secondary' : 'outline'}
                 onClick={() => setFormat(f.value)}
               >
                 {f.label}

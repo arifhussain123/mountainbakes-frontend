@@ -178,7 +178,7 @@ export function EventCalendar({
                     'flex min-h-16 flex-col items-start gap-0.5 rounded-md border border-transparent p-1 text-left transition-colors sm:min-h-24 sm:p-1.5',
                     'hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     outside && 'opacity-40',
-                    selected && 'border-primary bg-primary/5',
+                    selected && 'border-primary bg-accent',
                   )}
                 >
                   <span
@@ -207,7 +207,7 @@ export function EventCalendar({
                       <span
                         key={event.id}
                         className={cn(
-                          'truncate rounded px-1 py-0.5 text-[10px] leading-tight',
+                          'truncate rounded px-1 py-0.5 text-xs leading-tight',
                           // Dashed border marks an estimate, so a calculated
                           // Hijri date never reads as announced.
                           event.dateIsEstimated && 'border border-dashed',
@@ -223,7 +223,7 @@ export function EventCalendar({
                       </span>
                     ))}
                     {dayEvents.length > 2 && (
-                      <span className="px-1 text-[10px] text-muted-foreground">
+                      <span className="px-1 text-xs text-muted-foreground">
                         +{dayEvents.length - 2} more
                       </span>
                     )}

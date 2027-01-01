@@ -298,7 +298,7 @@ export function FinanceEntryForm({
               }}
               className={cn(
                 'rounded-lg border px-3 py-2 text-sm font-medium capitalize transition-colors disabled:opacity-50',
-                headType === t ? 'border-primary bg-primary/10 text-primary' : 'border-input hover:bg-accent',
+                headType === t ? 'border-primary bg-accent text-primary' : 'border-input hover:bg-accent',
               )}
             >
               {t}
@@ -364,7 +364,7 @@ export function FinanceEntryForm({
               onClick={() => form.setValue('account', a)}
               className={cn(
                 'rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
-                account === a ? 'border-primary bg-primary/10 text-primary' : 'border-input hover:bg-accent',
+                account === a ? 'border-primary bg-accent text-primary' : 'border-input hover:bg-accent',
               )}
             >
               {FINANCE_ACCOUNT_LABELS[a]}

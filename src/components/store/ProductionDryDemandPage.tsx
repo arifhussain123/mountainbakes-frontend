@@ -150,18 +150,18 @@ function NewDemandCard({ session }: { session: StoreSession }) {
   return (
     <section className="mb-card flex min-w-0 flex-col gap-3.5 rounded-2xl border border-border bg-card p-4">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-base font-bold max-md:text-[17px] max-md:font-semibold max-md:tracking-[-0.2px]">New Demand</span>
-        <span className="font-mono text-[12.5px] text-muted-foreground">ID on save</span>
+        <span className="text-base font-bold max-md:text-lg max-md:font-semibold max-md:tracking-[-0.2px]">New Demand</span>
+        <span className="font-mono text-xs text-muted-foreground">ID on save</span>
       </div>
 
       <div className="grid gap-2.5 [grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))]">
         <div className="rounded-lg bg-muted/60 px-2.5 py-2">
-          <div className="text-[11.5px] font-semibold text-muted-foreground">Business Date</div>
-          <div className="text-[13.5px] font-semibold tabular-nums">{fd(today)}</div>
+          <div className="text-xs font-semibold text-muted-foreground">Business Date</div>
+          <div className="text-sm font-semibold tabular-nums">{fd(today)}</div>
         </div>
         <div className="min-w-0 rounded-lg bg-muted/60 px-2.5 py-2">
-          <div className="text-[11.5px] font-semibold text-muted-foreground">Requested By</div>
-          <div className="truncate text-[13.5px] font-semibold">{userName || '—'}</div>
+          <div className="text-xs font-semibold text-muted-foreground">Requested By</div>
+          <div className="truncate text-sm font-semibold">{userName || '—'}</div>
         </div>
         <Field label="Required Delivery Date" required error={tried ? dateErr : null}>
           <input type="date" className={inputCls(tried && !!dateErr)} value={required} min={today || undefined} onChange={(e) => setRequired(e.target.value)} />
@@ -206,9 +206,9 @@ function NewDemandCard({ session }: { session: StoreSession }) {
                         placeholder="0"
                         value={x.l.qty}
                         onChange={(e) => setLine(x.l.key, { qty: e.target.value.replace(/[^\d.]/g, '') })}
-                        className="h-10 min-w-0 flex-1 bg-transparent px-2.5 text-[15px] font-semibold tabular-nums outline-none md:h-9"
+                        className="h-10 min-w-0 flex-1 bg-transparent px-2.5 text-sm font-semibold tabular-nums outline-none md:h-9"
                       />
-                      <span className="px-2.5 text-[13px] text-muted-foreground">{unit || '—'}</span>
+                      <span className="px-2.5 text-sm text-muted-foreground">{unit || '—'}</span>
                     </div>
                   </label>
                   <Button
@@ -229,7 +229,7 @@ function NewDemandCard({ session }: { session: StoreSession }) {
                   onChange={(e) => setLine(x.l.key, { remarks: e.target.value })}
                   placeholder="Line remarks (optional), e.g. for wedding cake order"
                   aria-label="Line remarks"
-                  className="h-9 w-full min-w-0 rounded-lg border border-border bg-card px-2.5 text-[13px]"
+                  className="h-9 w-full min-w-0 rounded-lg border border-border bg-card px-2.5 text-sm"
                 />
               </div>
             );
@@ -238,7 +238,7 @@ function NewDemandCard({ session }: { session: StoreSession }) {
             type="button"
             disabled={lines.length >= MAX_LINES}
             onClick={() => setLines((ls) => [...ls, newLine()])}
-            className="flex h-[38px] items-center gap-1 self-start rounded-lg border border-dashed border-primary/50 bg-card px-3.5 text-[13.5px] font-semibold text-primary transition-colors hover:bg-primary/5 disabled:opacity-50"
+            className="flex h-[38px] items-center gap-1 self-start rounded-lg border border-dashed border-primary/50 bg-card px-3.5 text-sm font-semibold text-primary transition-colors hover:bg-accent disabled:opacity-50"
           >
             <Plus className="h-4 w-4" /> Add item
           </button>
@@ -250,12 +250,12 @@ function NewDemandCard({ session }: { session: StoreSession }) {
       </Field>
 
       {formErr ? (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-[13px] font-semibold text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">{formErr}</div>
+        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-semibold text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">{formErr}</div>
       ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border pt-2.5">
-        <span className="text-[13.5px] text-muted-foreground">{plural(ready.length, 'item')} ready</span>
-        <Button size="lg" className="h-11 px-5 text-[14.5px] font-bold" disabled={createM.isPending} onClick={submit}>
+        <span className="text-sm text-muted-foreground">{plural(ready.length, 'item')} ready</span>
+        <Button size="lg" className="h-11 px-5 text-sm font-bold" disabled={createM.isPending} onClick={submit}>
           <Send className="mr-1.5 h-4 w-4" />{createM.isPending ? 'Sending…' : 'Send to Store'}
         </Button>
       </div>
@@ -284,7 +284,7 @@ function AwaitingCard({ token }: { token: string }) {
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="font-mono text-sm font-medium">{s.issueNo} <span className="text-muted-foreground">· {s.demandNo}</span></div>
-              <div className="text-[12.5px] text-muted-foreground">
+              <div className="text-xs text-muted-foreground">
                 {fd(s.issueDate)} · issued by {s.issuedByName ?? '—'} · handed to {s.receivedByName}
               </div>
             </div>
@@ -292,13 +292,13 @@ function AwaitingCard({ token }: { token: string }) {
           </div>
           <ul className="flex flex-col">
             {s.lines.map((l) => (
-              <li key={l.id} className="flex justify-between gap-3 border-t border-border/60 py-1 text-[13.5px]">
+              <li key={l.id} className="flex justify-between gap-3 border-t border-border/60 py-1 text-sm">
                 <span className="min-w-0 truncate font-semibold">{l.itemName}</span>
                 <span className="shrink-0 tabular-nums">{qty(l.issuedQty, l.unit)}</span>
               </li>
             ))}
           </ul>
-          {s.remarks ? <span className="text-[12.5px] text-muted-foreground">“{s.remarks}”</span> : null}
+          {s.remarks ? <span className="text-xs text-muted-foreground">“{s.remarks}”</span> : null}
         </div>
       ))}
       {confirming && <ConfirmReceiptDialog token={token} issue={confirming} onClose={() => setConfirming(null)} />}
@@ -348,12 +348,12 @@ function ConfirmReceiptDialog({ token, issue, onClose }: { token: string; issue:
           <DialogDescription>{issue.demandNo} · handed to {issue.receivedByName}. Change a quantity only if you received less.</DialogDescription>
         </DialogHeader>
         <div className="flex min-h-0 flex-1 flex-col gap-3 md:max-h-[60vh] md:overflow-y-auto">
-          <div className="overflow-hidden rounded-xl border border-border">
+          <div className="overflow-hidden rounded-xl border border-border bg-card">
             {rows.map(({ l, n, err }) => (
               <div key={l.id} className="flex flex-col gap-1 border-t border-border/60 px-3 py-2.5 first:border-t-0">
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="text-[13.5px] font-bold">{l.itemName}</div>
+                    <div className="text-sm font-bold">{l.itemName}</div>
                     <div className="text-xs text-muted-foreground">Issued {qty(l.issuedQty, l.unit)}</div>
                   </div>
                   <div className={cn('flex w-32 shrink-0 items-center overflow-hidden rounded-lg border bg-card', err && (tried || n > l.issuedQty) ? 'border-red-600' : 'border-border')}>
@@ -362,7 +362,7 @@ function ConfirmReceiptDialog({ token, issue, onClose }: { token: string; issue:
                       aria-label={`Received quantity for ${l.itemName}`}
                       value={got[l.id] ?? ''}
                       onChange={(e) => setGot((x) => ({ ...x, [l.id]: e.target.value.replace(/[^\d.]/g, '') }))}
-                      className="h-10 min-w-0 flex-1 bg-transparent px-2.5 text-right text-[15px] font-semibold tabular-nums outline-none md:h-9"
+                      className="h-10 min-w-0 flex-1 bg-transparent px-2.5 text-right text-sm font-semibold tabular-nums outline-none md:h-9"
                     />
                     <span className="pr-2.5 pl-1 text-xs text-muted-foreground">{l.unit}</span>
                   </div>
@@ -455,7 +455,7 @@ function DemandCard({ d, onCancel }: { d: StoreDemand; onCancel: () => void }) {
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="font-mono text-sm font-medium">{d.demandNo}</div>
-          <div className="text-[12.5px] text-muted-foreground">
+          <div className="text-xs text-muted-foreground">
             Raised {fd(d.demandDate)} · needed by {fd(d.requiredDate)}{d.productionCode ? ` · Production ID ${d.productionCode}` : ''}
           </div>
         </div>
@@ -471,11 +471,11 @@ function DemandCard({ d, onCancel }: { d: StoreDemand; onCancel: () => void }) {
           if (l.decisionNote) notes.push(`Store: ${l.decisionNote}`);
           if (l.remarks) notes.push(`Your note: ${l.remarks}`);
           return (
-            <li key={l.id} className="flex items-start justify-between gap-2.5 border-t border-border/60 py-1.5 text-[13.5px]">
+            <li key={l.id} className="flex items-start justify-between gap-2.5 border-t border-border/60 py-1.5 text-sm">
               <div className="min-w-0">
                 <b className="font-semibold">{l.itemName}</b> · <span className="tabular-nums">{qty(l.requestedQty, l.unit)}</span>
                 {notes.map((n) => (
-                  <div key={n} className={cn('text-[12.5px]', l.status === 'rejected' && n.startsWith('Store:') ? 'text-red-800 dark:text-red-400' : 'text-muted-foreground')}>{n}</div>
+                  <div key={n} className={cn('text-xs', l.status === 'rejected' && n.startsWith('Store:') ? 'text-red-800 dark:text-red-400' : 'text-muted-foreground')}>{n}</div>
                 ))}
               </div>
               <span className="shrink-0"><Pill tone={LINE_TONE[l.status] ?? 'muted'}>{LINE_LABEL[l.status] ?? l.status}</Pill></span>
@@ -483,9 +483,9 @@ function DemandCard({ d, onCancel }: { d: StoreDemand; onCancel: () => void }) {
           );
         })}
       </ul>
-      {d.remarks ? <span className="text-[12.5px] text-muted-foreground">{d.remarks}</span> : null}
+      {d.remarks ? <span className="text-xs text-muted-foreground">{d.remarks}</span> : null}
       {d.status === 'cancelled' && d.cancelledAt ? (
-        <span className="text-[12.5px] text-muted-foreground">Cancelled {fd(d.cancelledAt)}{d.cancelledByName ? ` by ${d.cancelledByName}` : ''}</span>
+        <span className="text-xs text-muted-foreground">Cancelled {fd(d.cancelledAt)}{d.cancelledByName ? ` by ${d.cancelledByName}` : ''}</span>
       ) : null}
       {canCancel ? (
         <Button variant="outline" size="sm" onClick={onCancel} className="self-start border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800 dark:border-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10">
@@ -508,7 +508,7 @@ function QueriesCard({ token }: { token: string }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <div className="text-base font-bold">Questions for the Store?</div>
-          <div className="text-[12.5px] text-muted-foreground">A wrong quantity, a missing item, a demand question — Admin answers here.</div>
+          <div className="text-xs text-muted-foreground">A wrong quantity, a missing item, a demand question — Admin answers here.</div>
         </div>
         <Button variant="outline" size="sm" onClick={() => setRaising(true)}><MessageSquare className="mr-1.5 h-3.5 w-3.5" />Raise a query</Button>
       </div>
@@ -522,8 +522,8 @@ function QueriesCard({ token }: { token: string }) {
             <li key={r.id} className="border-t border-border/60">
               <button type="button" onClick={() => setOpenId(r.id)} className="flex w-full items-start justify-between gap-2.5 py-2 text-left hover:bg-muted/40">
                 <div className="min-w-0">
-                  <div className="truncate text-[13.5px]"><span className="font-mono text-xs text-muted-foreground">{r.queryNo}</span> <span className="font-semibold">{r.subject}</span></div>
-                  {r.lastReply ? <div className="line-clamp-2 text-[12.5px] text-muted-foreground"><b className="font-semibold">Admin:</b> {r.lastReply}</div> : null}
+                  <div className="truncate text-sm"><span className="font-mono text-xs text-muted-foreground">{r.queryNo}</span> <span className="font-semibold">{r.subject}</span></div>
+                  {r.lastReply ? <div className="line-clamp-2 text-xs text-muted-foreground"><b className="font-semibold">Admin:</b> {r.lastReply}</div> : null}
                 </div>
                 <span className="shrink-0"><QueryStatusPill status={r.status} /></span>
               </button>

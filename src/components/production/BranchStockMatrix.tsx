@@ -82,14 +82,14 @@ export function BranchStockMatrix() {
         <table className="w-full text-sm">
           <thead>
             <tr data-table-head className="text-left">
-              <th className="sticky left-0 bg-muted/50 px-3 py-2 text-xs uppercase tracking-wide text-muted-foreground">
+              <th className="sticky left-0 bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
                 <button type="button" onClick={() => toggle('productName')} className={cn('inline-flex items-center gap-1 hover:text-foreground', isSorted('productName') && 'text-foreground')}>
                   Product
                   {sortIcon('productName')}
                 </button>
               </th>
               {branches.map((b) => (
-                <th key={b.branchId} className="px-3 py-2 text-center text-xs uppercase tracking-wide text-muted-foreground">
+                <th key={b.branchId} className="px-3 py-2 text-center text-xs text-muted-foreground">
                   <button type="button" onClick={() => toggle(`branch:${b.branchId}`)} className={cn('inline-flex items-center gap-1 hover:text-foreground', isSorted(`branch:${b.branchId}`) && 'text-foreground')}>
                     {short(b.branchName)}
                     {sortIcon(`branch:${b.branchId}`)}

@@ -59,7 +59,7 @@ function RowMoney({ value }: { value: number }) {
 
 /** Phones: smaller type and tighter cells, so every column shows without a sideways scroll. */
 const PHONE_TABLE =
-  'w-full text-sm max-md:text-xs max-md:[&_th]:text-[11px] max-md:[&_:is(th,td)]:px-0.5 max-md:[&_:is(th,td):first-child]:pl-2 max-md:[&_:is(th,td):last-child]:pr-2';
+  'w-full text-sm max-md:text-xs max-md:[&_th]:text-xs max-md:[&_:is(th,td)]:px-0.5 max-md:[&_:is(th,td):first-child]:pl-2 max-md:[&_:is(th,td):last-child]:pr-2';
 
 function digits(raw: string): string {
   return raw.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
@@ -311,7 +311,7 @@ export function BranchOrderDetail({
               )}
 
               <div>
-                <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Products</h4>
+                <h4 className="mb-2 text-xs font-semibold text-muted-foreground">Products</h4>
                 {/**
                   * Line items are the counting surface, so they are shown only
                   * while there is counting to do.
@@ -326,7 +326,7 @@ export function BranchOrderDetail({
                   * the reader and the one number they opened this for.
                   */}
                 {awaitingVerification ? (
-                <div className="overflow-x-auto rounded-lg border">
+                <div className="overflow-x-auto rounded-lg border bg-card">
                   <table className={PHONE_TABLE}>
                     <thead data-table-head className="text-left text-xs">
                       <tr>
@@ -371,7 +371,7 @@ export function BranchOrderDetail({
                                 badge is what tells the counter that this one was
                                 made to order rather than picked off the shelf. */}
                             {it.isSpecial && (
-                              <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-primary max-md:mt-0.5 max-md:ml-0 max-md:block max-md:w-fit">
+                              <span className="ml-2 rounded bg-accent px-1.5 py-0.5 text-xs font-semibold uppercase text-primary max-md:mt-0.5 max-md:ml-0 max-md:block max-md:w-fit">
                                 Special
                               </span>
                             )}
@@ -636,8 +636,8 @@ export function BranchOrderDetail({
 
               {shownPackingItems.length > 0 && (
                 <div>
-                  <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Packing Materials</h4>
-                  <div className="overflow-x-auto rounded-lg border">
+                  <h4 className="mb-2 text-xs font-semibold text-muted-foreground">Packing Materials</h4>
+                  <div className="overflow-x-auto rounded-lg border bg-card">
                     <table className={PHONE_TABLE}>
                       <thead data-table-head className="text-left text-xs">
                         <tr>
@@ -688,7 +688,7 @@ export function BranchOrderDetail({
                   at every status — it is the context for the quantities above. */}
               {(order.demandPhotos?.length ?? 0) > 0 && (
                 <div>
-                  <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <h4 className="mb-2 text-xs font-semibold text-muted-foreground">
                     Demand Photo
                   </h4>
                   <AttachmentGallery attachments={order.demandPhotos} title="Demand photo" />
@@ -708,7 +708,7 @@ export function BranchOrderDetail({
               ) : (
                 (order.verificationPhotos?.length ?? 0) > 0 && (
                   <div>
-                    <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    <h4 className="mb-2 text-xs font-semibold text-muted-foreground">
                       Delivery Photo
                     </h4>
                     <AttachmentGallery attachments={order.verificationPhotos} title="Delivery photo" />

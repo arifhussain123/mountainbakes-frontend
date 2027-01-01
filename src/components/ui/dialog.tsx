@@ -33,7 +33,7 @@ function DialogOverlay({
       className={cn(
         // 40% rather than 10%: behind a full-width bottom sheet a 10% scrim reads
         // as a rendering glitch rather than as depth.
-        "fixed inset-0 isolate z-50 bg-black/40 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-[#0b1b36]/50 duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className
       )}
       {...props}
@@ -80,7 +80,7 @@ function DialogContent({
         className={cn(
           // `overscroll-contain`: a drag past the end of the sheet stops here
           // instead of scrolling the page behind it (iOS chains it otherwise).
-          "fixed z-50 grid w-full gap-4 overflow-y-auto overscroll-contain bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none",
+          "fixed z-50 grid w-full gap-4 overflow-y-auto overscroll-contain bg-popover p-4 text-sm text-popover-foreground shadow-(--shadow-pop) md:p-6 duration-100 outline-none",
           // Phone form.
           //
           // `--kb` is the height of the on-screen keyboard (0 without one), kept
@@ -106,7 +106,7 @@ function DialogContent({
           // keyboard leaves — on a tablet the keyboard otherwise covered the
           // lower half of the modal, footer included. With no keyboard `--kb`
           // is unset and both expressions reduce to the plain 50% / 90dvh.
-          "md:top-[calc(var(--vv-top,0px)+(100dvh-var(--kb,0px))/2)] md:right-auto md:bottom-auto md:left-1/2 md:h-auto md:max-h-[min(90dvh,calc(100dvh-var(--kb,0px)-1rem))] md:max-w-lg md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-xl md:border-b-0 md:pb-4",
+          "md:top-[calc(var(--vv-top,0px)+(100dvh-var(--kb,0px))/2)] md:right-auto md:bottom-auto md:left-1/2 md:h-auto md:max-h-[min(90dvh,calc(100dvh-var(--kb,0px)-1rem))] md:max-w-lg md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl md:border-b-0 md:pb-6",
           // Slides up from the bottom on a phone, zooms in place on a desktop.
           "data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom-4 data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom-4",
           "md:data-open:slide-in-from-bottom-0 md:data-open:zoom-in-95 md:data-closed:slide-out-to-bottom-0 md:data-closed:zoom-out-95",
@@ -129,7 +129,7 @@ function DialogContent({
               <Button
                 variant="ghost"
                 // 40px on a phone: the 28px desktop size is under a fingertip.
-                className="absolute top-2 right-2 max-md:size-10"
+                className="absolute top-2 right-2 max-md:size-11 md:top-4 md:right-4"
                 size="icon-sm"
               />
             }
@@ -166,12 +166,12 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-4 flex flex-col-reverse gap-2 border-t bg-muted/50 p-4 sm:flex-row sm:justify-end",
+        "-mx-4 flex flex-col-reverse gap-3 border-t bg-popover p-4 sm:flex-row sm:justify-end md:-mx-6 md:px-6",
         // Cancels the popup's own bottom padding so the bar reaches the edge,
         // then re-adds it inside — otherwise the buttons sit under the iOS home
         // indicator on a sheet.
         "-mb-[calc(1rem+env(safe-area-inset-bottom))] pb-[calc(1rem+env(safe-area-inset-bottom))]",
-        "md:-mb-4 md:rounded-b-xl md:pb-4",
+        "md:-mb-6 md:rounded-b-2xl md:pb-4",
         className
       )}
       {...props}
@@ -191,7 +191,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        "font-heading text-base leading-none font-medium",
+        "pr-10 font-heading text-xl leading-7 font-bold",
         className
       )}
       {...props}

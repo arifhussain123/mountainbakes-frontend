@@ -73,7 +73,7 @@ export function LedgerSummaryCards({ date, branchId }: { date: string; branchId?
 // ---------------------------------------------------------------------------
 
 const TONES: Record<string, string> = {
-  primary: 'bg-primary/10 text-primary',
+  primary: 'bg-accent text-primary',
   emerald: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-400',
   amber: 'bg-amber-50 text-amber-600 dark:bg-amber-950 dark:text-amber-400',
   red: 'bg-red-50 text-red-600 dark:bg-red-950 dark:text-red-400',

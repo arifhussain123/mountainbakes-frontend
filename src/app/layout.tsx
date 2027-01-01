@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Urbanist } from 'next/font/google';
+import { Urbanist } from 'next/font/google';
 import { ThemeProvider } from '@/providers/ThemeProvider';
 import { QueryProvider } from '@/providers/QueryProvider';
 import { AuthProvider } from '@/providers/AuthProvider';
@@ -14,9 +14,7 @@ import { KeyboardInset } from '@/components/pwa/KeyboardInset';
 import { appleStartupImages } from '@/utils/pwa-splash';
 import './globals.css';
 
-const geist = Geist({ variable: '--font-sans', subsets: ['latin'] });
-// Red & Gold's face on every page: defines `--font-urbanist`, which globals.css
-// points `--font-sans` at. Geist stays as the fallback `--font-sans` class.
+// The one typeface of the app: globals.css points `--font-sans` at it.
 const urbanist = Urbanist({
   variable: '--font-urbanist',
   subsets: ['latin'],
@@ -61,8 +59,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#0b5d5a' },
-    { media: '(prefers-color-scheme: dark)', color: '#0f1e1c' },
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#0e1a30' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -71,7 +69,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geist.variable} ${urbanist.variable} h-full`} suppressHydrationWarning>
+    <html lang="en" className={`${urbanist.variable} h-full`} suppressHydrationWarning>
       <body className="min-h-full antialiased" suppressHydrationWarning>
         <ThemeProvider>
           <QueryProvider>

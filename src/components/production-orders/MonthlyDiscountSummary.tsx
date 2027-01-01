@@ -145,7 +145,7 @@ function BranchBox({
         aggregate && 'border-primary/40',
       )}
     >
-      <div className={cn('border-b px-3 py-2', highlight || aggregate ? 'bg-primary/10' : 'bg-muted/40')}>
+      <div className={cn('border-b px-3 py-2', highlight || aggregate ? 'bg-accent' : 'bg-muted/40')}>
         <p className="text-sm font-semibold leading-snug break-words">{name}</p>
       </div>
       <div className="flex flex-1 flex-col px-3 py-3">

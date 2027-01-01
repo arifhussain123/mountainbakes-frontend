@@ -395,7 +395,7 @@ export function ProductionOrdersPage() {
             <Button
               size="sm"
               variant="outline"
-              className="h-8 shrink-0 border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary dark:border-primary/40 dark:bg-primary/15 dark:hover:bg-primary/25"
+              className="h-8 shrink-0 border-primary/40 bg-accent text-primary hover:bg-selected hover:text-primary dark:border-primary/40 dark:bg-selected dark:hover:bg-selected"
               onClick={() => setPrintSummaryOpen(true)}
               disabled={demand.rows.length === 0 && demand.packingRows.length === 0}
             >
@@ -436,12 +436,12 @@ export function ProductionOrdersPage() {
                   none, leaving the page exactly as it was. */}
               {demand.specialRows.length > 0 && (
                 <div className="mb-6">
-                  <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
                     <Sparkles className="h-3.5 w-3.5" />
                     Special Order Items
                     {/* "to make" now means the ones NOT yet sent. Counting the whole
                         list would tell the floor to bake cakes already delivered. */}
-                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold normal-case text-primary">
+                    <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold normal-case text-primary">
                       {(() => {
                         const toMake = demand.specialRows.filter((r) => !r.awaitingVerification).length;
                         return toMake === demand.specialRows.length
@@ -454,7 +454,7 @@ export function ProductionOrdersPage() {
                   <ul className="divide-y rounded-lg border">
                     {demand.specialRows.map((r, i) => (
                       <li key={`${r.orderId}-${r.name}-${i}`} className="flex items-start gap-3 px-3 py-2.5 text-sm">
-                        <span className="mt-0.5 min-w-[2.5rem] shrink-0 rounded bg-primary/10 px-1.5 py-0.5 text-center font-bold tabular-nums text-primary">
+                        <span className="mt-0.5 min-w-[2.5rem] shrink-0 rounded bg-accent px-1.5 py-0.5 text-center font-bold tabular-nums text-primary">
                           {r.qty}
                         </span>
                         <div className="min-w-0 flex-1">
@@ -463,7 +463,7 @@ export function ProductionOrdersPage() {
                           {r.description && (
                             <p className="mt-0.5 text-xs text-muted-foreground">{r.description}</p>
                           )}
-                          <p className="mt-0.5 text-[11px] text-muted-foreground">
+                          <p className="mt-0.5 text-xs text-muted-foreground">
                             {r.branch} · {r.demandNumber}
                             {r.photoCount > 0 && ` · ${r.photoCount} photo${r.photoCount === 1 ? '' : 's'} — open the order to view`}
                           </p>
@@ -471,7 +471,7 @@ export function ProductionOrdersPage() {
                               belongs on the line itself — a pivot total cannot say
                               which of two Name cakes has gone out. */}
                           {r.awaitingVerification && (
-                            <span className="mt-1 inline-flex rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-medium text-blue-700 dark:bg-blue-950 dark:text-blue-400">
+                            <span className="mt-1 inline-flex rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-950 dark:text-blue-400">
                               Sent — awaiting verification
                             </span>
                           )}
@@ -484,27 +484,27 @@ export function ProductionOrdersPage() {
 
               {/* Labelled only when there is another section to tell it apart from. */}
               {(demand.packingRows.length > 0 || demand.specialRows.length > 0) && demand.rows.length > 0 && (
-                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Products</h3>
+                <h3 className="mb-2 text-xs font-semibold text-muted-foreground">Products</h3>
               )}
 
               {/* Desktop pivot table. Guarded on rows: a day whose only waiting
                   demand is a special item would otherwise render a table of
                   column headers with nothing under them. */}
               {demand.rows.length > 0 && (
-              <div className="hidden overflow-x-auto rounded-lg border md:block">
+              <div className="hidden overflow-x-auto rounded-lg border md:block bg-card">
                 <table className="w-full text-sm">
                   <thead>
                     <tr data-table-head className="text-left">
-                      <th className="px-3 py-2 text-xs uppercase tracking-wide text-muted-foreground">Product</th>
+                      <th className="px-3 py-2 text-xs text-muted-foreground">Product</th>
                       {/* Pool → demand → what is left, in the order the sum reads,
                           and ahead of the branch columns because it is the
                           production decision. The branch split answers "who is
                           this for"; these three answer "do we have it". */}
-                      <th className="px-3 py-2 text-center text-xs uppercase tracking-wide text-muted-foreground">Today&apos;s Stock</th>
-                      <th className="px-3 py-2 text-center text-xs uppercase tracking-wide text-muted-foreground">Total Demand</th>
-                      <th className="border-r px-3 py-2 text-center text-xs uppercase tracking-wide text-muted-foreground">Balance Stock</th>
+                      <th className="px-3 py-2 text-center text-xs text-muted-foreground">Today&apos;s Stock</th>
+                      <th className="px-3 py-2 text-center text-xs text-muted-foreground">Total Demand</th>
+                      <th className="border-r px-3 py-2 text-center text-xs text-muted-foreground">Balance Stock</th>
                       {demand.branches.map((b) => (
-                        <th key={b} className="px-3 py-2 text-center text-xs uppercase tracking-wide text-muted-foreground">{b}</th>
+                        <th key={b} className="px-3 py-2 text-center text-xs text-muted-foreground">{b}</th>
                       ))}
                     </tr>
                   </thead>
@@ -525,7 +525,7 @@ export function ProductionOrdersPage() {
                               of the number rather than stacked under it, which doubled
                               the height of every row carrying one. */}
                           {r.sent > 0 && (
-                            <span className="mr-2 text-[10px] font-normal text-muted-foreground">
+                            <span className="mr-2 text-xs font-normal text-muted-foreground">
                               {r.sent} sent
                             </span>
                           )}
@@ -572,7 +572,7 @@ export function ProductionOrdersPage() {
                         <span className="text-right font-bold tabular-nums text-primary">
                           {r.total}
                           {r.sent > 0 && (
-                            <span className="block text-[10px] font-normal text-muted-foreground">{r.sent} sent</span>
+                            <span className="block text-xs font-normal text-muted-foreground">{r.sent} sent</span>
                           )}
                         </span>
                       </div>
@@ -620,18 +620,18 @@ export function ProductionOrdersPage() {
                   subtract from. */}
               {demand.packingRows.length > 0 && (
                 <>
-                  <h3 className="mb-2 mt-6 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <h3 className="mb-2 mt-6 text-xs font-semibold text-muted-foreground">
                     Packing Materials
                   </h3>
 
-                  <div className="hidden overflow-x-auto rounded-lg border md:block">
+                  <div className="hidden overflow-x-auto rounded-lg border md:block bg-card">
                     <table className="w-full text-sm">
                       <thead>
                         <tr data-table-head className="text-left">
-                          <th className="px-3 py-2 text-xs uppercase tracking-wide text-muted-foreground">Packing Material</th>
-                          <th className="px-3 py-2 text-center text-xs uppercase tracking-wide text-muted-foreground">Total Demand</th>
+                          <th className="px-3 py-2 text-xs text-muted-foreground">Packing Material</th>
+                          <th className="px-3 py-2 text-center text-xs text-muted-foreground">Total Demand</th>
                           {demand.branches.map((b) => (
-                            <th key={b} className="px-3 py-2 text-center text-xs uppercase tracking-wide text-muted-foreground">{b}</th>
+                            <th key={b} className="px-3 py-2 text-center text-xs text-muted-foreground">{b}</th>
                           ))}
                         </tr>
                       </thead>
@@ -642,7 +642,7 @@ export function ProductionOrdersPage() {
                             {/* Same centring and inline treatment as the products table. */}
                             <td className="whitespace-nowrap px-3 py-2 text-center font-bold tabular-nums text-primary">
                               {r.sent > 0 && (
-                                <span className="mr-2 text-[10px] font-normal text-muted-foreground">
+                                <span className="mr-2 text-xs font-normal text-muted-foreground">
                                   {r.sent} sent
                                 </span>
                               )}
@@ -668,7 +668,7 @@ export function ProductionOrdersPage() {
                             <span className="text-right font-bold tabular-nums text-primary">
                               {r.total}
                               {r.sent > 0 && (
-                                <span className="block text-[10px] font-normal text-muted-foreground">{r.sent} sent</span>
+                                <span className="block text-xs font-normal text-muted-foreground">{r.sent} sent</span>
                               )}
                             </span>
                           </div>

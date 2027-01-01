@@ -198,7 +198,7 @@ function DepositCheckBody({
       </div>
 
       <div className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <p className="text-xs font-semibold text-muted-foreground">
           Deposits set against this day ({r.deposits.length})
         </p>
         {r.deposits.length === 0 ? (

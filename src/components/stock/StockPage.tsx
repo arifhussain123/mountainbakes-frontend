@@ -134,7 +134,7 @@ export function StockPage() {
       cell: (i) => <span className="font-mono text-xs text-muted-foreground">{i.getValue()}</span>,
       // Labels the totals row. Lives on the ID column rather than Product so it
       // sits at the far left where a total is looked for.
-      footer: () => <span className="text-xs font-semibold uppercase tracking-wide">Total</span>,
+      footer: () => <span className="text-xs font-semibold">Total</span>,
     }),
     // The remaining columns are the day's ledger for this product. As a card they
     // become a label:value grid, which reads like the receipt it describes.
@@ -150,7 +150,7 @@ export function StockPage() {
         <span className="font-medium">
           {i.getValue()}
           {!i.row.original.isActive && (
-            <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+            <span className="ml-2 rounded bg-muted px-1.5 py-0.5 text-xs font-semibold text-muted-foreground">
               Discontinued
             </span>
           )}

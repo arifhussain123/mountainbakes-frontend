@@ -131,7 +131,7 @@ export function SalesSection({
             <DropdownMenuTrigger
               disabled={!!exporting}
               aria-label="Export sales report"
-              className="grid size-9 place-items-center rounded-lg bg-white text-[#11211f] hover:bg-[#e4f1ef] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b5d5a] focus-visible:outline-none disabled:opacity-60 max-md:size-11"
+              className="grid size-9 place-items-center rounded-lg bg-white text-[#14213a] hover:bg-[#eef3fa] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1f56a3] focus-visible:outline-none disabled:opacity-60 max-md:size-11"
             >
               {exporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
             </DropdownMenuTrigger>

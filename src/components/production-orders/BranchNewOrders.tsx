@@ -278,7 +278,7 @@ export function BranchNewOrders() {
       header: 'Date',
       cell: (i) => <span className="text-sm">{i.getValue()}</span>,
       // Labels the totals row, at the far left where a total is looked for.
-      footer: () => <span className="text-xs font-semibold uppercase tracking-wide">Total</span>,
+      footer: () => <span className="text-xs font-semibold">Total</span>,
     }),
     col.accessor('time', { header: 'Time', cell: (i) => <span className="text-sm tabular-nums text-muted-foreground">{i.getValue()}</span> }),
     // The date the branch ASKED for, next to the date it asked ON. Blank on
@@ -611,7 +611,7 @@ export function BranchNewOrders() {
           </DialogHeader>
           {demandFor && (
             <div className="py-2 text-center">
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {isVerified(demandFor) ? 'Total verified' : 'Total demand'}
               </p>
               <p className="mt-1 text-4xl font-bold tabular-nums">

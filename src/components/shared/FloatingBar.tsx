@@ -29,7 +29,7 @@ export function FloatingBar({ label, onClear, clearLabel, children }: {
         {onClear && (
           <BarButton onClick={onClear} aria-label={clearLabel ?? 'Clear'}><X className="h-4 w-4" /></BarButton>
         )}
-        <span aria-live="polite" className="whitespace-nowrap px-2 text-[13px] font-semibold tabular-nums max-[430px]:px-1">{label}</span>
+        <span aria-live="polite" className="whitespace-nowrap px-2 text-sm font-semibold tabular-nums max-[430px]:px-1">{label}</span>
         {children}
       </div>
     </div>
@@ -41,7 +41,7 @@ export function BarButton({ main, className, ...props }: React.ComponentProps<'b
     <button
       type="button"
       className={cn(
-        'inline-flex h-9 items-center gap-1.5 rounded-xl px-3 max-[430px]:px-2 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11',
+        'inline-flex h-9 items-center gap-1.5 rounded-xl px-3 max-[430px]:px-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11',
         main ? 'bg-sidebar-primary text-sidebar-primary-foreground hover:brightness-105' : 'hover:bg-white/15',
         className,
       )}

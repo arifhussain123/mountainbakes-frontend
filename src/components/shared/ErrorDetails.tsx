@@ -34,18 +34,18 @@ export function ErrorDetails({ error, onRetry }: { error: Error & { digest?: str
   ].filter(Boolean).join('\n');
 
   const button: React.CSSProperties = {
-    padding: '10px 16px', borderRadius: 8, border: '1px solid #cfdcda', background: '#fff',
+    padding: '10px 16px', borderRadius: 8, border: '1px solid #767f92', background: '#fff',
     font: 'inherit', fontWeight: 600, cursor: 'pointer',
   };
 
   return (
-    <div style={{ maxWidth: 640, margin: '48px auto', padding: 24, fontFamily: 'system-ui, sans-serif', color: '#11211f' }}>
+    <div style={{ maxWidth: 640, margin: '48px auto', padding: 24, fontFamily: 'system-ui, sans-serif', color: '#14213a' }}>
       <h1 style={{ fontSize: 20, margin: '0 0 8px' }}>This page couldn&rsquo;t load</h1>
-      <p style={{ margin: '0 0 16px', color: '#556664' }}>
+      <p style={{ margin: '0 0 16px', color: '#4e5a70' }}>
         Reload to try again. If it keeps happening, open the details below and send a screenshot of them.
       </p>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button type="button" style={{ ...button, background: '#0b5d5a', borderColor: '#0b5d5a', color: '#fff' }} onClick={() => window.location.reload()}>
+        <button type="button" style={{ ...button, background: '#1f56a3', borderColor: '#1f56a3', color: '#fff' }} onClick={() => window.location.reload()}>
           Reload
         </button>
         {onRetry && (
@@ -60,7 +60,7 @@ export function ErrorDetails({ error, onRetry }: { error: Error & { digest?: str
       {open && (
         <pre
           style={{
-            marginTop: 16, padding: 12, borderRadius: 8, background: '#f7fafa', border: '1px solid #e1e9e8',
+            marginTop: 16, padding: 12, borderRadius: 8, background: '#f5f0e6', border: '1px solid #e5ded0',
             fontSize: 12, lineHeight: 1.5, whiteSpace: 'pre-wrap', wordBreak: 'break-word', overflowX: 'auto',
           }}
         >

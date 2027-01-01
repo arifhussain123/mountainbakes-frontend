@@ -123,7 +123,7 @@ export function StorePricesPage() {
         meta: { mobile: 'title' },
         cell: (c) => fade(c.row.original, (
           <button type="button" onClick={() => setChosen(c.row.original.itemId)} className="text-left">
-            <b className="block text-[15px] hover:underline">{titleCase(c.getValue())}</b>
+            <b className="block text-sm hover:underline">{titleCase(c.getValue())}</b>
             <span className="text-sm text-muted-foreground">{c.row.original.itemNo}, {c.row.original.priceNo}</span>
           </button>
         )),
@@ -137,7 +137,7 @@ export function StorePricesPage() {
       col.accessor('price', {
         header: 'Price now',
         meta: { align: 'right', mobile: 'figure' },
-        cell: (c) => fade(c.row.original, <span className="whitespace-nowrap tabular-nums"><b className="block text-[15px]">{rs(c.getValue())}</b><span className="text-sm text-muted-foreground">{rate(c.row.original.price / (c.row.original.packageQty || 1), c.row.original.baseUnit)}</span></span>),
+        cell: (c) => fade(c.row.original, <span className="whitespace-nowrap tabular-nums"><b className="block text-sm">{rs(c.getValue())}</b><span className="text-sm text-muted-foreground">{rate(c.row.original.price / (c.row.original.packageQty || 1), c.row.original.baseUnit)}</span></span>),
       }),
       col.accessor((p) => priceBefore(history, p)?.price ?? 0, {
         id: 'before',
@@ -188,7 +188,7 @@ export function StorePricesPage() {
       }
     >
       {!canEdit && (
-        <div className="rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-[13.5px] text-blue-900 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-200">
+        <div className="rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-sm text-blue-900 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-200">
           View only. Finance and Admin set prices.
         </div>
       )}
@@ -200,13 +200,13 @@ export function StorePricesPage() {
           onChange={setShow}
           options={[{ value: 'current', label: 'Current & scheduled' }, { value: 'all', label: 'Full history' }]}
         />
-        <span className="ml-auto text-[13px] text-muted-foreground">{listQ.isLoading ? 'Loading…' : `${rows.length} price${rows.length === 1 ? '' : 's'}`}</span>
+        <span className="ml-auto text-sm text-muted-foreground">{listQ.isLoading ? 'Loading…' : `${rows.length} price${rows.length === 1 ? '' : 's'}`}</span>
       </div>
 
       {listQ.isError ? (
         <ErrorBlock error={listQ.error} onRetry={() => void listQ.refetch()} />
       ) : (
-        <div className="grid items-start gap-5 min-[1280px]:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 min-[1280px]:grid-cols-[minmax(0,1fr)_300px]">
         <DataTable
           columns={columns}
           data={rows}
@@ -228,7 +228,7 @@ export function StorePricesPage() {
       )}
 
       {!currentQ.isLoading && !itemsQ.isLoading && missing.length > 0 && (
-        <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[13.5px] text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+        <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>No price set, so the price is typed when stock arrives: {missing.join(', ')}</span>
         </div>
@@ -236,7 +236,7 @@ export function StorePricesPage() {
 
       {canEdit && (reqQ.data?.length ?? 0) > 0 && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 dark:border-amber-500/30 dark:bg-amber-500/10">
-          <div className="mb-2 flex items-center gap-1.5 text-[13.5px] font-semibold text-amber-900 dark:text-amber-200">
+          <div className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-amber-900 dark:text-amber-200">
             <Tags className="h-4 w-4" />
             Price requests from the Store ({reqQ.data!.length})
           </div>
@@ -309,13 +309,13 @@ function PriceHistory({ prices, of }: { prices: StorePrice[]; of: StorePrice | n
   return (
     <Card className="p-5">
       <h2 className="text-xl font-bold">{titleCase(of.itemName)} price</h2>
-      <p className="text-[15px] text-muted-foreground">Rupees for {pkgLabel(of, of.baseUnit)}</p>
+      <p className="text-sm text-muted-foreground">Rupees for {pkgLabel(of, of.baseUnit)}</p>
       <ul className="mt-5 flex justify-around gap-1">
         {list.map((p) => (
           <li key={p.id} className="flex min-w-0 flex-col items-center gap-1.5 text-center text-sm">
             <span className="flex h-32 flex-col items-center justify-end gap-1">
               <b className="text-xs tabular-nums">{num(p.price)}</b>
-              <i aria-hidden className={cn('w-7 rounded-t-md', p === list[list.length - 1] ? 'bg-[#0b5d5a]' : 'bg-[#b9cbc9]')} style={{ height: `${(p.price / max) * 100}px` }} />
+              <i aria-hidden className={cn('w-7 rounded-t-md', p === list[list.length - 1] ? 'bg-[#1f56a3]' : 'bg-[#b9c6da]')} style={{ height: `${(p.price / max) * 100}px` }} />
             </span>
             <span className="text-xs text-muted-foreground">{fd(p.effectiveFrom).replace(/ (\d{4})$/, '')}</span>
           </li>
@@ -433,7 +433,7 @@ function PriceFormDialog({ token, today, initial, items, current, onClose }: {
                 onChange={(x) => set('pkgQty')(x.target.value.replace(/[^\d.]/g, ''))} placeholder="e.g. 50" />
             </Field>
             <div className="flex min-w-0 flex-col gap-1">
-              <span className="text-[12.5px] font-semibold text-foreground">Package Unit</span>
+              <span className="text-xs font-semibold text-foreground">Package Unit</span>
               <div className="flex h-10 items-center rounded-lg bg-muted px-3 text-sm text-muted-foreground md:h-9">{unit || '—'}</div>
             </div>
             <Field label="Purchase Price (Rs.)" required error={e('price')}>
@@ -445,7 +445,7 @@ function PriceFormDialog({ token, today, initial, items, current, onClose }: {
                 onChange={(x) => set('effective')(x.target.value)} />
             </Field>
           </div>
-          <div className="rounded-lg bg-muted px-3 py-2.5 text-[13px] leading-relaxed text-muted-foreground">{compare}</div>
+          <div className="rounded-lg bg-muted px-3 py-2.5 text-sm leading-relaxed text-muted-foreground">{compare}</div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={addM.isPending}>Cancel</Button>

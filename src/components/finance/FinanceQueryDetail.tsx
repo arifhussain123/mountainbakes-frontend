@@ -145,11 +145,11 @@ function AuditHistory({ entries }: { entries: FinanceTicketAuditEntry[] }) {
               aria-hidden
             />
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <Badge variant="secondary" className={cn('text-[10px]', AUDIT_ACTION_STYLES[e.action] ?? '')}>
+              <Badge variant="secondary" className={cn('text-xs', AUDIT_ACTION_STYLES[e.action] ?? '')}>
                 {e.summary}
               </Badge>
               {e.source === 'record' && (
-                <Badge variant="outline" className="text-[10px] uppercase tracking-wide">
+                <Badge variant="outline" className="text-xs">
                   Record
                 </Badge>
               )}
@@ -221,11 +221,11 @@ export function HistoryDialog({ ticket, onClose }: { ticket: FinanceTicket; onCl
                     <Badge variant="secondary" className="font-mono">
                       v{v.version}
                     </Badge>
-                    <Badge variant="secondary" className={cn('text-[10px]', AUDIT_ACTION_STYLES[v.action] ?? '')}>
+                    <Badge variant="secondary" className={cn('text-xs', AUDIT_ACTION_STYLES[v.action] ?? '')}>
                       {FINANCE_TICKET_VERSION_ACTION_LABELS[v.action] ?? v.action}
                     </Badge>
                     {v.version === ticket.version && (
-                      <Badge variant="outline" className="text-[10px] uppercase tracking-wide">
+                      <Badge variant="outline" className="text-xs">
                         Current
                       </Badge>
                     )}
@@ -324,7 +324,7 @@ function Conversation({ ticket, onPosted }: { ticket: FinanceTicket; onPosted: (
           {messages.map((m: FinanceTicketMessage) => (
             <li
               key={m.id}
-              className={m.authorSide === 'admin' ? 'rounded-lg border border-primary/30 bg-primary/5 p-3' : 'rounded-lg border p-3'}
+              className={m.authorSide === 'admin' ? 'rounded-lg border border-primary/30 bg-accent p-3' : 'rounded-lg border p-3'}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-medium">
@@ -914,8 +914,8 @@ function CorrectRecordDialog({
 
 function RecordSide({ title, tone, children }: { title: string; tone: 'muted' | 'changed'; children: React.ReactNode }) {
   return (
-    <div className={cn('min-w-0 rounded-lg border p-3', tone === 'muted' ? 'bg-muted/40' : 'border-primary/40 bg-primary/5')}>
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</p>
+    <div className={cn('min-w-0 rounded-lg border p-3', tone === 'muted' ? 'bg-muted/40' : 'border-primary/40 bg-accent')}>
+      <p className="mb-2 text-xs font-semibold text-muted-foreground">{title}</p>
       <dl className="space-y-1.5">{children}</dl>
     </div>
   );
@@ -1634,7 +1634,7 @@ export function QuickFeedDialog({
           <DialogTitle className="flex flex-wrap items-center gap-2">
             {title} <span className="font-mono">{ticket.queryNo}</span>
             <QueryStatusBadge status={ticket.status} />
-            <Badge variant="outline" className="font-mono text-[10px]">v{ticket.version}</Badge>
+            <Badge variant="outline" className="font-mono text-xs">v{ticket.version}</Badge>
           </DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
@@ -1832,7 +1832,7 @@ function QueryDetailBody({
           <span className="font-mono">{ticket.queryNo}</span>
           {queryDeleted ? <Badge variant="destructive">Deleted</Badge> : <QueryStatusBadge status={ticket.status} />}
           <QueryPriorityBadge priority={ticket.priority} />
-          <Badge variant="outline" className="font-mono text-[10px]">
+          <Badge variant="outline" className="font-mono text-xs">
             v{ticket.version}
           </Badge>
         </DialogTitle>

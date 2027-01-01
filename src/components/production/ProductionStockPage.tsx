@@ -69,7 +69,7 @@ function StatusChip({ status }: { status: ProductionStockStatus | undefined }) {
 function StatCard({ label, value, tone }: { label: string; value: number; tone?: 'good' | 'bad' | 'muted' }) {
   return (
     <div className="rounded-lg border bg-card p-3">
-      <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-xs text-muted-foreground">{label}</p>
       <p className={cn(
         'mt-1 text-xl font-semibold tabular-nums',
         tone === 'good' && 'text-emerald-600 dark:text-emerald-400',

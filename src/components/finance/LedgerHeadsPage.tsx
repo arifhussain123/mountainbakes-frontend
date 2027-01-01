@@ -151,7 +151,7 @@ function HeadGroups({
     <div className="space-y-5">
       {Array.from(groups.entries()).map(([group, items]) => (
         <div key={group}>
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{group}</h3>
+          <h3 className="mb-2 text-xs font-semibold text-muted-foreground">{group}</h3>
           <div className="divide-y overflow-hidden rounded-lg border bg-card">
             {/* The API already orders heads by type, sort_order, name. */}
             {items.map((head) => (

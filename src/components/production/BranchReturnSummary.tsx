@@ -87,7 +87,7 @@ export function BranchReturnSummary({ onViewItems }: { onViewItems: (branchId: s
         </Button>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="overflow-x-auto rounded-lg border bg-card">
         <table className="w-full min-w-[640px] text-sm">
           <thead className="bg-muted text-left text-xs">
             <tr>

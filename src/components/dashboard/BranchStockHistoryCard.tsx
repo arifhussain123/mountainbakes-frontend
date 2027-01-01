@@ -88,7 +88,7 @@ export function BranchStockHistoryCard({
   const Figure = ({ q, a, tone }: { q: number; a: number; tone?: string }) => (
     <div className="leading-tight">
       <span className={cn('block font-medium tabular-nums', tone)}>{qty(q)}</span>
-      <span className="block text-[11px] text-muted-foreground tabular-nums">{money(a)}</span>
+      <span className="block text-xs text-muted-foreground tabular-nums">{money(a)}</span>
     </div>
   );
 
@@ -163,7 +163,7 @@ export function BranchStockHistoryCard({
                 </div>
               </div>
               {otherQty(r) !== 0 && (
-                <p className="mt-2 text-[11px] text-muted-foreground">
+                <p className="mt-2 text-xs text-muted-foreground">
                   Returns / adjustments: <span className="tabular-nums">{otherQty(r) > 0 ? '+' : ''}{qty(otherQty(r))}</span>
                   {' · '}
                   <span className="tabular-nums">{money(otherAmount(r))}</span>
@@ -177,14 +177,14 @@ export function BranchStockHistoryCard({
           <table className="w-full text-sm">
             <thead data-table-head>
               <tr>
-                <th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Date</th>
-                <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">Previous Stock</th>
-                <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">New Stock</th>
-                <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">Sold</th>
+                <th className="px-4 py-2.5 text-left text-xs font-semibold text-muted-foreground">Date</th>
+                <th className="px-4 py-2.5 text-right text-xs font-semibold text-muted-foreground">Previous Stock</th>
+                <th className="px-4 py-2.5 text-right text-xs font-semibold text-muted-foreground">New Stock</th>
+                <th className="px-4 py-2.5 text-right text-xs font-semibold text-muted-foreground">Sold</th>
                 {/* Present so the row reconciles; reads as a dash on the many days
                     with neither a return nor a correction. */}
-                <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">Ret / Adj</th>
-                <th className="px-4 py-2.5 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">Remaining Stock</th>
+                <th className="px-4 py-2.5 text-right text-xs font-semibold text-muted-foreground">Ret / Adj</th>
+                <th className="px-4 py-2.5 text-right text-xs font-semibold text-muted-foreground">Remaining Stock</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">

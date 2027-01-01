@@ -81,21 +81,21 @@ function DetailBody({ token, item, today, canReceive, actions }: Props) {
   if (!q.data) return <div className="grid gap-3"><Skeleton className="h-24 w-full" /><Skeleton className="h-48 w-full" /></div>;
 
   const { days, sum: s, adjustedQty, adjustedAmount } = usageByDay(q.data.rows);
-  const th = 'px-2 py-2.5 text-[13px] font-semibold text-muted-foreground';
+  const th = 'px-2 py-2.5 text-sm font-semibold text-muted-foreground';
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
         <Box label="Total" q={qty(s.totalQty, u)} amount={rs(s.totalAmount)} className="bg-muted" />
         <Box label="Usage" q={qty(s.usageQty, u)} amount={rs(s.usageAmount)}
-          className="bg-[#fff4d9] text-[#744e00] dark:bg-amber-500/15 dark:text-amber-200" />
+          className="bg-[#fff6e0] text-[#8a5200] dark:bg-amber-500/15 dark:text-amber-200" />
         <Box label="Balance" q={qty(s.balanceQty, u)} amount={rs(s.balanceAmount)}
-          className="bg-[#e4f3ea] text-[#1c7449] max-sm:order-first max-sm:col-span-2 dark:bg-emerald-500/15 dark:text-emerald-200" />
+          className="bg-[#edf7f0] text-[#1b6e3c] max-sm:order-first max-sm:col-span-2 dark:bg-emerald-500/15 dark:text-emerald-200" />
       </div>
       {adjustedQty !== 0 || adjustedAmount !== 0 ? (
         <p className="text-sm text-muted-foreground">Total includes stock adjustments of {qty(adjustedQty, u)} ({rs(adjustedAmount)}).</p>
       ) : null}
       <div className="max-h-[46vh] overflow-auto">
-        <table className="w-full border-collapse text-[15px]">
+        <table className="w-full border-collapse text-sm">
           <thead className="sticky top-0">
             <tr>
               <th className={cn(th, 'text-left')}>Date</th>
@@ -134,7 +134,7 @@ function Cell({ q, amount }: { q: string; amount: string }) {
   return (
     <td className="whitespace-nowrap px-2 py-2.5 text-right tabular-nums">
       <b className="block leading-tight">{q}</b>
-      <span className="text-[13px] text-muted-foreground">{amount}</span>
+      <span className="text-sm text-muted-foreground">{amount}</span>
     </td>
   );
 }
@@ -143,8 +143,8 @@ function Box({ label, q, amount, className }: { label: string; q: string; amount
   return (
     <div className={cn('min-w-0 rounded-[14px] px-4 py-3', className)}>
       <div className="text-sm font-semibold">{label}</div>
-      <div className="text-[22px] font-extrabold leading-tight tabular-nums">{q}</div>
-      <div className="text-[15px] font-semibold tabular-nums">{amount}</div>
+      <div className="text-2xl font-extrabold leading-tight tabular-nums">{q}</div>
+      <div className="text-sm font-semibold tabular-nums">{amount}</div>
     </div>
   );
 }

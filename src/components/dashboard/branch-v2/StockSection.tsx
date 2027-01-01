@@ -203,7 +203,7 @@ function StockLedger({
         <span role="columnheader" className="text-right">Amount</span>
       </div>
       {lines.map((l) => (
-        <div key={l.key} role="row" className={cn(LEDGER_GRID, 'border-b border-border/60 py-2 text-[13px]')}>
+        <div key={l.key} role="row" className={cn(LEDGER_GRID, 'border-b border-border/60 py-2 text-sm')}>
           <div role="cell" className="min-w-0">
             <div className={l.bold ? 'font-semibold' : 'font-medium'}>{l.label}</div>
             <div className="text-xs text-muted-foreground">{fullDate(l.date)}</div>
@@ -258,7 +258,7 @@ function StockFlow({ row }: { row: BranchStockHistoryRow }) {
           <span
             className={cn(
               'rounded-md px-2 py-0.5 text-xs font-semibold tabular-nums',
-              b.marked && 'bg-[#11211f] text-white dark:bg-[#e3efed] dark:text-[#11211f]',
+              b.marked && 'bg-[#14213a] text-white dark:bg-[#eef3fb] dark:text-[#14213a]',
             )}
           >
             {qty(b.qty)}
@@ -267,7 +267,7 @@ function StockFlow({ row }: { row: BranchStockHistoryRow }) {
             <div
               className={cn(
                 'absolute inset-x-0 bottom-0 rounded-t-md',
-                b.marked ? TEAL_FILL : 'bg-linear-to-b from-[#b9deda] to-[#a0d0ca] dark:from-[#3a7f79] dark:to-[#2b625e]',
+                b.marked ? TEAL_FILL : 'bg-linear-to-b from-[#d3e1f4] to-[#b9cdea] dark:from-[#3f6fb5] dark:to-[#29508a]',
               )}
               style={{ height: `${barPct(b.qty, max)}%`, minHeight: b.qty > 0 ? 3 : 0 }}
             />
@@ -331,7 +331,7 @@ function StockHistory({ rows, money }: { rows: BranchStockHistoryRow[]; money: (
             >
               {/* "Thu 08 Oct" — stacked as weekday over date on a phone, where
                   the column is too narrow for it on one line. */}
-              <span role="cell" className="text-[13px] font-medium max-md:text-xs max-md:leading-tight">
+              <span role="cell" className="text-sm font-medium max-md:text-xs max-md:leading-tight">
                 {weekday(r.date)}
                 <span className="max-md:block max-md:font-medium max-md:text-muted-foreground"> {shortDate(r.date)}</span>
               </span>
@@ -368,8 +368,8 @@ function StockHistory({ rows, money }: { rows: BranchStockHistoryRow[]; money: (
 function Figure({ q, a, short, tone }: { q: string; a: string; short?: string; tone?: string }) {
   return (
     <div role="cell" className="min-w-0 text-right">
-      <div className={cn('text-[13px] font-semibold tabular-nums', tone)}>{q}</div>
-      <div className="text-[11px] text-muted-foreground tabular-nums" aria-label={a || undefined}>
+      <div className={cn('text-sm font-semibold tabular-nums', tone)}>{q}</div>
+      <div className="text-xs text-muted-foreground tabular-nums" aria-label={a || undefined}>
         <span className="md:hidden">{short ?? a}</span>
         <span className="max-md:hidden">{a}</span>
       </div>

@@ -83,7 +83,7 @@ export function PageBanner({
   const [loaded, setLoaded] = useState(false);
 
   return (
-    <section className={cn('@container relative overflow-hidden rounded-2xl border bg-accent', className)}>
+    <section className={cn('page-banner @container relative overflow-hidden rounded-2xl border bg-accent', className)}>
       {/* The photo only decorates: without it the banner is a plain pale card. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

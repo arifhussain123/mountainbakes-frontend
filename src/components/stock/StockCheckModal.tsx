@@ -198,7 +198,7 @@ export function StockCheckModal({
           {/* Column headers, desktop only — on mobile each row labels itself. */}
           <div
             className={cn(
-              'hidden px-1 text-xs font-medium uppercase tracking-wide text-muted-foreground sm:flex sm:items-center sm:gap-3',
+              'hidden px-1 text-xs font-medium text-muted-foreground sm:flex sm:items-center sm:gap-3',
               visible.length === 0 && 'sm:hidden',
             )}
           >
@@ -239,7 +239,7 @@ export function StockCheckModal({
 
                   {/* Balance reads as inline text on mobile and as the bordered box
                       on desktop, where it has a column header to line up under. */}
-                  <span className="shrink-0 text-[11px] text-muted-foreground sm:hidden">
+                  <span className="shrink-0 text-xs text-muted-foreground sm:hidden">
                     Bal{' '}
                     <span
                       className={cn(
@@ -392,7 +392,7 @@ function DiffList({
 
   return (
     <div className="space-y-1.5">
-      <p className={cn('flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide', toneText)}>
+      <p className={cn('flex items-center gap-1.5 text-xs font-semibold', toneText)}>
         <Icon className="h-3.5 w-3.5" /> {title}
       </p>
       <ul className="space-y-1">

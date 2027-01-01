@@ -80,7 +80,7 @@ const TONES = {
   ledger: 'bg-fin-ledger/15 text-fin-ledger',
   returns: 'bg-fin-return/12 text-fin-return',
   discount: 'bg-fin-discount/12 text-fin-discount',
-  accent: 'bg-primary/10 text-primary',
+  accent: 'bg-accent text-primary',
   neutral: 'bg-muted text-foreground',
 } as const;
 
@@ -140,7 +140,7 @@ export function KpiTile({
 export function SectionHeading({ title, sub }: { title: string; sub: string }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <h2 className="text-lg font-bold sm:text-xl max-md:text-[21px] max-md:leading-[27px] max-md:font-semibold max-md:tracking-[-0.4px]">{title}</h2>
+      <h2 className="text-lg font-bold sm:text-xl max-md:text-xl max-md:leading-[27px] max-md:font-semibold max-md:tracking-[-0.4px]">{title}</h2>
       <p className="text-sm text-muted-foreground">{sub}</p>
     </div>
   );
@@ -223,7 +223,7 @@ export function SalesOverview({
               tone="neutral"
             />
           </div>
-          <Panel title="Daily Sales" aside={<span className="text-[11px] text-muted-foreground">{subtitle}</span>}>
+          <Panel title="Daily Sales" aside={<span className="text-xs print:text-[11px] text-muted-foreground">{subtitle}</span>}>
             {s ? <DailySalesGraph data={s.daily} currency={currency} /> : <Skeleton className="h-[300px] w-full" />}
           </Panel>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
@@ -375,7 +375,7 @@ export function LiveBranchSales({
       <div className="flex flex-col gap-3 border-b px-4 py-3">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <div className="flex min-w-0 flex-col gap-0.5">
-            <h2 id="live-sales-title" className="mb-head-title text-base font-bold tracking-wide uppercase sm:text-lg">
+            <h2 id="live-sales-title" className="mb-head-title text-base font-bold sm:text-lg">
               Live Sales — All Branches
             </h2>
             <p className="text-xs text-muted-foreground">
@@ -447,7 +447,7 @@ export function LiveBranchSales({
               // Phone (light): the board's headline total as a violet hero strip.
               className="mb-hero mb-hero-strip flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 rounded-lg bg-fin-soft px-3.5 py-2.5 max-md:py-4"
             >
-              <span className="text-sm font-extrabold uppercase">Total Sales</span>
+              <span className="text-sm font-bold">Total Sales</span>
               <span className="flex items-baseline gap-2">
                 <span className="text-xs text-muted-foreground">{plural(orders, 'order')}</span>
                 <span className="text-lg font-extrabold whitespace-nowrap tabular-nums">{format(total)}</span>
@@ -548,7 +548,7 @@ export function ProductionSummary({
 
       <Panel
         title="Daily Approved Demand"
-        aside={<span className="text-[11px] text-muted-foreground">Tap a day for its demands</span>}
+        aside={<span className="text-xs print:text-[11px] text-muted-foreground">Tap a day for its demands</span>}
       >
         {cmp && (
           <p className="mb-2 flex flex-wrap items-baseline gap-x-1.5 text-sm">

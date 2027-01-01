@@ -92,14 +92,14 @@ export function PrepareProductsModal({ open, onOpenChange, products, loadingProd
           ) : (
             <>
               {/* Desktop table */}
-              <div className="hidden overflow-hidden rounded-lg border md:block">
+              <div className="hidden overflow-hidden rounded-lg border md:block bg-card">
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-muted hover:bg-muted">
-                      <TableHead className="text-xs uppercase tracking-wide text-muted-foreground">Product</TableHead>
-                      <TableHead className="w-28 text-center text-xs uppercase tracking-wide text-muted-foreground">Already Today</TableHead>
-                      <TableHead className="w-32 text-xs uppercase tracking-wide text-muted-foreground">Add Qty</TableHead>
-                      <TableHead className="w-36 text-center text-xs uppercase tracking-wide text-muted-foreground">New Total</TableHead>
+                      <TableHead className="text-xs text-muted-foreground">Product</TableHead>
+                      <TableHead className="w-28 text-center text-xs text-muted-foreground">Already Today</TableHead>
+                      <TableHead className="w-32 text-xs text-muted-foreground">Add Qty</TableHead>
+                      <TableHead className="w-36 text-center text-xs text-muted-foreground">New Total</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -108,7 +108,7 @@ export function PrepareProductsModal({ open, onOpenChange, products, loadingProd
                       const active = qty > 0;
                       const prior = already(p.id);
                       return (
-                        <TableRow key={p.id} className={active ? 'bg-primary/5' : undefined}>
+                        <TableRow key={p.id} className={active ? 'bg-accent' : undefined}>
                           <TableCell>
                             <div className="font-medium">{p.name}</div>
                             {p.categoryName && <div className="text-xs text-muted-foreground">{p.categoryName}</div>}
@@ -149,7 +149,7 @@ export function PrepareProductsModal({ open, onOpenChange, products, loadingProd
                   const qty = parseInt(qtyById[p.id] ?? '', 10) || 0;
                   const prior = already(p.id);
                   return (
-                    <div key={p.id} className={`rounded-lg border p-3 ${qty > 0 ? 'bg-primary/5' : 'bg-card'}`}>
+                    <div key={p.id} className={`rounded-lg border p-3 ${qty > 0 ? 'bg-accent' : 'bg-card'}`}>
                       <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
                           <p className="font-medium leading-tight">{p.name}</p>
@@ -184,7 +184,7 @@ export function PrepareProductsModal({ open, onOpenChange, products, loadingProd
 
         <div className="shrink-0 flex flex-col gap-2 border-t bg-muted/40 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-baseline gap-2">
-            <span className="text-xs uppercase tracking-wide text-muted-foreground">Adding</span>
+            <span className="text-xs text-muted-foreground">Adding</span>
             <span className="text-lg font-bold tabular-nums text-primary">+{totalQty}</span>
             <span className="text-xs text-muted-foreground">
               to {priorTotal} already prepared today &rarr; <span className="font-semibold text-foreground tabular-nums">{priorTotal + totalQty}</span>

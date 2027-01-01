@@ -662,7 +662,7 @@ function CellSheet({
           )}
           {data.payments.length > 0 ? (
             <div className="space-y-2">
-              <p className="text-[13px] font-bold text-foreground/80">Payment records</p>
+              <p className="text-sm print:text-[13px] font-bold text-foreground/80">Payment records</p>
               <ul className="space-y-2">
                 {data.payments.map((p) => (
                   <SourceItem
@@ -760,10 +760,10 @@ function EmployeeSheet({
 
           {cancelled.length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-[13px] font-bold text-foreground/80">Cancelled resignations</p>
+              <p className="text-sm print:text-[13px] font-bold text-foreground/80">Cancelled resignations</p>
               <ul className="space-y-1.5">
                 {cancelled.map((r) => (
-                  <li key={r.id} className="rounded-lg border px-3 py-2 text-[12.5px] text-muted-foreground">
+                  <li key={r.id} className="rounded-lg border px-3 py-2 text-xs print:text-[12.5px] text-muted-foreground">
                     <span className="font-semibold text-foreground/80 line-through">
                       {niceDate(r.resignationDate)} · {r.reason}
                     </span>
@@ -777,7 +777,7 @@ function EmployeeSheet({
           )}
 
           <div className="space-y-2">
-            <p className="text-[13px] font-bold text-foreground/80">Salary history</p>
+            <p className="text-sm print:text-[13px] font-bold text-foreground/80">Salary history</p>
             {paymentsQ.isLoading ? (
               <Skeleton className="h-16 w-full" />
             ) : paymentsQ.isError ? (
@@ -846,7 +846,7 @@ function CancelResignation({ employee }: { employee: FinanceEmployee }) {
 
   if (!open) {
     return (
-      <Button variant="link" size="sm" className="h-auto self-start p-0 text-[13px]" onClick={() => setOpen(true)}>
+      <Button variant="link" size="sm" className="h-auto self-start p-0 text-sm print:text-[13px]" onClick={() => setOpen(true)}>
         Recorded in error? Cancel this resignation
       </Button>
     );
@@ -854,7 +854,7 @@ function CancelResignation({ employee }: { employee: FinanceEmployee }) {
 
   return (
     <div className="space-y-2 rounded-lg border p-3">
-      <Label htmlFor="cancel-resignation-reason" className="text-[13px]">
+      <Label htmlFor="cancel-resignation-reason" className="text-sm print:text-[13px]">
         Why is this resignation being cancelled?
       </Label>
       <Textarea
@@ -871,7 +871,7 @@ function CancelResignation({ employee }: { employee: FinanceEmployee }) {
         The record is kept and marked cancelled, with your account and the time. {employee.name} becomes active again.
       </p>
       {error && (
-        <p role="alert" className="text-[13px] text-red-700 dark:text-red-300">
+        <p role="alert" className="text-sm print:text-[13px] text-red-700 dark:text-red-300">
           {error}
         </p>
       )}

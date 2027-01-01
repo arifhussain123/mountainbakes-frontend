@@ -30,7 +30,7 @@ export function GraphSettingsMenu({ value, onApply }: { value: GraphSettings; on
         setOpen(next);
       }}
     >
-      <Popover.Trigger className="flex h-9 items-center justify-center gap-2 rounded-lg bg-white px-3 text-[13px] font-semibold text-[#11211f] transition-colors hover:bg-[#e4f1ef] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b5d5a] focus-visible:outline-none max-md:h-11">
+      <Popover.Trigger className="flex h-9 items-center justify-center gap-2 rounded-lg bg-white px-3 text-sm font-semibold text-[#14213a] transition-colors hover:bg-[#eef3fa] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#1f56a3] focus-visible:outline-none max-md:h-11">
         <SlidersHorizontal className="size-4" aria-hidden />
         Graph settings
       </Popover.Trigger>
@@ -87,7 +87,7 @@ export function GraphSettingsMenu({ value, onApply }: { value: GraphSettings; on
 function Choice({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="mb-1.5 text-[13px] font-medium text-muted-foreground">{label}</p>
+      <p className="mb-1.5 text-sm font-medium text-muted-foreground">{label}</p>
       {children}
     </div>
   );

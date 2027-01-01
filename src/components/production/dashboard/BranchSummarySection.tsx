@@ -35,20 +35,20 @@ function BranchCard({ b, selected, dimmed, onSelect, unit }: { b: BranchSummaryR
     >
       <span className="flex items-start justify-between gap-2">
         <span className="min-w-0">
-          <b className="block truncate text-[13.5px] font-bold" title={b.branchName}>{name}</b>
-          <span className="block text-[11px] text-muted-foreground">Last demand {whenLabel(b.lastSubmittedAt)}</span>
+          <b className="block truncate text-sm font-bold" title={b.branchName}>{name}</b>
+          <span className="block text-xs text-muted-foreground">Last demand {whenLabel(b.lastSubmittedAt)}</span>
         </span>
         <Sparkline values={b.spark} color={chartColors.demand} label={`Demand per ${unit}: ${b.spark.map(fmt).join(', ')}`} />
       </span>
       {idle ? (
-        <span className="text-[12px] font-semibold text-muted-foreground">No demand this period</span>
+        <span className="text-xs font-semibold text-muted-foreground">No demand this period</span>
       ) : (
         <>
-          <span className="grid grid-cols-3 gap-1.5 text-[11px] text-muted-foreground">
+          <span className="grid grid-cols-3 gap-1.5 text-xs text-muted-foreground">
             {([['Demanded', b.demanded, chartColors.demand], ['Delivered', b.delivered, chartColors.delivered], ['Returned', b.returned, chartColors.returned]] as const).map(([label, v, color]) => (
               <span key={label} className="flex min-w-0 flex-col gap-0.5">
                 <span className="flex items-center gap-1"><span className="size-[7px] shrink-0 rounded-[2px]" style={{ backgroundColor: color }} aria-hidden />{label}</span>
-                <b className="text-[15px] font-extrabold tabular-nums text-foreground">{fmt(v)}</b>
+                <b className="text-sm font-extrabold tabular-nums text-foreground">{fmt(v)}</b>
               </span>
             ))}
           </span>
@@ -56,7 +56,7 @@ function BranchCard({ b, selected, dimmed, onSelect, unit }: { b: BranchSummaryR
             <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
               <span className="block h-full rounded-full" style={{ width: `${Math.min(b.fulfilment ?? 0, 100)}%`, backgroundColor: chartColors.delivered }} />
             </span>
-            <span className="text-[11.5px] font-bold tabular-nums" title={FULFILMENT}>{pct(b.fulfilment)}</span>
+            <span className="text-xs font-bold tabular-nums" title={FULFILMENT}>{pct(b.fulfilment)}</span>
           </span>
         </>
       )}

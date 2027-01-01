@@ -109,7 +109,7 @@ const TONES: Record<Tone, string> = {
 
 export function Pill({ tone, children, className }: { tone: Tone; children: ReactNode; className?: string }) {
   return (
-    <span className={cn('inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold store:px-3 store:py-1 store:text-[13px] store:font-bold', TONES[tone], className)}>
+    <span className={cn('inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold store:px-3 store:py-1 store:text-sm store:font-bold', TONES[tone], className)}>
       {children}
     </span>
   );
@@ -146,7 +146,7 @@ const PLAN_TONE: Record<StorePlanState, Tone> = { out: 'red', now: 'red', soon: 
 /** What to do about an item: Out of stock / Order today / Order this week / Enough. */
 export function PlanPill({ state }: { state: StorePlanState }) {
   return state === 'out'
-    ? <Pill tone="muted" className="bg-[#11211f] text-white dark:bg-white dark:text-black">{STORE_PLAN_LABELS.out}</Pill>
+    ? <Pill tone="muted" className="bg-[#14213a] text-white dark:bg-white dark:text-black">{STORE_PLAN_LABELS.out}</Pill>
     : <Pill tone={PLAN_TONE[state]}>{STORE_PLAN_LABELS[state]}</Pill>;
 }
 
@@ -244,7 +244,7 @@ export function CardHead({ title, right, className }: { title: ReactNode; right?
   return (
     // Phone (light): a plain H3 heading on the card, no rule (mb-head).
     <div className={cn('mb-head flex items-center justify-between gap-3 border-b border-border px-4 py-3 store:border-b-0 store:px-5 store:pb-1 store:pt-5', className)}>
-      <span className="mb-head-title text-[13px] font-bold uppercase tracking-wide text-muted-foreground store:text-xl store:normal-case store:tracking-normal store:text-foreground">{title}</span>
+      <span className="mb-head-title text-sm font-bold text-muted-foreground store:text-xl store:normal-case store:tracking-normal store:text-foreground">{title}</span>
       {right}
     </div>
   );
@@ -259,9 +259,9 @@ export function Kpi({ label, value, sub, tone, href, hero }: {
   const color = tone === 'good' ? 'text-emerald-700 dark:text-emerald-400' : tone === 'warn' ? 'text-amber-700 dark:text-amber-400' : tone === 'bad' ? 'text-red-700 dark:text-red-400' : tone === 'info' ? 'text-blue-800 dark:text-blue-300' : 'text-foreground';
   const body = (
     <>
-      <span className="text-[11.5px] font-semibold uppercase tracking-wider text-muted-foreground store:text-sm store:normal-case store:tracking-normal">{label}</span>
-      <span className={cn('truncate text-lg font-extrabold tabular-nums tracking-tight sm:text-[23px]', color)}>{value}</span>
-      {sub ? <span className="text-[12.5px] leading-snug text-muted-foreground">{sub}</span> : null}
+      <span className="text-xs font-semibold text-muted-foreground store:text-sm store:normal-case store:tracking-normal">{label}</span>
+      <span className={cn('truncate text-lg font-extrabold tabular-nums tracking-tight sm:text-2xl', color)}>{value}</span>
+      {sub ? <span className="text-xs leading-snug text-muted-foreground">{sub}</span> : null}
     </>
   );
   // Phone (light): a pastel tile (mb-tile), or the violet hero.
@@ -274,7 +274,7 @@ export function Kpi({ label, value, sub, tone, href, hero }: {
 }
 
 /** The crimson band and the crimson head of a panel. */
-export const heroBg = 'bg-[linear-gradient(115deg,#d91e38_0%,#b8102c_45%,#7c0a20_100%)] text-white';
+export const heroBg = 'bg-[#12284c] text-white dark:bg-[#1d355f]';
 
 /** The page's headline figures on one crimson band. */
 export function HeroStrip({ figures }: { figures: Array<{ value: string; label: string }> }) {
@@ -282,8 +282,8 @@ export function HeroStrip({ figures }: { figures: Array<{ value: string; label: 
     <dl className={cn('grid grid-cols-2 gap-x-4 gap-y-4 rounded-3xl px-6 py-5 min-[900px]:grid-cols-4', heroBg)}>
       {figures.map((f) => (
         <div key={f.label} className="flex min-w-0 flex-col-reverse justify-end">
-          <dt className="text-[15px] text-white/90">{f.label}</dt>
-          <dd className="truncate text-2xl font-extrabold tabular-nums sm:text-[28px] sm:leading-9">{f.value}</dd>
+          <dt className="text-sm text-white/90">{f.label}</dt>
+          <dd className="truncate text-2xl font-extrabold tabular-nums sm:text-2xl sm:leading-9">{f.value}</dd>
         </div>
       ))}
     </dl>
@@ -291,9 +291,9 @@ export function HeroStrip({ figures }: { figures: Array<{ value: string; label: 
 }
 
 /** A thin bar, 0 to 1. */
-export function Meter({ share, className, bar = 'bg-[#0b5d5a]' }: { share: number; className?: string; bar?: string }) {
+export function Meter({ share, className, bar = 'bg-[#1f56a3]' }: { share: number; className?: string; bar?: string }) {
   return (
-    <div aria-hidden className={cn('h-2 overflow-hidden rounded-full bg-[#e1e9e8] dark:bg-white/15', className)}>
+    <div aria-hidden className={cn('h-2 overflow-hidden rounded-full bg-[#e5ded0] dark:bg-white/15', className)}>
       <div className={cn('h-full rounded-full', bar)} style={{ width: `${Math.min(1, Math.max(0, share)) * 100}%` }} />
     </div>
   );
@@ -316,9 +316,9 @@ export function Segmented<T extends string>({ value, options, onChange, classNam
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'h-8 shrink-0 whitespace-nowrap rounded-md px-3 text-[13px] font-medium transition-colors store:h-10 store:rounded-full store:border store:px-4 store:text-sm store:font-bold',
+            'h-8 shrink-0 whitespace-nowrap rounded-md px-3 text-sm font-medium transition-colors store:h-10 store:rounded-full store:border store:px-4 store:text-sm store:font-bold',
             value === o.value
-              ? 'bg-card text-foreground shadow-sm store:border-[#084744] store:bg-[#084744] store:text-white store:shadow-none'
+              ? 'bg-card text-foreground shadow-sm store:border-[#12284c] store:bg-[#12284c] store:text-white store:shadow-none'
               : 'text-muted-foreground hover:text-foreground store:border-border store:bg-card store:text-foreground',
           )}
         >
@@ -333,7 +333,7 @@ export function Segmented<T extends string>({ value, options, onChange, classNam
 export function Fact({ k, v, className }: { k: string; v: ReactNode; className?: string }) {
   return (
     <div className={cn('min-w-0', className)}>
-      <div className="text-[11.5px] font-semibold uppercase tracking-wide text-muted-foreground store:text-[13px] store:normal-case store:tracking-normal">{k}</div>
+      <div className="text-xs font-semibold text-muted-foreground store:text-sm store:normal-case store:tracking-normal">{k}</div>
       <div className="truncate text-sm font-medium tabular-nums">{v}</div>
     </div>
   );
@@ -366,7 +366,7 @@ export function DateRange({ today, from, to, preset, onChange, presets = true }:
     const r = presetRange(p, today);
     onChange(r ? { ...r, preset: p } : { from, to, preset: 'custom' });
   };
-  const input = 'h-9 rounded-lg border border-border bg-card px-2 text-[13px] tabular-nums store:h-11 store:rounded-xl store:text-sm';
+  const input = 'h-9 rounded-lg border border-border bg-card px-2 text-sm tabular-nums store:h-11 store:rounded-xl store:text-sm';
   return (
     <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
       {presets && (
@@ -406,7 +406,7 @@ export function FilterSelect({ value, onChange, children, label, className }: {
       aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className={cn('h-9 min-w-0 rounded-lg border border-border bg-card px-2 text-[13px] text-foreground store:h-11 store:rounded-xl store:px-3 store:text-sm store:font-semibold', className)}
+      className={cn('h-9 min-w-0 rounded-lg border border-border bg-card px-2 text-sm text-foreground store:h-11 store:rounded-xl store:px-3 store:text-sm store:font-semibold', className)}
     >
       {children}
     </select>
@@ -425,7 +425,7 @@ export function Field({ label, required, optional, hint, error, children, classN
 }) {
   return (
     <label className={cn('flex min-w-0 flex-col gap-1', className)}>
-      <span className="text-[12.5px] font-semibold text-foreground store:text-sm">
+      <span className="text-xs font-semibold text-foreground store:text-sm">
         {label}
         {required ? <span className="text-red-600"> *</span> : null}
         {optional ? <span className="font-normal text-muted-foreground"> (optional)</span> : null}
@@ -437,7 +437,7 @@ export function Field({ label, required, optional, hint, error, children, classN
 }
 
 export const inputCls = (bad?: boolean) =>
-  cn('h-10 w-full min-w-0 rounded-lg border bg-card px-3 text-sm text-foreground md:h-9 store:h-12 store:rounded-xl store:px-3.5 store:text-base', bad ? 'border-red-600' : 'border-border');
+  cn('h-10 w-full min-w-0 rounded-lg border bg-card px-3 text-sm text-foreground md:h-9 store:h-12 store:rounded-xl store:px-3.5 store:text-base', bad ? 'border-red-600' : 'border-input');
 
 /** Read the Store keeper's StoreMe, typed. */
 export type { StoreMe };

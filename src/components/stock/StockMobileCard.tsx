@@ -31,7 +31,7 @@ export function StockMobileCard({ row, waiting }: { row: StockRow; waiting: Wait
         <p className="font-medium leading-snug break-words">
           {row.productName}
           {!row.isActive && (
-            <span className="ml-2 rounded bg-muted px-1.5 py-0.5 align-middle text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+            <span className="ml-2 rounded bg-muted px-1.5 py-0.5 align-middle text-xs font-semibold text-muted-foreground">
               Discontinued
             </span>
           )}
@@ -39,11 +39,11 @@ export function StockMobileCard({ row, waiting }: { row: StockRow; waiting: Wait
         <p className="font-mono text-xs text-muted-foreground">{row.stockCode}</p>
       </div>
 
-      <div className="mt-2.5 overflow-x-auto rounded-lg border">
+      <div className="mt-2.5 overflow-x-auto rounded-lg border bg-card">
         <dl className="grid grid-cols-[repeat(7,minmax(min-content,1fr))] divide-x">
           {figures.map((f) => (
             <div key={f.key} className="flex flex-col items-center justify-between gap-1 px-0.5 py-2 text-center">
-              <dt className="text-[10px] font-medium leading-tight tracking-tight text-muted-foreground">{f.label}</dt>
+              <dt className="text-xs font-medium leading-tight tracking-tight text-muted-foreground">{f.label}</dt>
               <dd className={cn('whitespace-nowrap text-sm leading-5 tracking-tight tabular-nums', f.value === '0' ? 'font-medium' : 'font-semibold', TONE_CLASS[f.tone])}>
                 {f.value}
               </dd>

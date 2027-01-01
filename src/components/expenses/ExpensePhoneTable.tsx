@@ -19,7 +19,7 @@ export function ExpensePhoneTable({ expense, currency }: { expense: Expense; cur
       columns={COLUMNS}
       header={
         <div className="min-w-0">
-          <ExpandableText text={expense.description} lines={2} className="text-[15px] leading-5 font-semibold [overflow-wrap:anywhere]" />
+          <ExpandableText text={expense.description} lines={2} className="text-sm leading-5 font-semibold [overflow-wrap:anywhere]" />
           <p className={PHONE_SMALL}>{expense.expenseNumber} · {expense.date}</p>
         </div>
       }
