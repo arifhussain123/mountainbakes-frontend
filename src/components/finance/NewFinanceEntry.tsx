@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import type { LedgerHeadType } from '@mb/shared';
 import { cn } from '@/lib/utils';
-import { FinanceEntryForm } from './FinanceEntryForm';
+import { EntryTypeToggle, FinanceEntryForm } from './FinanceEntryForm';
 import { MultipleExpenseForm } from './MultipleExpenseForm';
 
 const MODES = [
@@ -11,43 +12,56 @@ const MODES = [
 ] as const;
 
 /**
- * The new-entry dialog's body: one income or expense (the ordinary form), or
- * several expenses keyed together. Both forms stay mounted once opened, so
- * looking at the other mode never throws away what was typed or photographed.
+ * The new-entry dialog's body. Type comes first; an expense can then be keyed
+ * on its own (the ordinary form) or several at once. Income is always single.
+ *
+ * Both forms stay mounted once opened, so looking at the other one never throws
+ * away what was typed or photographed.
  */
 export function NewFinanceEntry({ onSuccess }: { onSuccess?: () => void }) {
+  const [type, setType] = useState<LedgerHeadType>('expense');
   const [mode, setMode] = useState<(typeof MODES)[number]['value']>('single');
   const [multipleOpened, setMultipleOpened] = useState(false);
+  const multiple = type === 'expense' && mode === 'multiple';
 
   return (
-    <div className="space-y-4">
-      <div role="group" aria-label="Entry mode" className="grid grid-cols-2 gap-1 rounded-lg border bg-muted p-1">
-        {MODES.map((m) => (
-          <button
-            key={m.value}
-            type="button"
-            aria-pressed={mode === m.value}
-            onClick={() => {
-              setMode(m.value);
-              if (m.value === 'multiple') setMultipleOpened(true);
-            }}
-            className={cn(
-              'rounded-md px-3 py-2 text-sm font-medium transition-colors',
-              mode === m.value
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            {m.label}
-          </button>
-        ))}
+    // The dialog reads data-entry-mode to widen for the item rows.
+    <div className="space-y-4" data-entry-mode={multiple ? 'multiple' : 'single'}>
+      <div className="space-y-2">
+        <EntryTypeToggle value={type} onChange={setType} />
+        {type === 'expense' && (
+          <div role="radiogroup" aria-label="Expense entry" className="flex flex-wrap gap-x-5 gap-y-1">
+            {MODES.map((m) => (
+              <label
+                key={m.value}
+                className={cn(
+                  'flex cursor-pointer items-center gap-1.5 py-1 text-xs font-medium',
+                  mode === m.value ? 'text-primary' : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                <input
+                  type="radio"
+                  name="expense-entry-mode"
+                  value={m.value}
+                  checked={mode === m.value}
+                  onChange={() => {
+                    setMode(m.value);
+                    if (m.value === 'multiple') setMultipleOpened(true);
+                  }}
+                  className="h-3.5 w-3.5 accent-primary"
+                />
+                {m.label}
+              </label>
+            ))}
+          </div>
+        )}
       </div>
 
-      <div hidden={mode !== 'single'}>
-        <FinanceEntryForm onSuccess={onSuccess} />
+      <div hidden={multiple}>
+        <FinanceEntryForm type={type} onSuccess={onSuccess} />
       </div>
       {multipleOpened && (
-        <div hidden={mode !== 'multiple'}>
+        <div hidden={!multiple}>
           <MultipleExpenseForm onSuccess={onSuccess} />
         </div>
       )}

@@ -36,7 +36,7 @@ import { Money } from './finance-ui';
 
 const METHOD_ITEMS = FINANCE_PAYMENT_METHODS.map((m) => ({ value: m, label: FINANCE_PAYMENT_METHOD_LABELS[m] ?? m }));
 
-const blankItem = () => ({ description: '', amount: undefined as unknown as number });
+const blankItem = () => ({ ledgerHeadId: '', description: '', amount: undefined as unknown as number });
 
 function newKey(): string {
   const random =
@@ -56,8 +56,8 @@ function isReceiptUsed(err: unknown): boolean {
 }
 
 /**
- * Multiple Entry — several expenses that share a date, head, account, method,
- * branch, notes and receipt, keyed as rows of description and amount.
+ * Multiple Entry — several expenses that share a date, account, method, branch,
+ * notes and receipt, keyed as rows of ledger head, description and amount.
  *
  * One request saves them all or none (`/entries/batch`), each as its own draft
  * with its own number; from there they are viewed, submitted and approved one
@@ -77,7 +77,6 @@ export function MultipleExpenseForm({ onSuccess }: { onSuccess?: () => void }) {
     resolver: zodResolver(CreateExpenseBatchSchema),
     defaultValues: {
       businessDate: businessDateStr(),
-      ledgerHeadId: '',
       items: [blankItem()],
       account: 'cash',
       paymentMethod: 'cash',
@@ -89,9 +88,9 @@ export function MultipleExpenseForm({ onSuccess }: { onSuccess?: () => void }) {
   const { control, register, setValue } = form;
   const errors = form.formState.errors;
   const items = useFieldArray({ control, name: 'items' });
-  const [ledgerHeadId, businessDate, account, paymentMethod, branchId, rows] = useWatch({
+  const [businessDate, account, paymentMethod, branchId, rows] = useWatch({
     control,
-    name: ['ledgerHeadId', 'businessDate', 'account', 'paymentMethod', 'branchId', 'items'],
+    name: ['businessDate', 'account', 'paymentMethod', 'branchId', 'items'],
   });
 
   const headItems = (headsQ.data ?? [])
@@ -102,7 +101,9 @@ export function MultipleExpenseForm({ onSuccess }: { onSuccess?: () => void }) {
   const total = rows.reduce((sum, r) => sum + (r.amount > 0 ? Math.round(r.amount * 100) : 0), 0) / 100;
 
   // An Admin approval covers one head, date and amount, so it cannot be asked
-  // for here; the check is on the head and date alone, which every row shares.
+  // for here. What can refuse an expense is its date, which every row shares, so
+  // one head stands for them all; the server still checks each row on save.
+  const ledgerHeadId = rows.find((r) => r.ledgerHeadId)?.ledgerHeadId ?? '';
   const checkEnabled = !!ledgerHeadId && !!businessDate;
   const preflight = useRestrictionCheck(token ?? '', 'finance-entry', { ledgerHeadId, businessDate }, checkEnabled);
   const restricted = checkEnabled && !preflight.allowed;
@@ -146,38 +147,17 @@ export function MultipleExpenseForm({ onSuccess }: { onSuccess?: () => void }) {
 
   return (
     <form onSubmit={(e) => void form.handleSubmit(save)(e)} className="space-y-4" noValidate>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-1">
-          <Label htmlFor="multi-date">Business date</Label>
-          <Input id="multi-date" type="date" {...register('businessDate')} />
-          {errors.businessDate && <p className="text-xs text-destructive">{errors.businessDate.message}</p>}
-        </div>
-        <div className="min-w-0 space-y-1">
-          <Label>Ledger head</Label>
-          <Select
-            items={headItems}
-            value={ledgerHeadId}
-            onValueChange={(v) => setValue('ledgerHeadId', (v as string) ?? '', { shouldValidate: true })}
-          >
-            <SelectTrigger className="w-full" aria-label="Ledger head">
-              <SelectValue placeholder={headsQ.isLoading ? 'Loading…' : 'Select a ledger head'} />
-            </SelectTrigger>
-            <SelectContent>
-              {headItems.map((h) => (
-                <SelectItem key={h.value} value={h.value}>
-                  {h.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {errors.ledgerHeadId && <p className="text-xs text-destructive">{errors.ledgerHeadId.message}</p>}
-        </div>
+      <div className="space-y-1">
+        <Label htmlFor="multi-date">Business date</Label>
+        <Input id="multi-date" type="date" {...register('businessDate')} />
+        {errors.businessDate && <p className="text-xs text-destructive">{errors.businessDate.message}</p>}
       </div>
 
       <div className="space-y-2">
         <Label>Expense items</Label>
         <div className="overflow-hidden rounded-lg border">
-          <div className="hidden grid-cols-[minmax(0,1fr)_8.5rem_2.25rem] gap-2 border-b bg-muted px-3 py-2 text-xs font-medium text-muted-foreground sm:grid">
+          <div className="hidden grid-cols-[minmax(0,1fr)_minmax(0,1fr)_8.5rem_2.25rem] gap-2 border-b bg-muted px-3 py-2 text-xs font-medium text-muted-foreground md:grid">
+            <span>Ledger head</span>
             <span>Description</span>
             <span>Amount</span>
             <span className="sr-only">Action</span>
@@ -188,9 +168,36 @@ export function MultipleExpenseForm({ onSuccess }: { onSuccess?: () => void }) {
               return (
                 <li
                   key={field.id}
-                  className="grid grid-cols-[minmax(0,1fr)_2.25rem] gap-2 p-3 sm:grid-cols-[minmax(0,1fr)_8.5rem_2.25rem]"
+                  className="grid grid-cols-[minmax(0,1fr)_2.25rem] gap-2 p-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_8.5rem_2.25rem]"
                 >
-                  <div className="col-span-2 space-y-1 sm:col-span-1">
+                  <div className="col-span-2 min-w-0 space-y-1 md:col-span-1">
+                    <Select
+                      items={headItems}
+                      value={rows[i]?.ledgerHeadId ?? ''}
+                      onValueChange={(v) =>
+                        setValue(`items.${i}.ledgerHeadId`, (v as string) ?? '', { shouldValidate: true })
+                      }
+                    >
+                      <SelectTrigger
+                        className="w-full"
+                        aria-label={`Ledger head, item ${i + 1}`}
+                        aria-invalid={!!rowErrors?.ledgerHeadId}
+                      >
+                        <SelectValue placeholder={headsQ.isLoading ? 'Loading…' : 'Select a ledger head'} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {headItems.map((h) => (
+                          <SelectItem key={h.value} value={h.value}>
+                            {h.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {rowErrors?.ledgerHeadId && (
+                      <p className="text-xs text-destructive">{rowErrors.ledgerHeadId.message}</p>
+                    )}
+                  </div>
+                  <div className="col-span-2 space-y-1 md:col-span-1">
                     <Input
                       aria-label={`Description, item ${i + 1}`}
                       aria-invalid={!!rowErrors?.description}

@@ -7,11 +7,13 @@ import { NewFinanceEntry } from '../NewFinanceEntry';
 
 /**
  * New income or expense entry: Single Entry is the ordinary form, Multiple
- * Entry keys several expenses that share everything but description and amount
+ * Entry keys several expenses that share everything but ledger head,
+ * description and amount
  * and sends them as one all-or-nothing request.
  */
 
 const HEAD = '70000000-0000-4000-8000-000000000001';
+const HEAD2 = '70000000-0000-4000-8000-000000000002';
 const PHOTO = '80000000-0000-4000-8000-000000000001';
 const h = vi.hoisted(() => ({ mutateAsync: vi.fn(), check: { allowed: true, restriction: null as unknown } }));
 
@@ -20,7 +22,7 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/lib/queries', () => ({ useBranches: () => ({ data: [{ id: 'b1', name: 'Production' }, { id: 'b2', name: 'Saddar' }] }) }));
 vi.mock('@/lib/finance', async (orig) => ({
   ...(await orig<typeof import('@/lib/finance')>()),
-  useLedgerHeads: () => ({ data: [{ id: HEAD, name: 'Office & Admin', type: 'expense' }, { id: 'inc', name: 'Other Income', type: 'income' }] }),
+  useLedgerHeads: () => ({ data: [{ id: HEAD, name: 'Office & Admin', type: 'expense' }, { id: HEAD2, name: 'Utilities', type: 'expense' }, { id: 'inc', name: 'Other Income', type: 'income' }] }),
   useFinanceMutation: () => ({ mutateAsync: h.mutateAsync, isPending: false }),
 }));
 vi.mock('@/lib/restrictions', async (orig) => ({
@@ -50,20 +52,23 @@ const render = (ui: React.ReactElement) =>
   rtlRender(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { enabled: false } } })}>{ui}</QueryClientProvider>);
 const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+const mode = (name: string) => fireEvent.click(screen.getByRole('radio', { name }));
 const total = () => screen.getByTestId('multi-total').textContent;
 
 function openMultiple() {
   const onSuccess = vi.fn();
   render(<NewFinanceEntry onSuccess={onSuccess} />);
-  click('Multiple Entry');
+  mode('Multiple Entry');
   return onSuccess;
 }
+/** The ledger head of each item row. */
+const rowHeads = () =>
+  [...screen.getByText('Save All Expenses').closest('form')!.querySelectorAll<HTMLSelectElement>('li select')];
 function fillThree() {
-  const form = screen.getByText('Save All Expenses').closest('form')!;
-  fireEvent.change(form.querySelector('select')!, { target: { value: HEAD } });
   type('Business date', '2027-02-01');
   [['Office Rent', '15000'], ['Electricity Bill', '5000'], ['Internet Bill', '3000']].forEach(([d, a], i) => {
     if (i > 0) click('Add Items');
+    fireEvent.change(rowHeads()[i]!, { target: { value: i === 1 ? HEAD2 : HEAD } });
     type(`Description, item ${i + 1}`, d!);
     type(`Amount, item ${i + 1}`, a!);
   });
@@ -75,14 +80,27 @@ afterEach(() => { cleanup(); vi.clearAllMocks(); });
 describe('New entry modes', () => {
   test('opens on Single Entry, and switching modes keeps what was typed in both', () => {
     render(<NewFinanceEntry />);
-    expect(screen.getByRole('button', { name: 'Single Entry' }).getAttribute('aria-pressed')).toBe('true');
+    expect((screen.getByRole('radio', { name: 'Single Entry' }) as HTMLInputElement).checked).toBe(true);
     expect(screen.queryByText('Save All Expenses')).toBeNull();
     fireEvent.change(screen.getByPlaceholderText('e.g. October office rent'), { target: { value: 'Van fuel' } });
-    click('Multiple Entry');
+    mode('Multiple Entry');
     type('Description, item 1', 'Office Rent');
-    click('Single Entry');
+    mode('Single Entry');
     expect((screen.getByPlaceholderText('e.g. October office rent') as HTMLInputElement).value).toBe('Van fuel');
-    click('Multiple Entry');
+    mode('Multiple Entry');
+    expect((screen.getByLabelText('Description, item 1') as HTMLInputElement).value).toBe('Office Rent');
+  });
+
+  test('only an expense offers the two modes; income is the ordinary form, and coming back keeps the rows', () => {
+    openMultiple();
+    type('Description, item 1', 'Office Rent');
+    click('income');
+    expect(screen.queryByRole('radio')).toBeNull();
+    expect(screen.getByText('Save All Expenses').closest('[hidden]')).toBeTruthy();
+    expect(screen.getByText('Save').closest('[hidden]')).toBeNull();
+    expect(screen.getAllByRole('option', { name: 'Other Income' }).length).toBe(1);
+    click('expense');
+    expect(screen.getByText('Save All Expenses').closest('[hidden]')).toBeNull();
     expect((screen.getByLabelText('Description, item 1') as HTMLInputElement).value).toBe('Office Rent');
   });
 
@@ -94,6 +112,7 @@ describe('New entry modes', () => {
     expect((screen.getByLabelText('Description, item 1') as HTMLInputElement).value).toBe('Office Rent');
     expect((screen.getByLabelText('Description, item 2') as HTMLInputElement).value).toBe('Internet Bill');
     expect((screen.getByLabelText('Amount, item 2') as HTMLInputElement).value).toBe('3000');
+    expect(rowHeads().map((s) => s.value)).toEqual([HEAD, HEAD]);
     expect(total()).toMatch(/18,000/);
   });
 
@@ -108,11 +127,11 @@ describe('New entry modes', () => {
     expect(call.path).toBe('/api/finance/income/entries/batch');
     expect(call.headers['Idempotency-Key']).toMatch(/^expense-batch-/);
     expect(call.body).toMatchObject({
-      businessDate: '2027-02-01', ledgerHeadId: HEAD, account: 'cash', paymentMethod: 'cash', attachmentIds: [PHOTO],
+      businessDate: '2027-02-01', account: 'cash', paymentMethod: 'cash', attachmentIds: [PHOTO],
       items: [
-        { description: 'Office Rent', amount: 15000 },
-        { description: 'Electricity Bill', amount: 5000 },
-        { description: 'Internet Bill', amount: 3000 },
+        { ledgerHeadId: HEAD, description: 'Office Rent', amount: 15000 },
+        { ledgerHeadId: HEAD2, description: 'Electricity Bill', amount: 5000 },
+        { ledgerHeadId: HEAD, description: 'Internet Bill', amount: 3000 },
       ],
     });
     expect(vi.mocked(toast.success).mock.calls[0]![0]).toMatch(/^3 separate expenses saved/);
@@ -122,10 +141,12 @@ describe('New entry modes', () => {
     openMultiple();
     fillThree();
     type('Description, item 2', '');
+    fireEvent.change(rowHeads()[0]!, { target: { value: '' } });
     type('Amount, item 3', '0');
     click('Save All Expenses');
     await screen.findByText('Description is required');
     expect(screen.getByText('Amount must be greater than 0')).toBeTruthy();
+    expect(rowHeads()[0]!.closest('li')!.textContent).toMatch(/Select a ledger head/);
     expect(screen.getByText('A photo is required')).toBeTruthy();
     expect(h.mutateAsync).not.toHaveBeenCalled();
   });

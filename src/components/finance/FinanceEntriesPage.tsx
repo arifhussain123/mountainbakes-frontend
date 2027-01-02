@@ -303,7 +303,7 @@ export function FinanceEntriesPage() {
       />
 
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent className="overflow-y-auto md:max-w-lg">
+        <DialogContent className="overflow-y-auto md:max-w-lg md:has-data-[entry-mode=multiple]:max-w-3xl">
           <DialogHeader>
             <DialogTitle>New income or expense entry</DialogTitle>
           </DialogHeader>
