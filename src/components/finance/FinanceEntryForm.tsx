@@ -414,10 +414,14 @@ export function FinanceEntryForm({
         </Select>
       </div>
 
-      <div className="space-y-1">
-        <Label>Reference (optional)</Label>
-        <Input placeholder="Cheque no, invoice no, transfer reference" {...form.register('referenceNo')} />
-      </div>
+      {/* Not asked for on a new entry. Kept only for correcting an entry that
+          already carries one (AI capture saves the bill's invoice number). */}
+      {entry?.referenceNo && (
+        <div className="space-y-1">
+          <Label>Reference (optional)</Label>
+          <Input placeholder="Cheque no, invoice no, transfer reference" {...form.register('referenceNo')} />
+        </div>
+      )}
 
       <div className="space-y-1">
         <Label>Notes (optional)</Label>
@@ -440,6 +444,7 @@ export function FinanceEntryForm({
           onChange={setPhotoField}
           label="Receipt photo"
           required
+          boxed
           disabled={mut.isPending}
           hint="Photograph the receipt, bill or transfer slip that backs this entry."
           error={errors.attachmentIds?.message}

@@ -61,6 +61,7 @@ export function PhotoCapture({
   hint,
   crop = false,
   captureLabel = 'Take photo',
+  boxed = false,
 }: {
   entity: AttachmentEntity;
   value: Attachment[];
@@ -81,6 +82,8 @@ export function PhotoCapture({
   crop?: boolean;
   /** The capture button's wording — "Take photo" unless a form says otherwise. */
   captureLabel?: string;
+  /** One bordered table of two rows: the pictures, then the buttons and hint. */
+  boxed?: boolean;
 }) {
   const { token } = useAuth();
   const [busy, setBusy] = useState(false);
@@ -135,6 +138,45 @@ export function PhotoCapture({
     [pendingCrop, upload],
   );
 
+  const pictures = value.length > 0 ? (
+    <div className="flex flex-wrap gap-2">
+      {value.map((a) => (
+        <figure key={a.id} className="relative">
+          {/* eslint-disable-next-line @next/next/no-img-element -- next/image
+              optimisation is unavailable in a static export, and the src is a
+              short-lived signed URL from a private bucket rather than an
+              asset this app owns. */}
+          <img
+            src={a.url}
+            alt={label}
+            title={formatBytes(a.sizeBytes)}
+            className="h-20 w-20 rounded-lg border object-cover"
+          />
+          {!disabled && (
+            <button
+              type="button"
+              aria-label="Remove photo"
+              onClick={() => onChange(value.filter((v) => v.id !== a.id))}
+              className="absolute -right-1.5 -top-1.5 rounded-full border bg-background p-0.5 text-muted-foreground shadow-sm transition-colors hover:text-destructive"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </figure>
+      ))}
+    </div>
+  ) : null;
+
+  const actions = (
+    <>
+      <PhotoSourceButtons disabled={!canCapture} busy={busy} captureLabel={captureLabel} onPicked={store} />
+
+      {atLimit && <p className="text-xs text-muted-foreground">Maximum of {max} photos.</p>}
+      {hint && !error && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {error && <p className="text-xs text-destructive">{error}</p>}
+    </>
+  );
+
   return (
     <div className="space-y-2">
       <Label>
@@ -142,40 +184,19 @@ export function PhotoCapture({
         {required && <span className="ml-1 text-destructive">*</span>}
       </Label>
 
-      {value.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {value.map((a) => (
-            <figure key={a.id} className="relative">
-              {/* eslint-disable-next-line @next/next/no-img-element -- next/image
-                  optimisation is unavailable in a static export, and the src is a
-                  short-lived signed URL from a private bucket rather than an
-                  asset this app owns. */}
-              <img
-                src={a.url}
-                alt={label}
-                title={formatBytes(a.sizeBytes)}
-                className="h-20 w-20 rounded-lg border object-cover"
-              />
-              {!disabled && (
-                <button
-                  type="button"
-                  aria-label="Remove photo"
-                  onClick={() => onChange(value.filter((v) => v.id !== a.id))}
-                  className="absolute -right-1.5 -top-1.5 rounded-full border bg-background p-0.5 text-muted-foreground shadow-sm transition-colors hover:text-destructive"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </figure>
-          ))}
+      {boxed ? (
+        <div className="divide-y overflow-hidden rounded-lg border">
+          <div className="flex min-h-26 items-center p-3">
+            {pictures ?? <p className="w-full text-center text-xs text-muted-foreground">No photo added yet</p>}
+          </div>
+          <div className="space-y-2 p-3">{actions}</div>
         </div>
+      ) : (
+        <>
+          {pictures}
+          {actions}
+        </>
       )}
-
-      <PhotoSourceButtons disabled={!canCapture} busy={busy} captureLabel={captureLabel} onPicked={store} />
-
-      {atLimit && <p className="text-xs text-muted-foreground">Maximum of {max} photos.</p>}
-      {hint && !error && <p className="text-xs text-muted-foreground">{hint}</p>}
-      {error && <p className="text-xs text-destructive">{error}</p>}
 
       <CropDialog
         source={pendingCrop}
