@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
@@ -42,13 +42,47 @@ export function expenseBranches<T extends { name: string }>(branches: T[]): T[] 
   return branches.filter((b) => ['production', 'other'].includes(b.name.trim().toLowerCase()));
 }
 
+/** Income or Expense — which side of the books the entry lands on. */
+export function EntryTypeToggle({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: LedgerHeadType;
+  onChange: (type: LedgerHeadType) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="space-y-2">
+      <Label>Type</Label>
+      <div className="grid grid-cols-2 gap-2">
+        {(['income', 'expense'] as const).map((t) => (
+          <button
+            key={t}
+            type="button"
+            aria-pressed={value === t}
+            disabled={disabled}
+            onClick={() => onChange(t)}
+            className={cn(
+              'rounded-lg border px-3 py-2 text-sm font-medium capitalize transition-colors disabled:opacity-50',
+              value === t ? 'border-primary bg-accent text-primary' : 'border-input hover:bg-accent',
+            )}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** What the server says back for a submission — the wording the brief asks for. */
 export const SUBMITTED_MESSAGE = 'Transaction submitted for Finance Admin approval.';
 
 /**
  * Raise a manual income or expense document.
  *
- * The income/expense toggle is LOCAL STATE, not a form field. The API takes only
+ * The income/expense toggle is NOT a form field (the new-entry dialog holds it). The API takes only
  * a ledger head id and reads the type off the head itself — trusting a
  * client-supplied type would let a mis-set toggle book an expense as income (see
  * the note at the top of finance.schemas.ts). Here it only filters which heads
@@ -94,8 +128,11 @@ function useSettled<T>(value: T, ms = 400): T {
 
 export function FinanceEntryForm({
   entry,
+  type,
   onSuccess,
 }: {
+  /** Set by the new-entry dialog, which shows the Type buttons itself. */
+  type?: LedgerHeadType;
   /** Present when editing an existing draft or rejected document. */
   entry?: FinanceTransaction;
   onSuccess?: () => void;
@@ -105,7 +142,7 @@ export function FinanceEntryForm({
   const headsQ = useLedgerHeads();
   const mut = useFinanceMutation();
 
-  const [headType, setHeadType] = useState<LedgerHeadType>(entry?.txnType ?? 'expense');
+  const headType: LedgerHeadType = type ?? entry?.txnType ?? 'expense';
   /**
    * Photos are uploaded the moment they are captured, so this holds the STORED
    * attachments — not pending files. The form field carries only their ids.
@@ -136,6 +173,16 @@ export function FinanceEntryForm({
       attachmentIds: (entry?.attachments ?? []).map((a) => a.id),
     },
   });
+
+  // The other side of the books has its own heads and branches.
+  const { setValue } = form;
+  const shownType = useRef(headType);
+  useEffect(() => {
+    if (shownType.current === headType) return;
+    shownType.current = headType;
+    setValue('ledgerHeadId', '');
+    setValue('branchId', null);
+  }, [headType, setValue]);
 
   /** Keep the validated field in step with the gallery above it. */
   function setPhotoField(next: Attachment[]) {
@@ -282,32 +329,9 @@ export function FinanceEntryForm({
           </div>
         </div>
       )}
-      {/* Which side of the books. Disabled while editing: changing it would mean
-          a different head, and the document's type is what an approver already
-          saw when it was submitted. */}
-      <div className="space-y-2">
-        <Label>Type</Label>
-        <div className="grid grid-cols-2 gap-2">
-          {(['income', 'expense'] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              disabled={Boolean(entry)}
-              onClick={() => {
-                setHeadType(t);
-                form.setValue('ledgerHeadId', '');
-                form.setValue('branchId', null);
-              }}
-              className={cn(
-                'rounded-lg border px-3 py-2 text-sm font-medium capitalize transition-colors disabled:opacity-50',
-                headType === t ? 'border-primary bg-accent text-primary' : 'border-input hover:bg-accent',
-              )}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
-      </div>
+      {/* Fixed while editing: changing it would mean a different head, and the
+          document's type is what an approver already saw when it was submitted. */}
+      {entry && <EntryTypeToggle value={headType} onChange={() => {}} disabled />}
 
       <div className="space-y-1">
         <Label>Ledger head</Label>
