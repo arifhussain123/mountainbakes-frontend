@@ -82,7 +82,7 @@ export function PhotoCapture({
   crop?: boolean;
   /** The capture button's wording — "Take photo" unless a form says otherwise. */
   captureLabel?: string;
-  /** One bordered table of two rows: the pictures, then the buttons and hint. */
+  /** One bordered row: the pictures on the left, the buttons and hint on the right. */
   boxed?: boolean;
 }) {
   const { token } = useAuth();
@@ -185,11 +185,11 @@ export function PhotoCapture({
       </Label>
 
       {boxed ? (
-        <div className="divide-y overflow-hidden rounded-lg border">
-          <div className="flex min-h-26 items-center p-3">
+        <div className="grid grid-cols-2 divide-x overflow-hidden rounded-lg border">
+          <div className="flex min-h-26 min-w-0 items-center justify-center p-3">
             {pictures ?? <p className="w-full text-center text-xs text-muted-foreground">No photo added yet</p>}
           </div>
-          <div className="space-y-2 p-3">{actions}</div>
+          <div className="min-w-0 space-y-2 p-3">{actions}</div>
         </div>
       ) : (
         <>

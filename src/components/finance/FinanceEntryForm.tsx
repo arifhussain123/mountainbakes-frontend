@@ -34,6 +34,14 @@ import { cn } from '@/lib/utils';
 import { formatDateTime } from '@/utils/date';
 import { Send, TriangleAlert, Undo2 } from 'lucide-react';
 
+/**
+ * Expense entries are only ever booked against Production or Other — never a
+ * retail branch, and never company-wide.
+ */
+export function expenseBranches<T extends { name: string }>(branches: T[]): T[] {
+  return branches.filter((b) => ['production', 'other'].includes(b.name.trim().toLowerCase()));
+}
+
 /** What the server says back for a submission — the wording the brief asks for. */
 export const SUBMITTED_MESSAGE = 'Transaction submitted for Finance Admin approval.';
 
@@ -181,14 +189,8 @@ export function FinanceEntryForm({
       ? preflight.restriction.code
       : null;
 
-  // Expense entries are only ever booked against Production or Other — never a
-  // retail branch, and never company-wide. Income keeps the full branch list
-  // (plus company-wide) untouched.
-  const EXPENSE_BRANCH_NAMES = ['production', 'other'];
-  const branches =
-    headType === 'expense'
-      ? (branchesQ.data ?? []).filter((b) => EXPENSE_BRANCH_NAMES.includes(b.name.trim().toLowerCase()))
-      : (branchesQ.data ?? []);
+  // Income keeps the full branch list (plus company-wide) untouched.
+  const branches = headType === 'expense' ? expenseBranches(branchesQ.data ?? []) : (branchesQ.data ?? []);
 
   async function save(data: CreateFinanceTransactionInput, resubmit = false) {
     setDuplicateWarning(null);
