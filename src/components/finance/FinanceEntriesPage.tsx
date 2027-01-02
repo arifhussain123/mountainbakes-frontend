@@ -24,6 +24,7 @@ import { ExpandableText } from '@/components/shared/ExpandableText';
 import { formatDate } from '@/utils/date';
 import { FinancePageHeader, Money, ReadOnlyNotice, StatusBadge, useFinanceAbilities } from './finance-ui';
 import { FinanceEntryForm } from './FinanceEntryForm';
+import { NewFinanceEntry } from './NewFinanceEntry';
 import { EntryDecisionButtons, FinanceEntryDetails, nextInQueue, queueOf } from './FinanceEntryDetails';
 import { Eye, Plus } from 'lucide-react';
 
@@ -306,7 +307,7 @@ export function FinanceEntriesPage() {
           <DialogHeader>
             <DialogTitle>New income or expense entry</DialogTitle>
           </DialogHeader>
-          <FinanceEntryForm onSuccess={() => setCreating(false)} />
+          <NewFinanceEntry onSuccess={() => setCreating(false)} />
         </DialogContent>
       </Dialog>
 
